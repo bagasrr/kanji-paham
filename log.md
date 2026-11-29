@@ -860,3 +860,31 @@
 - **Verification Results:**
   - Cleared `.next/cache/fetch-cache`.
   - Live Playwright (`msedge`, port `3100`, `390×844` mobile) on `/api/kanji?level=4&subLevel=1` & `/learn/4/1/%E4%BC%9A`: Verified both `会話` word MP3 (`HEAD 200`, `audio/mpeg`) and its example sentence MP3 (`HEAD 200`, `audio/mpeg`) played via `HTMLAudioElement` with `speechSynthesis.speak = 0`, `0` console/page errors, and `0` horizontal overflow.
+
+### Approved Implementation Plan (18.1 — User confirmed: "oke dah gas aja build, sekalian intuk import nya ya jangan lupa")
+1. **Pure CSV & Non-Destructive Merge Engine (`src/lib/kanji-csv.ts`):**
+   - `serializeKanjiCsv()` with UTF-8 BOM, 1-row-per-kanji columns (`character`, `jlpt`, `subLevel`, `strokes`, `keyword`, `mnemonic`, `meanings`, `meanings_id`, `readings_on`, `readings_kun`, `components`, `radicals`, `vocabCount`, `missingReadings`, `soundHooksJson`, `vocabJson` — omitting `audioUrl`/`svgFile`).
+   - `computeMissingReadings()` normalizing katakana/okurigana so both `incomplete` export filtering and AI prompt see exact uncovered `on'yomi`/`kun'yomi` readings.
+   - `parseKanjiCsv()` (RFC 4180 multiline quoted CSV parser) + `planKanjiCsvMerge()` computing dry-run diffs & non-destructive merge rules (Kanji strings fill-if-empty; Kanji arrays/soundHooks union-merge; Vocab matched by `(kanjiChar, word)` preserving `audioUrl` always and merging up to 2 examples per vocab by `ja`).
+   - `buildKanjiEnrichmentPrompt()` generating a copy-ready AI prompt instructing the AI to enrich `keyword`, `mnemonic`, `meanings_id`, and `vocabJson` (targeting `>= 10` vocab words per kanji, covering every `missingReadings`, and `<= 2` examples per vocab).
+2. **Staff API Endpoints (`src/app/api/admin/kanji/export/route.ts`, `src/app/api/admin/kanji/import/route.ts`):**
+   - Protected via `requireStaff()` (`ADMIN` & `SENSEI`).
+   - `GET /api/admin/kanji/export`: filters by `level`, `subLevel`, `onlyIncomplete`, returns downloadable UTF-8 BOM `.csv`.
+   - `POST /api/admin/kanji/import`: supports `mode: 'preview' | 'commit'`, validates row caps & JSON shapes, executes atomic `$transaction` on commit, and invalidates `revalidateTag('kanji', { expire: 0 })`.
+3. **Admin UI (`src/components/KanjiCsvModal.tsx`, `src/app/dashboard/kanji/page.tsx`):**
+   - Mobile-first modal accessible from `Kelola Kanji` toolbar with **Export CSV + Copy Prompt AI** tab (level selector, subLevel optional, incomplete-only toggle) and **Import CSV (Merge)** tab (`.csv` upload -> automatic dry-run preview table & stats -> confirm merge button).
+4. **Verification:** deterministic unit/integration tests for CSV round-trip, `missingReadings`, dry-run preview & non-destructive DB merge (preserving existing `audioUrl`, rollback/cleanup of any temporary test data), `npm run lint`, `npx tsc --noEmit`, `npx next build --webpack`, `graphify update .`, and Playwright auth/UI check.
+
+### Implementation & Completion Report (18.1 & AGENTS.md Rule 14)
+- **CSV Export & Non-Destructive Merge/Upsert Import (`18.1`):**
+  - `src/lib/kanji-csv.ts` & `src/lib/kanji.ts`: Implemented RFC 4180 UTF-8 BOM CSV serializer/parser (`KANJI_CSV_HEADERS`, 1 row per kanji + `missingReadings` + `soundHooksJson` + `vocabJson` omitting `audioUrl`), reading coverage analyzer (`computeMissingReadings` matching katakana/okurigana/rendaku against `readings_on` & `readings_kun`), incomplete filter (`isKanjiRecordIncomplete`), copy-ready AI enrichment prompt (`buildKanjiEnrichmentPrompt`), and non-destructive merge planner (`planKanjiCsvMerge`: fills empty scalars, union-merges arrays/soundHooks, matches vocab by `(kanjiChar, word)`, caps new example sentences at `<= 2`, and preserves existing `audioUrl`).
+  - `src/app/api/admin/kanji/export/route.ts` (`GET /api/admin/kanji/export`) & `src/app/api/admin/kanji/import/route.ts` (`POST /api/admin/kanji/import`, `mode: 'preview' | 'commit'` inside `$transaction` + `revalidateTag('kanji', { expire: 0 })`), both guarded by `requireStaff()`.
+  - `src/components/KanjiCsvModal.tsx` & `src/app/dashboard/kanji/page.tsx`: Added **Export CSV** (level/subLevel/incomplete filter, live match counter, Copy Prompt AI) & **Import Merge CSV** (upload `.csv` -> automatic dry-run preview table & summary -> Terapkan Merge).
+- **AGENTS.md Rule 14:**
+  - Added Rule 14 requiring `eleven_v3` (`speed: 0.85`), matching voice preset (`female`/`male`), and contextual inline emotion/pause tags in ElevenLabs TTS prompts while keeping stored DB display text clean.
+- **Verification Results:**
+  - `npm run lint` & `npx tsc --noEmit`: Passed (`0` errors, `0` warnings).
+  - Deterministic integration test (`npx tsx` against real DB `会`): Verified UTF-8 BOM, `audioUrl` omitted on export, `missingReadings` detection (`["エ", "あ.う", "あ.わせる", "あつ.まる"]`), no-op on unchanged CSV, and non-destructive merge preserving existing `audioUrl` while capping new examples at `2` (`KANJI_CSV_UNIT_TESTS_PASSED`).
+  - `npx next build --webpack`: Passed (`21/21` static pages + `/api/admin/kanji/export` & `/api/admin/kanji/import`).
+  - Live Playwright (`msedge`, port `3100`, `390×844` mobile): Verified `401` on unauthenticated `GET /api/admin/kanji/export` & `POST /api/admin/kanji/import`, clean `/dashboard/kanji` -> `/auth/login` redirect, `/learn/4/1/%E4%BC%9A` & `/auth/login` with `0` console/page errors and `0` horizontal overflow. Authenticated staff DOM rendering of `KanjiCsvModal` inside `/dashboard/kanji` was not exercised directly in Playwright because no admin login bypass was performed.
+  - `graphify update .`: Updated `graphify-out/` after final edits.

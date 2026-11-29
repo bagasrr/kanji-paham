@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Edit3, Plus, Search, Trash2, X } from "lucide-react";
+import { Download, Edit3, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { AdminKanjiVocabTab, type AdminVocabRow } from "@/components/AdminKanjiVocabTab";
 import { AdminPagination, useAdminUrlPagination } from "@/components/AdminPagination";
+import { KanjiCsvModal } from "@/components/KanjiCsvModal";
 import { useToast } from "@/components/Toast";
 
 interface SoundHookItem {
@@ -91,6 +92,7 @@ export default function AdminKanjiPage() {
   const [vocabs, setVocabs] = useState<AdminVocabRow[]>([]);
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+  const [csvModalTab, setCsvModalTab] = useState<"export" | "import" | null>(null);
 
   const fetchKanjis = useCallback(async () => {
     setLoading(true);
@@ -235,9 +237,25 @@ export default function AdminKanjiPage() {
           <h1 className="text-2xl sm:text-3xl font-bold text-text-main">Kelola Kanji</h1>
           <p className="text-xs sm:text-sm text-text-muted mt-1">{total} kanji tersimpan di database PostgreSQL</p>
         </div>
-        <button onClick={openCreate} className="flex items-center gap-2 px-4 py-2.5 bg-[#800020] hover:bg-[#660019] text-white rounded-xl text-sm font-semibold transition-colors shadow-sm">
-          <Plus size={18} /> Tambah Kanji
-        </button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setCsvModalTab("export")}
+            className="flex items-center gap-1.5 px-3.5 py-2.5 border border-border-color bg-surface hover:bg-card-muted text-text-main rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+          >
+            <Download size={16} /> Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={() => setCsvModalTab("import")}
+            className="flex items-center gap-1.5 px-3.5 py-2.5 border border-border-color bg-surface hover:bg-card-muted text-text-main rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer"
+          >
+            <Upload size={16} /> Import CSV
+          </button>
+          <button onClick={openCreate} className="flex items-center gap-2 px-4 py-2.5 bg-[#800020] hover:bg-[#660019] text-white rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-sm cursor-pointer">
+            <Plus size={18} /> Tambah Kanji
+          </button>
+        </div>
       </div>
 
       {/* Filters */}
@@ -544,6 +562,15 @@ export default function AdminKanjiPage() {
             </div>
           </div>
         </div>
+      )}
+
+      {csvModalTab && (
+        <KanjiCsvModal
+          initialTab={csvModalTab}
+          initialLevel={levelFilter}
+          onClose={() => setCsvModalTab(null)}
+          onImported={() => void fetchKanjis()}
+        />
       )}
     </div>
   );

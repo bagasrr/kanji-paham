@@ -8,6 +8,7 @@
 
 import { unstable_cache } from "next/cache";
 import type { KanjiEntry, KanjiReferenceItem, KanjiSoundHook, VocabExample } from "@/lib/types";
+import type { KanjiCsvRecord } from "@/lib/kanji-csv";
 import type { Prisma } from "@prisma/client";
 
 // ── SVG ──────────────────────────────────────────────────────────────────────
@@ -82,7 +83,38 @@ function parseVocabExamples(value: Prisma.JsonValue | null | undefined): VocabEx
   return examples.length > 0 ? examples : undefined;
 }
 
-type PrismaKanjiWithVocab = Prisma.KanjiGetPayload<{ include: { vocab: true } }>;
+export type PrismaKanjiWithVocab = Prisma.KanjiGetPayload<{ include: { vocab: true } }>;
+
+/** Map a Prisma Kanji+Vocab row into the CSV export/merge record shape. */
+export function toKanjiCsvRecord(k: PrismaKanjiWithVocab): KanjiCsvRecord {
+  return {
+    character: k.character,
+    jlpt: k.jlpt,
+    subLevel: k.subLevel,
+    strokes: k.strokes,
+    grade: k.grade,
+    freq: k.freq,
+    keyword: k.keyword,
+    mnemonic: k.mnemonic,
+    meanings: k.meanings,
+    meanings_id: k.meanings_id,
+    readings_on: k.readings_on,
+    readings_kun: k.readings_kun,
+    components: k.components,
+    radicals: k.radicals,
+    soundHooks: parseSoundHooks(k.soundHooks) ?? [],
+    vocab: k.vocab.map((v) => ({
+      id: v.id,
+      word: v.word,
+      reading: v.reading,
+      meanings: v.meanings,
+      meanings_id: v.meanings_id,
+      ...(v.mnemonic ? { mnemonic: v.mnemonic } : {}),
+      ...(v.audioUrl ? { audioUrl: v.audioUrl } : {}),
+      examples: parseVocabExamples(v.examples),
+    })),
+  };
+}
 
 function mapPrismaKanjiToEntry(k: PrismaKanjiWithVocab): KanjiEntry {
   const soundHooks = parseSoundHooks(k.soundHooks);
