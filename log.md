@@ -421,6 +421,33 @@
   - `npx eslint src/app/quiz/page.tsx`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .`: **PASS**.
   - Playwright E2E (`msedge`, `390×844` mobile): **PASS** (`N5` → `/quiz?level=5`, browser `goBack()` → `/quiz` hub, `N4` → `/quiz?level=4` + UI back button → `/quiz` hub, direct `/quiz?level=5` load, `0` console/page errors, `0` horizontal overflow).
 
+---
+
+## 2026-11-29 — Proposed Plan: Generate Single ElevenLabs Audio Sample for Dokkai `"A note from Mom"` (`rd001`)
+
+### Target & Configuration Check
+- Target passage: `DokkaiPassage` `id = "rd001"` (`"A note from Mom"`, `kind = "short"`, currently `audioUrl = null`).
+- Text length: 157 characters (Japanese passage text).
+- Env config verified: `supabaseConfigured: true` (public bucket `audio`), `elevenLabsConfigured: true`, `ELEVENLABS_VOICE_ID: "iTqcz0mjbxzCZAfsqojU"`, `ELEVENLABS_MODEL_ID: "eleven_multilingual_v2"`.
+
+### Proposed Action (Awaiting User Confirmation)
+1. Call `generateElevenLabsAudio(passage.text)` (`src/lib/audio-storage.ts`) once for `rd001` using the env voice & model (~157 ElevenLabs credits).
+2. Upload the resulting MP3 to Supabase Storage (`dokkai/rd001-<timestamp>.mp3`) via `uploadAudioToSupabase()`.
+3. Update `DokkaiPassage.audioUrl` for `id = 'rd001'` in PostgreSQL.
+4. Verify the public MP3 URL returns `200`, rebuild/clear Next.js cache if needed so `/quiz/dokkai` serves the updated `audioUrl`, and verify in Playwright that clicking Audio on `"A note from Mom"` loads the Supabase MP3 URL.
+- Question asked to user: confirm generating 1 ElevenLabs clip (~157 chars) with voice `iTqcz0mjbxzCZAfsqojU` and saving it to `rd001`.
+
+### User Approval
+- User confirmed ("gas").
+
+### Implementation & Completion Report
+- Generated 1 ElevenLabs MP3 clip (`145` chars, `313,930` bytes, `audio/mpeg`) using `.env` `ELEVENLABS_VOICE_ID` (`iTqcz0mjbxzCZAfsqojU`) and `ELEVENLABS_MODEL_ID` (`eleven_multilingual_v2`) via `generateElevenLabsAudio()`.
+- Uploaded MP3 to Supabase Storage public bucket `audio` at `dokkai/rd001-1795930083248.mp3` (`https://wgjjzjdudrlszbeqsift.supabase.co/storage/v1/object/public/audio/dokkai/rd001-1795930083248.mp3`).
+- Updated `DokkaiPassage.audioUrl` for `id = 'rd001'` (`"A note from Mom"`) in PostgreSQL and cleared `.next/cache/fetch-cache` so cached Dokkai queries reflect the new `audioUrl`.
+- **Verification Results:**
+  - `HEAD` check on public Supabase MP3 URL: `200`, `audio/mpeg`, `313930` bytes.
+  - Playwright E2E (`msedge`, `390×844` mobile) on `/quiz/dokkai?page=1&limit=10`: opened `"A note from Mom"`, clicked Audio, observed browser fetching the Supabase Storage MP3 (`206`, `audio/mpeg`), active `Stop audio` state (`stopBtnCount: 1`), `0` console/page errors.
+
 
 
 
