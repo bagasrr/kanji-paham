@@ -194,7 +194,7 @@ export async function queryDokkaiPassages(
   };
 }
 
-export async function getVocabExamQuestions(): Promise<VocabExamQuestion[]> {
+async function loadVocabExamQuestionsUncached(): Promise<VocabExamQuestion[]> {
   try {
     const rows = await prisma.vocabExamQuestion.findMany({
       orderBy: [{ targetWord: "asc" }, { mode: "asc" }],
@@ -221,3 +221,40 @@ export async function getVocabExamQuestions(): Promise<VocabExamQuestion[]> {
   const data = await import("@/data/exercises/vocab-exam.json");
   return data.default as unknown as VocabExamQuestion[];
 }
+
+export const getVocabExamQuestions = unstable_cache(
+  loadVocabExamQuestionsUncached,
+  ["vocab-exam-all"],
+  { tags: ["vocab-exam"], revalidate: 3600 }
+);
+
+export const getVocabExamCounts = unstable_cache(
+  async (): Promise<{ all: number; para: number; usage: number }> => {
+    try {
+      const grouped = await prisma.vocabExamQuestion.groupBy({
+        by: ["mode"],
+        _count: { _all: true },
+      });
+      if (grouped.length > 0) {
+        let para = 0;
+        let usage = 0;
+        for (const g of grouped) {
+          if (g.mode === "usage") usage += g._count._all;
+          else para += g._count._all;
+        }
+        return { all: para + usage, para, usage };
+      }
+    } catch (error) {
+      console.warn("[exercises.ts] Database groupBy failed for VocabExam counts, falling back to JSON.", error);
+    }
+
+    const all = await loadVocabExamQuestionsUncached();
+    return {
+      all: all.length,
+      para: all.filter((q) => q.mode === "para").length,
+      usage: all.filter((q) => q.mode === "usage").length,
+    };
+  },
+  ["vocab-exam-counts"],
+  { tags: ["vocab-exam"], revalidate: 3600 }
+);

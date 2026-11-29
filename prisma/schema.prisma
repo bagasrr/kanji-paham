@@ -88,6 +88,8 @@ model QuizResult {
   total     Int
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, level])
 }
 
 model Kanji {
@@ -111,6 +113,7 @@ model Kanji {
   weakBy       WeakKanji[]
 
   @@index([jlpt, freq])
+  @@index([jlpt, subLevel, freq])
 }
 
 model Radical {
@@ -179,6 +182,7 @@ model VocabExamQuestion {
   createdAt  DateTime @default(now())
 
   @@unique([targetWord, mode])
+  @@index([mode])
 }
 
 model WeakKanji {
@@ -192,6 +196,7 @@ model WeakKanji {
   kanji        Kanji    @relation(fields: [character], references: [character], onDelete: Cascade)
 
   @@unique([userId, character])
+  @@index([userId, mistakeCount])
 }
 
 model TeacherApplication {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { Prisma } from '@prisma/client'
 import { requireStaff } from '@/lib/admin'
 import { prisma } from '@/lib/prisma'
@@ -85,5 +86,6 @@ export async function POST(request: NextRequest) {
     },
   })
 
+  revalidateTag('vocab-exam', { expire: 0 })
   return NextResponse.json({ question: created }, { status: 201 })
 }

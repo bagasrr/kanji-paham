@@ -82,77 +82,153 @@ function parseVocabExamples(value: Prisma.JsonValue | null | undefined): VocabEx
   return examples.length > 0 ? examples : undefined;
 }
 
-/**
- * Load kanji entries for any JLPT level (1–5) with Database fallback strategy.
- */
-export async function getKanjiByLevel(level: 1 | 2 | 3 | 4 | 5): Promise<KanjiEntry[]> {
-  try {
-    const dbKanjis = await prisma.kanji.findMany({
-      where: { jlpt: level },
-      include: { vocab: true },
-      orderBy: { freq: 'asc' }
-    });
+type PrismaKanjiWithVocab = Prisma.KanjiGetPayload<{ include: { vocab: true } }>;
 
-    if (dbKanjis && dbKanjis.length > 0) {
-      // Map Prisma schema to KanjiEntry interface
-      return dbKanjis.map((k) => ({
-        character: k.character,
-        strokes: k.strokes,
-        grade: k.grade,
-        freq: k.freq,
-        jlpt: k.jlpt,
-        meanings: k.meanings,
-        meanings_id: k.meanings_id,
-        readings_on: k.readings_on,
-        readings_kun: k.readings_kun,
-        svgFile: k.svgFile,
-        subLevel: k.subLevel,
-        ...(k.keyword ? { keyword: k.keyword } : {}),
-        ...(k.mnemonic ? { mnemonic: k.mnemonic } : {}),
-        ...(k.components.length > 0 ? { components: k.components } : {}),
-        ...(k.radicals.length > 0 ? { radicals: k.radicals } : {}),
-        ...(parseSoundHooks(k.soundHooks) ? { soundHooks: parseSoundHooks(k.soundHooks) } : {}),
-        vocab: k.vocab.map(v => ({
-          word: v.word,
-          reading: v.reading,
-          meanings: v.meanings,
-          meanings_id: v.meanings_id,
-          ...(v.mnemonic ? { mnemonic: v.mnemonic } : {}),
-          ...(v.audioUrl ? { audioUrl: v.audioUrl } : {}),
-          ...(parseVocabExamples(v.examples) ? { examples: parseVocabExamples(v.examples) } : {}),
-        }))
-      }));
-    }
-  } catch (error) {
-    console.warn(`[kanji.ts] Database query failed for level ${level}, falling back to JSON.`, error);
-  }
+function mapPrismaKanjiToEntry(k: PrismaKanjiWithVocab): KanjiEntry {
+  const soundHooks = parseSoundHooks(k.soundHooks);
+  return {
+    character: k.character,
+    strokes: k.strokes,
+    grade: k.grade,
+    freq: k.freq,
+    jlpt: k.jlpt,
+    meanings: k.meanings,
+    meanings_id: k.meanings_id,
+    readings_on: k.readings_on,
+    readings_kun: k.readings_kun,
+    svgFile: k.svgFile,
+    subLevel: k.subLevel,
+    ...(k.keyword ? { keyword: k.keyword } : {}),
+    ...(k.mnemonic ? { mnemonic: k.mnemonic } : {}),
+    ...(k.components.length > 0 ? { components: k.components } : {}),
+    ...(k.radicals.length > 0 ? { radicals: k.radicals } : {}),
+    ...(soundHooks ? { soundHooks } : {}),
+    vocab: k.vocab.map((v) => {
+      const examples = parseVocabExamples(v.examples);
+      return {
+        word: v.word,
+        reading: v.reading,
+        meanings: v.meanings,
+        meanings_id: v.meanings_id,
+        ...(v.mnemonic ? { mnemonic: v.mnemonic } : {}),
+        ...(v.audioUrl ? { audioUrl: v.audioUrl } : {}),
+        ...(examples ? { examples } : {}),
+      };
+    }),
+  };
+}
 
-  // Fallback to JSON
+async function loadKanjiJsonByLevel(level: 1 | 2 | 3 | 4 | 5): Promise<KanjiEntry[]> {
   const data = await import(`@/data/kanji/n${level}.json`);
   return data.default as KanjiEntry[];
 }
 
 /**
- * Get all kanji entries for a specific subLevel within a JLPT level.
+ * Load kanji entries for any JLPT level (1–5) with Database fallback strategy (cached).
+ */
+export const getKanjiByLevel = unstable_cache(
+  async (level: 1 | 2 | 3 | 4 | 5): Promise<KanjiEntry[]> => {
+    try {
+      const dbKanjis = await prisma.kanji.findMany({
+        where: { jlpt: level },
+        include: { vocab: true },
+        orderBy: { freq: 'asc' },
+      });
+
+      if (dbKanjis.length > 0) {
+        return dbKanjis.map(mapPrismaKanjiToEntry);
+      }
+    } catch (error) {
+      console.warn(`[kanji.ts] Database query failed for level ${level}, falling back to JSON.`, error);
+    }
+
+    return loadKanjiJsonByLevel(level);
+  },
+  ["kanji-by-level"],
+  { tags: ["kanji"], revalidate: 3600 }
+);
+
+/**
+ * Get all kanji entries for a specific subLevel within a JLPT level (direct filtered query, cached).
  *
  * @example
  * getKanjiBySubLevel(5, 1) // → first 10 N5 kanji
  */
-export async function getKanjiBySubLevel(
-  level: 1 | 2 | 3 | 4 | 5,
-  subLevel: number
-): Promise<KanjiEntry[]> {
-  const all = await getKanjiByLevel(level);
-  return all.filter((k) => k.subLevel === subLevel);
-}
+export const getKanjiBySubLevel = unstable_cache(
+  async (level: 1 | 2 | 3 | 4 | 5, subLevel: number): Promise<KanjiEntry[]> => {
+    try {
+      const dbKanjis = await prisma.kanji.findMany({
+        where: { jlpt: level, subLevel },
+        include: { vocab: true },
+        orderBy: { freq: 'asc' },
+      });
+
+      if (dbKanjis.length > 0) {
+        return dbKanjis.map(mapPrismaKanjiToEntry);
+      }
+    } catch (error) {
+      console.warn(`[kanji.ts] Database query failed for level ${level} subLevel ${subLevel}, falling back to JSON.`, error);
+    }
+
+    const all = await loadKanjiJsonByLevel(level);
+    return all.filter((k) => k.subLevel === subLevel);
+  },
+  ["kanji-by-sublevel"],
+  { tags: ["kanji"], revalidate: 3600 }
+);
 
 /**
- * Get all unique subLevel values for a JLPT level.
+ * Get all unique subLevel values for a JLPT level (lean distinct query, cached).
  */
-export async function getSubLevels(level: 1 | 2 | 3 | 4 | 5): Promise<number[]> {
-  const all = await getKanjiByLevel(level);
-  const levels = [...new Set(all.map((k) => k.subLevel))].sort((a, b) => a - b);
-  return levels;
+export const getSubLevels = unstable_cache(
+  async (level: 1 | 2 | 3 | 4 | 5): Promise<number[]> => {
+    try {
+      const rows = await prisma.kanji.findMany({
+        where: { jlpt: level },
+        select: { subLevel: true },
+        distinct: ['subLevel'],
+        orderBy: { subLevel: 'asc' },
+      });
+
+      if (rows.length > 0) {
+        return rows.map((r) => r.subLevel);
+      }
+    } catch (error) {
+      console.warn(`[kanji.ts] Database query failed for subLevels of level ${level}, falling back to JSON.`, error);
+    }
+
+    const all = await loadKanjiJsonByLevel(level);
+    return [...new Set(all.map((k) => k.subLevel))].sort((a, b) => a - b);
+  },
+  ["kanji-sublevels"],
+  { tags: ["kanji"], revalidate: 3600 }
+);
+
+/**
+ * Fetch specific kanji entries by character list (used by radical groups).
+ */
+export async function getKanjisByCharacters(characters: string[]): Promise<KanjiEntry[]> {
+  if (characters.length === 0) return [];
+  try {
+    const dbKanjis = await prisma.kanji.findMany({
+      where: { character: { in: characters } },
+      include: { vocab: true },
+    });
+
+    if (dbKanjis.length > 0) {
+      const byChar = new Map(dbKanjis.map((k) => [k.character, mapPrismaKanjiToEntry(k)]));
+      return characters.map((ch) => byChar.get(ch)).filter((k): k is KanjiEntry => Boolean(k));
+    }
+  } catch (error) {
+    console.warn("[kanji.ts] Database query failed for getKanjisByCharacters, falling back to JSON.", error);
+  }
+
+  const levels = await Promise.all(([5, 4, 3, 2, 1] as const).map(loadKanjiJsonByLevel));
+  const byChar = new Map<string, KanjiEntry>();
+  for (const list of levels) {
+    for (const k of list) byChar.set(k.character, k);
+  }
+  return characters.map((ch) => byChar.get(ch)).filter((k): k is KanjiEntry => Boolean(k));
 }
 
 async function loadKanjiReferenceMapUncached(): Promise<Record<string, KanjiReferenceItem>> {

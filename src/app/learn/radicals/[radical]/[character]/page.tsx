@@ -5,8 +5,6 @@ import { getKanjiCircleByRadical } from '@/lib/radicals'
 import { KanjiCard } from '@/components/KanjiCard'
 import { KanjiNavigation } from '@/components/KanjiNavigation'
 
-export const dynamic = 'force-dynamic'
-
 export default async function RadicalKanjiDetailPage({
   params,
 }: {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { Prisma } from '@prisma/client'
 import { requireStaff } from '@/lib/admin'
 import { prisma } from '@/lib/prisma'
@@ -46,6 +47,7 @@ export async function POST(
     },
   })
 
+  revalidateTag('kanji', { expire: 0 })
   return NextResponse.json({ vocab }, { status: 201 })
 }
 
@@ -73,6 +75,7 @@ export async function PATCH(request: NextRequest) {
     },
   })
 
+  revalidateTag('kanji', { expire: 0 })
   return NextResponse.json({ vocab: updated })
 }
 
@@ -87,5 +90,6 @@ export async function DELETE(request: NextRequest) {
   }
 
   await prisma.vocab.delete({ where: { id } })
+  revalidateTag('kanji', { expire: 0 })
   return NextResponse.json({ success: true })
 }

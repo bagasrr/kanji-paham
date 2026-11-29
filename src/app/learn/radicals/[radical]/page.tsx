@@ -2,8 +2,6 @@ import { notFound } from 'next/navigation'
 import { getKanjiCircleByRadical } from '@/lib/radicals'
 import { RadicalKanjiGrid } from '@/components/RadicalKanjiGrid'
 
-export const dynamic = 'force-dynamic'
-
 export default async function RadicalDetailPage({
   params,
 }: {

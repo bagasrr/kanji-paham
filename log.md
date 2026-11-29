@@ -347,6 +347,52 @@
   - Production server (`next start -p 3100`) latency: `GET /quiz/dokkai?page=1&limit=10` cold `1,226 ms`, warm `18 ms`, page 2 warm `11 ms`, `GET /api/exercises/dokkai?page=2&limit=10` `14 ms`.
   - Playwright E2E (`msedge`, `390x844` mobile & `1280x800` desktop): **PASS** (`?page=1&limit=10` immediately in URL, `10`/`20`/`50` buttons, page 2 navigation + direct reload, `status=done` re-fetch across full dataset returning 10/12 on page 1, `Referensi Kanji` links rendering, `0` console/page errors, `0` horizontal overflow).
 
+---
+
+## 2026-11-29 — Proposed Plan: Caching, Lean Queries & DB Indexes for All Remaining DB-Backed Pages (`/learn/*`, `/learn/radicals/*`, `/quiz/vocab`, `/profile`)
+
+### Audit Findings
+- `/learn/[level]` (`getSubLevels` in `src/lib/kanji.ts`): fetches ALL kanji + ALL vocab (`include: { vocab: true }`, up to ~932 KB for N1) with zero cache just to extract distinct `subLevel` numbers.
+- `/learn/[level]/[subLevel]`, `/learn/[level]/[subLevel]/[character]`, `/learn/[level]/[subLevel]/quiz`, `/api/kanji` (`getKanjiBySubLevel` in `src/lib/kanji.ts`): fetches the entire JLPT level (~192–932 KB) with zero cache and filters ~10 kanji in JS.
+- `/learn/radicals`, `/learn/radicals/[radical]`, `/learn/radicals/[radical]/[character]` (`src/lib/radicals.ts`): marked `force-dynamic` with zero cache, and `getKanjiCircleByRadical` calls `getKanjiByLevel` across ALL 5 JLPT levels (~2.5 MB across 10 queries) per request.
+- `/quiz/vocab` & `/api/exercises/vocab` (`getVocabExamQuestions` in `src/lib/exercises.ts`): marked `force-dynamic` with zero cache; `/quiz/vocab` fetches all 772 rows (~608 KB) on initial render only to count `para`/`usage`.
+- Missing indexes on `Kanji(jlpt, subLevel, freq)`, `QuizResult(userId, level)`, `WeakKanji(userId, mistakeCount)`, and `VocabExamQuestion(mode)`.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Lean Queries + `unstable_cache` in `src/lib/kanji.ts`, `src/lib/radicals.ts`, `src/lib/exercises.ts`:**
+   - Cache `getKanjiByLevel(level)` (`tags: ['kanji']`, `revalidate: 3600`).
+   - Refactor `getSubLevels(level)` to query `distinct: ['subLevel']` with `select: { subLevel: true }` + `unstable_cache` (`tags: ['kanji']`).
+   - Refactor `getKanjiBySubLevel(level, subLevel)` to query `where: { jlpt: level, subLevel }` directly in Prisma + `unstable_cache` (`tags: ['kanji']`).
+   - Cache `getRadicals()` (`tags: ['radicals', 'kanji']`) and refactor `getKanjiCircleByRadical()` to query `where: { character: { in: radical.kanjiChars } }` + `unstable_cache` (`tags: ['radicals', 'kanji']`).
+   - Cache `getVocabExamQuestions()` and add lean `getVocabExamCounts()` (`groupBy` by `mode`) with `unstable_cache` (`tags: ['vocab-exam']`).
+2. **Remove `force-dynamic` & Add `loading.tsx`:**
+   - Remove `export const dynamic = 'force-dynamic'` from `/learn/radicals`, `/learn/radicals/[radical]`, `/learn/radicals/[radical]/[character]`, and `/quiz/vocab`.
+   - Add `loading.tsx` skeletons for `/learn/radicals` and `/quiz/vocab`.
+3. **Cache Invalidation in Admin Routes:**
+   - Add `revalidateTag('kanji', { expire: 0 })` in `src/app/api/admin/kanji/[character]/vocab/route.ts` (`POST`, `PATCH`, `DELETE`).
+   - Add `revalidateTag('vocab-exam', { expire: 0 })` in `src/app/api/admin/vocab-exam/route.ts` (`POST`) and `src/app/api/admin/vocab-exam/[id]/route.ts` (`PATCH`, `DELETE`).
+4. **Database Indexes (`prisma/schema.prisma` + Supabase MCP migration):**
+   - Add `@@index([jlpt, subLevel, freq])` on `Kanji`, `@@index([userId, level])` on `QuizResult`, `@@index([userId, mistakeCount])` on `WeakKanji`, and `@@index([mode])` on `VocabExamQuestion`.
+- Question asked to user: confirm proceeding with this plan across `/learn/*`, `/learn/radicals/*`, `/quiz/vocab`, and DB indexes (plus confirm whether `/learn/radicals` needs pagination or keeps the instant cached 240-radical client filter).
+
+### User Approval
+- User approved the full caching, lean query, and DB index plan, confirming no pagination is needed for `/learn/radicals` or `/learn/[level]` since payloads are small once cached.
+
+### Implementation & Completion Report
+- **Database Indexes (`prisma/schema.prisma` + Supabase MCP migration `add_learn_quiz_and_user_indexes`):**
+  - Added `@@index([jlpt, subLevel, freq])` on `Kanji` (`"Kanji_jlpt_subLevel_freq_idx"`), `@@index([userId, level])` on `QuizResult` (`"QuizResult_userId_level_idx"`), `@@index([userId, mistakeCount])` on `WeakKanji` (`"WeakKanji_userId_mistakeCount_idx"`), and `@@index([mode])` on `VocabExamQuestion` (`"VocabExamQuestion_mode_idx"`).
+- **Lean Queries & `unstable_cache`:**
+  - `src/lib/kanji.ts`: extracted shared `mapPrismaKanjiToEntry`, wrapped `getKanjiByLevel` in `unstable_cache` (`tags: ['kanji']`), refactored `getSubLevels` to a distinct `select: { subLevel: true }` query (`unstable_cache`), refactored `getKanjiBySubLevel` to query `where: { jlpt: level, subLevel }` directly (`unstable_cache`), and added `getKanjisByCharacters()` for radical lookups.
+  - `src/lib/radicals.ts`: wrapped `getRadicals` and `getKanjiCircleByRadical` in `unstable_cache` (`tags: ['radicals', 'kanji']`), replacing the 5-level `getKanjiByLevel` scan with targeted `getKanjisByCharacters(radical.kanjiChars)`.
+  - `src/lib/exercises.ts`: wrapped `getVocabExamQuestions` in `unstable_cache` (`tags: ['vocab-exam']`) and added lean `getVocabExamCounts()` (`groupBy` by `mode`).
+- **Pages, Loading Skeletons & Cache Invalidation:**
+  - Removed `export const dynamic = 'force-dynamic'` from `src/app/learn/radicals/[radical]/page.tsx` and `src/app/learn/radicals/[radical]/[character]/page.tsx`, switched `src/app/quiz/vocab/page.tsx` to `getVocabExamCounts()`, and added `src/app/learn/radicals/loading.tsx` and `src/app/quiz/vocab/loading.tsx`.
+  - Added `revalidateTag('kanji', { expire: 0 })` in `src/app/api/admin/kanji/[character]/vocab/route.ts` and `revalidateTag('vocab-exam', { expire: 0 })` in `src/app/api/admin/vocab-exam/route.ts` & `src/app/api/admin/vocab-exam/[id]/route.ts`.
+- **Verification Results:**
+  - `npx prisma validate`, `npx eslint`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .`: **PASS**.
+  - Production server (`next start -p 3100`) cold → warm latencies: `/learn/1` (`599 ms` → `27 ms`), `/learn/5/1` (`190 ms` → `6 ms`), `/learn/radicals` (`531 ms` → `24 ms`), `/learn/radicals/%E6%9C%A8` (`2,197 ms` → `13 ms`), `/quiz/vocab` (`139 ms` → `5 ms`), `/api/exercises/vocab?mode=all&limit=10` (`2,420 ms` → `3 ms`).
+  - Playwright E2E (`msedge`, `390×844` mobile): **PASS** across `/learn/1`, `/learn/5/1`, `/learn/5/1/%E4%B8%80`, `/learn/radicals`, `/learn/radicals/%E6%9C%A8`, and `/quiz/vocab` (including quiz start), `0` console/page errors, `0` horizontal overflow.
+
 
 
 
