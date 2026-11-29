@@ -29,6 +29,16 @@ interface ImportApiResponse {
   hasMorePreview?: boolean;
 }
 
+async function parseJsonSafe(res: Response): Promise<ImportApiResponse> {
+  const text = await res.text();
+  if (!text) return {};
+  try {
+    return JSON.parse(text) as ImportApiResponse;
+  } catch {
+    return {};
+  }
+}
+
 export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }: Props) {
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -101,9 +111,9 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ csvText: text, mode: "preview" }),
       });
-      const data = (await res.json()) as ImportApiResponse;
+      const data = await parseJsonSafe(res);
       if (!res.ok) {
-        showToast(data.error || "Gagal membaca file CSV.", "error");
+        showToast(data.error || `Gagal membaca file CSV (HTTP ${res.status}).`, "error");
         return;
       }
       setPreview(data);
@@ -123,9 +133,9 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ csvText, mode: "commit" }),
       });
-      const data = (await res.json()) as ImportApiResponse;
+      const data = await parseJsonSafe(res);
       if (!res.ok) {
-        showToast(data.error || "Gagal mengimpor CSV.", "error");
+        showToast(data.error || `Gagal mengimpor CSV (HTTP ${res.status}).`, "error");
         return;
       }
       const s = data.summary;

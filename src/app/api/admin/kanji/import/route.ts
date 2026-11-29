@@ -10,6 +10,26 @@ export const dynamic = 'force-dynamic'
 
 const MAX_CSV_BYTES = 5 * 1024 * 1024
 const MAX_CSV_ROWS = 2500
+const CREATE_CHUNK_SIZE = 200
+const UPDATE_BATCH_CONCURRENCY = 8
+
+function chunkArray<T>(items: readonly T[], size: number): T[][] {
+  const chunks: T[][] = []
+  for (let i = 0; i < items.length; i += size) {
+    chunks.push(items.slice(i, i + size))
+  }
+  return chunks
+}
+
+async function runInBatches<T>(
+  items: readonly T[],
+  concurrency: number,
+  fn: (item: T) => Promise<unknown>
+): Promise<void> {
+  for (const batch of chunkArray(items, concurrency)) {
+    await Promise.all(batch.map(fn))
+  }
+}
 
 export async function POST(request: NextRequest) {
   const { error } = await requireStaff()
@@ -81,91 +101,118 @@ export async function POST(request: NextRequest) {
     })
   }
 
-  await prisma.$transaction(
-    async (tx) => {
-      for (const op of plan.operations) {
-        if (op.action === 'create' && op.createKanji) {
-          await tx.kanji.create({
-            data: {
-              character: op.createKanji.character,
-              strokes: op.createKanji.strokes,
-              jlpt: op.createKanji.jlpt,
-              subLevel: op.createKanji.subLevel,
-              meanings: op.createKanji.meanings,
-              meanings_id: op.createKanji.meanings_id,
-              readings_on: op.createKanji.readings_on,
-              readings_kun: op.createKanji.readings_kun,
-              keyword: op.createKanji.keyword,
-              keyword_id: op.createKanji.keyword_id,
-              mnemonic: op.createKanji.mnemonic,
-              mnemonic_id: op.createKanji.mnemonic_id,
-              components: op.createKanji.components,
-              radicals: op.createKanji.radicals,
-              soundHooks:
-                op.createKanji.soundHooks.length > 0
-                  ? (op.createKanji.soundHooks as unknown as Prisma.InputJsonValue)
-                  : Prisma.DbNull,
-              svgFile: kanjiToSvgFilename(op.createKanji.character),
-            },
-          })
-        } else if (op.action === 'update' && op.updateKanjiData) {
-          const u = op.updateKanjiData
-          await tx.kanji.update({
-            where: { character: op.character },
-            data: {
-              ...(u.keyword !== undefined ? { keyword: u.keyword } : {}),
-              ...(u.keyword_id !== undefined ? { keyword_id: u.keyword_id } : {}),
-              ...(u.mnemonic !== undefined ? { mnemonic: u.mnemonic } : {}),
-              ...(u.mnemonic_id !== undefined ? { mnemonic_id: u.mnemonic_id } : {}),
-              ...(u.meanings !== undefined ? { meanings: u.meanings } : {}),
-              ...(u.meanings_id !== undefined ? { meanings_id: u.meanings_id } : {}),
-              ...(u.readings_on !== undefined ? { readings_on: u.readings_on } : {}),
-              ...(u.readings_kun !== undefined ? { readings_kun: u.readings_kun } : {}),
-              ...(u.components !== undefined ? { components: u.components } : {}),
-              ...(u.radicals !== undefined ? { radicals: u.radicals } : {}),
-              ...(u.soundHooks !== undefined
-                ? { soundHooks: u.soundHooks as unknown as Prisma.InputJsonValue }
-                : {}),
-            },
-          })
-        }
+  const createKanjis: Prisma.KanjiCreateManyInput[] = []
+  const kanjiUpdates: Array<{
+    character: string
+    data: NonNullable<(typeof plan.operations)[number]['updateKanjiData']>
+  }> = []
+  const createVocabs: Prisma.VocabCreateManyInput[] = []
+  const vocabUpdates: Array<(typeof plan.operations)[number]['updateVocabs'][number]> = []
 
-        if (op.createVocabs.length > 0) {
-          await tx.vocab.createMany({
-            data: op.createVocabs.map((v) => ({
-              kanjiChar: op.character,
-              word: v.word,
-              reading: v.reading,
-              meanings: v.meanings,
-              meanings_id: v.meanings_id,
-              mnemonic: v.mnemonic,
-              mnemonic_id: v.mnemonic_id,
-              examples:
-                v.examples.length > 0
-                  ? (v.examples as unknown as Prisma.InputJsonValue)
-                  : Prisma.DbNull,
-            })),
-          })
-        }
+  for (const op of plan.operations) {
+    if (op.action === 'create' && op.createKanji) {
+      createKanjis.push({
+        character: op.createKanji.character,
+        strokes: op.createKanji.strokes,
+        jlpt: op.createKanji.jlpt,
+        subLevel: op.createKanji.subLevel,
+        meanings: op.createKanji.meanings,
+        meanings_id: op.createKanji.meanings_id,
+        readings_on: op.createKanji.readings_on,
+        readings_kun: op.createKanji.readings_kun,
+        keyword: op.createKanji.keyword,
+        keyword_id: op.createKanji.keyword_id,
+        mnemonic: op.createKanji.mnemonic,
+        mnemonic_id: op.createKanji.mnemonic_id,
+        components: op.createKanji.components,
+        radicals: op.createKanji.radicals,
+        soundHooks:
+          op.createKanji.soundHooks.length > 0
+            ? (op.createKanji.soundHooks as unknown as Prisma.InputJsonValue)
+            : Prisma.DbNull,
+        svgFile: kanjiToSvgFilename(op.createKanji.character),
+      })
+    } else if (op.action === 'update' && op.updateKanjiData) {
+      kanjiUpdates.push({ character: op.character, data: op.updateKanjiData })
+    }
 
-        for (const vUp of op.updateVocabs) {
-          await tx.vocab.update({
-            where: { id: vUp.id },
-            data: {
-              ...(vUp.meanings !== undefined ? { meanings: vUp.meanings } : {}),
-              ...(vUp.meanings_id !== undefined ? { meanings_id: vUp.meanings_id } : {}),
-              ...(vUp.mnemonic !== undefined ? { mnemonic: vUp.mnemonic } : {}),
-              ...(vUp.mnemonic_id !== undefined ? { mnemonic_id: vUp.mnemonic_id } : {}),
-              ...(vUp.examples !== undefined
-                ? { examples: vUp.examples as unknown as Prisma.InputJsonValue }
-                : {}),
-            },
-          })
-        }
-      }
-    },
-    { timeout: 30000 }
-  )
+    for (const v of op.createVocabs) {
+      createVocabs.push({
+        kanjiChar: op.character,
+        word: v.word,
+        reading: v.reading,
+        meanings: v.meanings,
+        meanings_id: v.meanings_id,
+        mnemonic: v.mnemonic,
+        mnemonic_id: v.mnemonic_id,
+        examples:
+          v.examples.length > 0
+            ? (v.examples as unknown as Prisma.InputJsonValue)
+            : Prisma.DbNull,
+      })
+    }
+
+    for (const vUp of op.updateVocabs) {
+      vocabUpdates.push(vUp)
+    }
+  }
+
+  try {
+    // Non-interactive bulk creates + idempotent batched updates avoid 30s Prisma interactive transaction expiry on large JLPT CSVs.
+    for (const chunk of chunkArray(createKanjis, CREATE_CHUNK_SIZE)) {
+      await prisma.kanji.createMany({ data: chunk, skipDuplicates: true })
+    }
+
+    for (const chunk of chunkArray(createVocabs, CREATE_CHUNK_SIZE)) {
+      await prisma.vocab.createMany({ data: chunk })
+    }
+
+    await runInBatches(kanjiUpdates, UPDATE_BATCH_CONCURRENCY, ({ character, data: u }) =>
+      prisma.kanji.update({
+        where: { character },
+        data: {
+          ...(u.keyword !== undefined ? { keyword: u.keyword } : {}),
+          ...(u.keyword_id !== undefined ? { keyword_id: u.keyword_id } : {}),
+          ...(u.mnemonic !== undefined ? { mnemonic: u.mnemonic } : {}),
+          ...(u.mnemonic_id !== undefined ? { mnemonic_id: u.mnemonic_id } : {}),
+          ...(u.meanings !== undefined ? { meanings: u.meanings } : {}),
+          ...(u.meanings_id !== undefined ? { meanings_id: u.meanings_id } : {}),
+          ...(u.readings_on !== undefined ? { readings_on: u.readings_on } : {}),
+          ...(u.readings_kun !== undefined ? { readings_kun: u.readings_kun } : {}),
+          ...(u.components !== undefined ? { components: u.components } : {}),
+          ...(u.radicals !== undefined ? { radicals: u.radicals } : {}),
+          ...(u.soundHooks !== undefined
+            ? { soundHooks: u.soundHooks as unknown as Prisma.InputJsonValue }
+            : {}),
+        },
+      })
+    )
+
+    await runInBatches(vocabUpdates, UPDATE_BATCH_CONCURRENCY, (vUp) =>
+      prisma.vocab.update({
+        where: { id: vUp.id },
+        data: {
+          ...(vUp.meanings !== undefined ? { meanings: vUp.meanings } : {}),
+          ...(vUp.meanings_id !== undefined ? { meanings_id: vUp.meanings_id } : {}),
+          ...(vUp.mnemonic !== undefined ? { mnemonic: vUp.mnemonic } : {}),
+          ...(vUp.mnemonic_id !== undefined ? { mnemonic_id: vUp.mnemonic_id } : {}),
+          ...(vUp.examples !== undefined
+            ? { examples: vUp.examples as unknown as Prisma.InputJsonValue }
+            : {}),
+        },
+      })
+    )
+  } catch (err) {
+    console.error('[api/admin/kanji/import]', err)
+    revalidateTag('kanji', { expire: 0 })
+    return NextResponse.json(
+      {
+        error:
+          'Gagal menerapkan merge ke database. Silakan coba lagi (data aman, merge bersifat idempoten).',
+      },
+      { status: 500 }
+    )
+  }
 
   revalidateTag('kanji', { expire: 0 })
 

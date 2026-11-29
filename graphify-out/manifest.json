@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "log.md": {
-    "mtime": 1795960377.107899,
-    "seen": 1795960385.339039,
-    "ast_hash": "3969e476e6b33a5bef5fa4940929256b",
+    "mtime": 1795961208.670167,
+    "seen": 1795961213.3580952,
+    "ast_hash": "4de5c99595bd91c74b053f00b789fde8",
     "semantic_hash": ""
   },
   "src/data/ATTRIBUTION.md": {
@@ -834,15 +834,15 @@
     "semantic_hash": ""
   },
   "src/app/api/admin/kanji/import/route.ts": {
-    "mtime": 1795960106.4024134,
-    "seen": 1795960147.600202,
-    "ast_hash": "23e4f60adc29bc7c9e0eec83d99c9cf1",
+    "mtime": 1795961118.9342697,
+    "seen": 1795961213.3488672,
+    "ast_hash": "f6239c3bd1dcdefa1a5679f89b139a47",
     "semantic_hash": ""
   },
   "src/components/KanjiCsvModal.tsx": {
-    "mtime": 1795960107.9724064,
-    "seen": 1795960147.6037061,
-    "ast_hash": "01180994c2bdd75598eed7d62d31697b",
+    "mtime": 1795961129.396705,
+    "seen": 1795961213.3550122,
+    "ast_hash": "2fb98b591ec2df9274645f2a9a8e0084",
     "semantic_hash": ""
   },
   "src/lib/kanji-csv.ts": {
