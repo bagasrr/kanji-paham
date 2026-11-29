@@ -276,6 +276,28 @@
 - Verified with `npx -y @elevenlabs/cli@latest onboard check --written --env-path .env.local` (passed, `key_last4: 6e76`), `npx eslint`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .` (`663` nodes, `1265` edges).
 - Updated `src/lib/audio-storage.ts` (`uploadAudioToSupabase`) to support both Supabase Secret Keys (`sb_secret_...` via `apikey` header without `Authorization: Bearer`) and legacy `service_role` JWTs (`eyJ...`); re-verified `eslint`, `tsc --noEmit`, `next build --webpack` (exit 0), and `graphify update .` (`664` nodes, `1267` edges).
 
+---
+
+## 2026-11-29 — Fix `SUPABASE_URL` & Create Public `audio` Storage Bucket
+
+### Findings & Proposed Action
+- Verified Supabase MCP connection (`https://wgjjzjdudrlszbeqsift.supabase.co`, 16 `public.*` tables present) and Prisma PostgreSQL connection (`SELECT 1` succeeded).
+- Identified two blockers for Supabase Storage audio uploads:
+  1. `SUPABASE_URL` in `.env` and `.env.local` was set to a `postgresql://...` database connection string instead of `https://wgjjzjdudrlszbeqsift.supabase.co`.
+  2. The `audio` bucket did not exist yet in `storage.buckets` (only `ttd` and `file` existed).
+- Surfaced Supabase MCP `rls_disabled` advisory across all 16 `public.*` tables (no RLS changes applied automatically).
+
+### User Approval
+- User requested fixing `SUPABASE_URL` and creating the `audio` bucket in Supabase Storage.
+
+### Implementation & Completion Report
+- **Env Configuration:** Updated `SUPABASE_URL` in `.env` and `.env.local` (gitignored) to `"https://wgjjzjdudrlszbeqsift.supabase.co"`.
+- **Supabase Storage:** Created public bucket `audio` (`public: true`, `file_size_limit: 10485760`) via Supabase Storage API.
+- **Verification Results:**
+  - `storage.buckets` query via Supabase MCP confirmed `audio` (`public: true`, `file_size_limit: 10485760`, `allowed_mime_types: null`).
+  - `getAudioIntegrationStatus()` returned `supabaseConfigured: true`, `elevenLabsConfigured: true`, `bucket: "audio"`, `defaultModel: "eleven_multilingual_v2"`.
+  - Round-trip upload via `uploadAudioToSupabase()` -> public URL `GET` (`200`) -> cleanup `DELETE` (`200`) succeeded.
+
 
 
 
