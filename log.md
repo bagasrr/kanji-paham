@@ -393,6 +393,34 @@
   - Production server (`next start -p 3100`) cold → warm latencies: `/learn/1` (`599 ms` → `27 ms`), `/learn/5/1` (`190 ms` → `6 ms`), `/learn/radicals` (`531 ms` → `24 ms`), `/learn/radicals/%E6%9C%A8` (`2,197 ms` → `13 ms`), `/quiz/vocab` (`139 ms` → `5 ms`), `/api/exercises/vocab?mode=all&limit=10` (`2,420 ms` → `3 ms`).
   - Playwright E2E (`msedge`, `390×844` mobile): **PASS** across `/learn/1`, `/learn/5/1`, `/learn/5/1/%E4%B8%80`, `/learn/radicals`, `/learn/radicals/%E6%9C%A8`, and `/quiz/vocab` (including quiz start), `0` console/page errors, `0` horizontal overflow.
 
+---
+
+## 2026-11-29 — Proposed Plan: Fix `/quiz` Level Selection URL & Browser Back Navigation
+
+### Root Cause
+- In `src/app/quiz/page.tsx` (`GlobalQuizPage`), clicking a JLPT level card (`N5`–`N1` under "Soal Acak · ~5 Menit") called `startQuiz(level)` which only updated local React state (`setLevel(selectedLevel)`) without updating the URL.
+- Consequently, the address bar remained `/quiz`, browser Back left `/quiz` entirely instead of returning to the level-selection hub, and `/quiz?level=5` could not be bookmarked or refreshed directly.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Sync `level` with URL Query Param (`src/app/quiz/page.tsx`):**
+   - Wrap `GlobalQuizPage` content in `<Suspense>` and read `level` via `useSearchParams()` + `useRouter()`.
+   - Clicking `N5`–`N1` calls `router.push('/quiz?level=5')` (or `<Link href="/quiz?level=5">` / `router.push`), triggering `startQuiz(5)` when `level` param changes (`1..5`).
+   - Browser Back, the in-page `ArrowLeft` button, `"Pilih Level Lain"`, and clicking `Quiz` in `BottomNav` all navigate back to `/quiz` (clearing quiz state back to the hub).
+   - Opening or refreshing `/quiz?level=5` directly loads the N5 quiz automatically.
+- Question asked to user: confirm proceeding with `/quiz?level=5` query param (or whether a dedicated subpath like `/quiz/jlpt/5` is preferred).
+
+### User Approval
+- User approved (`/quiz?level=5` query param).
+
+### Implementation & Completion Report
+- Updated `src/app/quiz/page.tsx` (`GlobalQuizContent` wrapped in `<Suspense>` + `useRouter()` / `useSearchParams()`):
+  - Derived active `level` (`1..5`) from `?level=...` search param and fetched `/api/quiz/jlpt` via `useEffect` with `AbortController`.
+  - Clicking `N5`–`N1` navigates to `/quiz?level=<level>` via `router.push`.
+  - Pressing browser Back, clicking the in-page `ArrowLeft` button, or clicking `"Pilih Level Lain"` returns to `/quiz` and renders the level-selection hub cleanly.
+- **Verification Results:**
+  - `npx eslint src/app/quiz/page.tsx`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .`: **PASS**.
+  - Playwright E2E (`msedge`, `390×844` mobile): **PASS** (`N5` → `/quiz?level=5`, browser `goBack()` → `/quiz` hub, `N4` → `/quiz?level=4` + UI back button → `/quiz` hub, direct `/quiz?level=5` load, `0` console/page errors, `0` horizontal overflow).
+
 
 
 
