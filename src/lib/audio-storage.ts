@@ -3,10 +3,16 @@
  * synthesizing single-item TTS via ElevenLabs on explicit admin action.
  */
 
-import { ElevenLabsClient } from '@elevenlabs/elevenlabs-js'
+import { ElevenLabsClient, type ElevenLabs } from '@elevenlabs/elevenlabs-js'
 
 const DEFAULT_ELEVENLABS_VOICE_ID = '21m00Tcm4TlvDq8ikWAM'
-const DEFAULT_ELEVENLABS_MODEL_ID = 'eleven_multilingual_v2'
+const DEFAULT_ELEVENLABS_MODEL_ID = 'eleven_v3'
+
+const DEFAULT_VOICE_SETTINGS: ElevenLabs.VoiceSettings = {
+  stability: 0.5,
+  similarityBoost: 0.75,
+  speed: 0.85,
+}
 
 export interface AudioIntegrationStatus {
   supabaseConfigured: boolean
@@ -94,7 +100,11 @@ export async function uploadAudioToSupabase(
 /** Generate Japanese speech MP3 via @elevenlabs/elevenlabs-js (only called manually by Admin). */
 export async function generateElevenLabsAudio(
   text: string,
-  options?: { voiceId?: string; modelId?: string }
+  options?: {
+    voiceId?: string
+    modelId?: string
+    voiceSettings?: ElevenLabs.VoiceSettings
+  }
 ): Promise<{ buffer: ArrayBuffer; contentType: string }> {
   const { apiKey, voiceId: defaultVoice, modelId: defaultModel } = getElevenLabsConfig()
   if (!apiKey) {
@@ -108,11 +118,16 @@ export async function generateElevenLabsAudio(
 
   const voiceId = (options?.voiceId || defaultVoice).trim()
   const modelId = (options?.modelId || defaultModel).trim()
+  const voiceSettings: ElevenLabs.VoiceSettings = {
+    ...DEFAULT_VOICE_SETTINGS,
+    ...options?.voiceSettings,
+  }
 
   const client = new ElevenLabsClient()
   const audioStream = await client.textToSpeech.convert(voiceId, {
     text: trimmed,
     modelId,
+    voiceSettings,
   })
 
   return {

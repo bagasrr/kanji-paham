@@ -448,6 +448,65 @@
   - `HEAD` check on public Supabase MP3 URL: `200`, `audio/mpeg`, `313930` bytes.
   - Playwright E2E (`msedge`, `390×844` mobile) on `/quiz/dokkai?page=1&limit=10`: opened `"A note from Mom"`, clicked Audio, observed browser fetching the Supabase Storage MP3 (`206`, `audio/mpeg`), active `Stop audio` state (`stopBtnCount: 1`), `0` console/page errors.
 
+---
+
+## 2026-11-29 — Proposed Plan: Upgrade ElevenLabs to `eleven_v3` + Emotion Tags & Speed Control, Re-generate `rd001`
+
+### Findings
+- Current `.env`/`.env.local` and `DEFAULT_ELEVENLABS_MODEL_ID` in `src/lib/audio-storage.ts` used `eleven_multilingual_v2` (which does not support `[...]` inline Audio Tags) and omitted `voiceSettings` (`speed`, `stability`, `similarityBoost`).
+
+### Proposed Plan (Awaiting User Approval)
+1. Update `ELEVENLABS_MODEL_ID` in `.env`, `.env.local`, `.env.example`, and `DEFAULT_ELEVENLABS_MODEL_ID` in `src/lib/audio-storage.ts` to `eleven_v3`.
+2. Extend `generateElevenLabsAudio()` (`src/lib/audio-storage.ts`) and `POST /api/admin/audio` (`src/app/api/admin/audio/route.ts`) to accept optional `modelId` and `voiceSettings` (`stability`, `similarityBoost`, `speed`), defaulting to natural Japanese learner pacing (`speed: 0.85`, `stability: 0.5`, `similarityBoost: 0.75`).
+3. Re-generate `rd001` ("A note from Mom") using `eleven_v3` with inline emotion/pause tags (`[warmly]`, `[pause]`, `[gentle]`) sent only to TTS (keeping `DokkaiPassage.text` in DB clean), upload to Supabase Storage, update `rd001.audioUrl`, clean up the old `rd001` MP3 object, and verify via Playwright.
+- Question asked to user: confirm upgrading to `eleven_v3` + `speed: 0.85` + `[warmly]`/`[pause]`/`[gentle]` tags and re-generating `rd001` (~215 chars).
+
+### User Approval
+- User confirmed ("gas").
+
+### Implementation & Completion Report
+- **Env & SDK Upgrade:**
+  - Updated `ELEVENLABS_MODEL_ID` in `.env`, `.env.local`, `.env.example`, and `DEFAULT_ELEVENLABS_MODEL_ID` in `src/lib/audio-storage.ts` to `"eleven_v3"`.
+  - Extended `generateElevenLabsAudio()` (`src/lib/audio-storage.ts`) and `POST /api/admin/audio` (`src/app/api/admin/audio/route.ts`) to support `modelId` and `voiceSettings` (`stability: 0.5`, `similarityBoost: 0.75`, `speed: 0.85` default).
+- **Regenerated `rd001` ("A note from Mom"):**
+  - Synthesized `204` chars using `eleven_v3`, `voiceId: iTqcz0mjbxzCZAfsqojU`, `speed: 0.85`, `stability: 0.5`, `similarityBoost: 0.75` with `[warmly]`, `[pause]`, and `[gentle]` tags (keeping `DokkaiPassage.text` in DB clean).
+  - Uploaded `473,590` bytes (`audio/mpeg`) to `https://wgjjzjdudrlszbeqsift.supabase.co/storage/v1/object/public/audio/dokkai/rd001-1795930910386.mp3`, updated `rd001.audioUrl` in PostgreSQL, deleted the previous clip `dokkai/rd001-1795930083248.mp3` (`200`), and cleared `.next/cache/fetch-cache`.
+- **Verification Results:**
+  - `npx eslint`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), `HEAD` check (`200`, `audio/mpeg`, `473590`), and `graphify update .`: **PASS**.
+  - Playwright E2E (`msedge`, `390×844` mobile): opened `"A note from Mom"`, clicked Audio, confirmed request to `rd001-1795930910386.mp3` and active `Stop audio` playing state (`stopBtnCount: 1`).
+
+---
+
+## 2026-11-29 — Proposed Plan: Remove Web Speech Fallback When `audioUrl` Exists in DB & Sync `DokkaiPractice` Props
+
+### Findings
+- Verified `http://localhost:3001` (running `next-server v16.3.5`) now serves `rd001.audioUrl = https://wgjjzjdudrlszbeqsift.supabase.co/storage/v1/object/public/audio/dokkai/rd001-1795930910386.mp3` in both SSR HTML and `/api/exercises/dokkai`.
+- However, two issues can still trigger the old Web Speech voice:
+  1. In `src/hooks/useJapaneseSpeech.ts`, when `audioUrl` is provided, `audio.onerror` and `audio.play().catch(...)` silently fall back to `speakWithSynthesis(text)`.
+  2. In `src/components/DokkaiPractice.tsx`, `const [data, setData] = useState(initialData)` ignores updated `initialData` props if the component stays mounted across client navigations / stale router cache, and an already-open tab before cache clear keeps old `audioUrl: null` in state until refresh.
+
+### Proposed Plan (Awaiting User Confirmation)
+1. **Strict DB-Audio Priority (`src/hooks/useJapaneseSpeech.ts`):**
+   - When `audioUrl` (`trimmedUrl`) exists, **never** fall back to `speakWithSynthesis(text)` on `onerror` or `play().catch(...)` — only clean up state and log a warning (or allow optional error callback). Web Speech is used **only** when `audioUrl` is absent (`!trimmedUrl`).
+2. **Sync `initialData` & Show Audio Source Hint (`src/components/DokkaiPractice.tsx`):**
+   - Sync `data` state whenever `initialData` changes, and ensure `DokkaiPractice` resets stale state cleanly.
+- Question asked to user: confirm disabling Web Speech fallback whenever `audioUrl` exists in DB across `useJapaneseSpeech` (Dokkai, KanjiCard, VocabExam) and syncing `initialData` in `DokkaiPractice`.
+
+### User Approval
+- User confirmed ("ok gas").
+
+### Implementation & Completion Report
+- **Strict DB-Audio Priority (`src/hooks/useJapaneseSpeech.ts`):**
+  - Removed `speakWithSynthesis(text)` fallback from `audio.onerror` and `audio.play().catch(...)` when `trimmedUrl` (`audioUrl` from DB) is present. Web Speech synthesis now runs only when no `audioUrl` exists.
+- **Sync `initialData` (`src/components/DokkaiPractice.tsx`):**
+  - Added `prevInitialDataRef` + `requestAnimationFrame` effect to sync `data` state whenever `initialData` props change.
+- **Verification Results:**
+  - `npx eslint`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .`: **PASS**.
+  - Playwright E2E (`msedge`, `390×844` mobile) with `window.speechSynthesis.speak` spy:
+    - `rd001` (`audioUrl` present): requested `rd001-1795930910386.mp3`, `speechSynthesis.speak` calls = `0`.
+    - `rd001` with aborted MP3 network route: `speechSynthesis.speak` calls = `0` (zero fallback to old voice).
+    - Passage without `audioUrl`: `speechSynthesis.speak` calls = `1` (fallback preserved only when DB has no audio).
+
 
 
 

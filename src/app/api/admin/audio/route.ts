@@ -74,6 +74,13 @@ export async function POST(request: NextRequest) {
       folder?: string
       slug?: string
       voiceId?: string
+      modelId?: string
+      voiceSettings?: {
+        stability?: number
+        similarityBoost?: number
+        style?: number
+        speed?: number
+      }
     }
 
     if (body.mode !== 'elevenlabs') {
@@ -87,6 +94,8 @@ export async function POST(request: NextRequest) {
 
     const { buffer, contentType: ttsMime } = await generateElevenLabsAudio(text, {
       voiceId: body.voiceId,
+      modelId: body.modelId,
+      voiceSettings: body.voiceSettings,
     })
     const objectPath = buildSafeAudioPath(body.folder || 'elevenlabs', body.slug || 'tts', 'mp3')
     const audioUrl = await uploadAudioToSupabase(buffer, objectPath, ttsMime)

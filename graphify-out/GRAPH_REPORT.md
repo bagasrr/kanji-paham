@@ -1,24 +1,24 @@
 # Graph Report - web belajar kanji  (2026-11-29)
 
 ## Corpus Check
-- 124 files · ~984,479 words
+- 124 files · ~985,185 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .ndjson 2, .example 1)
 
 ## Summary
-- 723 nodes · 1392 edges · 51 communities (38 shown, 13 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 71 edges (avg confidence: 0.92)
+- 734 nodes · 1408 edges · 47 communities (34 shown, 13 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 76 edges (avg confidence: 0.92)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `44fa2d7e`
+- Built from commit: `c83bd9b1`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - package.json
 - useLanguage
-- auth
+- next
 - AdminKanjiVocabTab.tsx
 - useLanguage
 - seed-db.ts
@@ -28,7 +28,7 @@
 - KanjiCard Component
 - scripts
 - dependencies
-- next
+- QuestionsDashboard
 - POST /api/auth/register
 - KanjiPaham App Icon (src/app/icon.png)
 - Next.js Agent Rules
@@ -42,24 +42,20 @@
 - Decision & Implementation Log
 - ATTRIBUTION.md
 - requireStaff
+- react
 - types.ts
-- prisma.ts
-- VocabExamPractice.tsx
-- [character]/vocab/route.ts
 - AdminAudioField
-- seed-exercises.ts
+- VocabExamPractice.tsx
 - eslint.config.mjs
 - useToast
-- lucide-react
 - next-auth
+- lucide-react
 - DokkaiPractice.tsx
+- kanji.ts
 - quiz/dokkai/page.tsx
-- react
+- seed-exercises.ts
 - KanaClient.tsx
-- useJapaneseSpeech
-- next
 - info/page.tsx
-- parse/route.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `next` - 57 edges
@@ -68,10 +64,10 @@
 4. `auth` - 33 edges
 5. `react` - 31 edges
 6. `prisma` - 24 edges
-7. `useLanguage()` - 23 edges
-8. `useToast()` - 21 edges
-9. `DokkaiPractice()` - 21 edges
-10. `Decision & Implementation Log` - 17 edges
+7. `DokkaiPractice()` - 23 edges
+8. `useLanguage()` - 23 edges
+9. `useToast()` - 21 edges
+10. `Decision & Implementation Log` - 19 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Proposed Plan (Awaiting User Approval)` --references--> `VocabExamQuestion`  [INFERRED]
@@ -93,27 +89,27 @@
 - **KanjiPaham Authentication & Security Architecture** — docs_security_password_policy, docs_security_auth_flow, docs_security_api_protection, docs_task_oauth_password_gate, readme_multi_role_auth [INFERRED 0.95]
 - **KanjiPaham Data & Localization Pipeline** — docs_architecture_kanji_data_source, docs_architecture_kanjivg_hex_convention, docs_task_jaisho_localization, docs_task_hybrid_kanji_fetching, readme_model_kanji [INFERRED 0.95]
 
-## Communities (51 total, 13 thin omitted)
+## Communities (47 total, 13 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.12
 Nodes (22): devDependencies, prisma@^5.22.0, tailwindcss@^4, @tailwindcss/postcss@^4, tsx@^4.23.13, @types/bcryptjs@^2.4.6, @types/node@^20, @types/react@^19 (+14 more)
 
 ### Community 1 - "useLanguage"
-Cohesion: 0.08
-Nodes (33): 2026-11-28 — Login UX, Pointer Cursors, Standalone Burgundy Admin Portal, `/dashboard/kanji` CRUD, and Global `BIZ UDPGothic` Japanese Font, Implementation & Completion Report, Proposed Plan & User Request, DashboardLayout(), metadata, RootLayout(), viewport, dynamic (+25 more)
+Cohesion: 0.11
+Nodes (22): 2026-11-28 — Login UX, Pointer Cursors, Standalone Burgundy Admin Portal, `/dashboard/kanji` CRUD, and Global `BIZ UDPGothic` Japanese Font, Implementation & Completion Report, Proposed Plan & User Request, DashboardLayout(), metadata, RootLayout(), viewport, AppShell() (+14 more)
 
-### Community 2 - "auth"
-Cohesion: 0.13
-Nodes (21): dynamic, GET(), PATCH(), dynamic, GET(), POST(), dynamic, POST() (+13 more)
+### Community 2 - "next"
+Cohesion: 0.06
+Nodes (42): nextConfig, bcryptjs@^3.0.3, bcryptjs, next, dynamic, GET(), PATCH(), dynamic (+34 more)
 
 ### Community 3 - "AdminKanjiVocabTab.tsx"
 Cohesion: 0.11
 Nodes (15): AdminKanjiPage(), handleSave(), AdminKanjiRow, EMPTY_FORM, KanjiFormState, SoundHookItem, splitCsv(), AdminExampleItem (+7 more)
 
 ### Community 4 - "useLanguage"
-Cohesion: 0.07
-Nodes (33): 2026-11-29 — Proposed Plan: Fix `/quiz` Level Selection URL & Browser Back Navigation, Implementation & Completion Report, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), Root Cause, User Approval, dynamic, GET() (+25 more)
+Cohesion: 0.08
+Nodes (29): 2026-11-29 — Proposed Plan: Fix `/quiz` Level Selection URL & Browser Back Navigation, Implementation & Completion Report, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), Root Cause, User Approval, dynamic, GET() (+21 more)
 
 ### Community 5 - "seed-db.ts"
 Cohesion: 0.12
@@ -140,12 +136,12 @@ Cohesion: 0.14
 Nodes (14): scripts, build, dev, lint, postinstall, seed:db, seed:exercises, seed:kanji (+6 more)
 
 ### Community 11 - "dependencies"
-Cohesion: 0.11
-Nodes (18): dependencies, @auth/prisma-adapter@^2.11.3, bcryptjs@^3.0.3, @elevenlabs/elevenlabs-js@^2.80.0, lucide-react@^1.45.0, mammoth@^1.12.3, next@16.3.5, nextjs-toploader@^3.9.17 (+10 more)
-
-### Community 12 - "next"
 Cohesion: 0.12
-Nodes (24): Implementation & Completion Report, dynamic, GET(), isStaff(), POST(), dynamic, GET(), LevelPage() (+16 more)
+Nodes (16): dependencies, @auth/prisma-adapter@^2.11.3, @elevenlabs/elevenlabs-js@^2.80.0, lucide-react@^1.45.0, mammoth@^1.12.3, next@16.3.5, nextjs-toploader@^3.9.17, pdf-parse@^2.4.5 (+8 more)
+
+### Community 12 - "QuestionsDashboard"
+Cohesion: 0.47
+Nodes (4): QuestionsDashboard(), fetchBanks(), handleDeleteConfirm(), handleSaveBank()
 
 ### Community 13 - "POST /api/auth/register"
 Cohesion: 0.29
@@ -164,40 +160,32 @@ Cohesion: 0.10
 Nodes (24): args, convertToKatakana(), fetchJson(), filterByJlpt(), JaishoKanjiLine, JaishoVocabLine, levelArg, loadJaishoDictionaries() (+16 more)
 
 ### Community 26 - "AdminBankItemsModal.tsx"
-Cohesion: 0.16
-Nodes (9): QuestionBankRow, QuestionPreview, QuestionsDashboard(), fetchBanks(), handleDeleteConfirm(), handleSaveBank(), AdminBankItemsModal(), CustomQuestionItem (+1 more)
+Cohesion: 0.22
+Nodes (5): QuestionBankRow, QuestionPreview, AdminBankItemsModal(), CustomQuestionItem, Props
 
 ### Community 27 - "Decision & Implementation Log"
 Cohesion: 0.05
-Nodes (51): 2026-11-26 — Enrich Kanji/Vocab Datasets (Mnemonics, Examples) & Add Dokkai / Contextual Vocab Datasets, 2026-11-26 — Setup Graphify & Adapt Global Agent Rules (`AGENTS.md`), 2026-11-26 — Supabase DB Seed Completion & Tahap 1 UI Implementation (Dokkai, Contextual Vocab, KanjiCard Enrichment), 2026-11-27 — Add Ponytail Skill Rule to `AGENTS.md`, 2026-11-27 — Ponytail Audit Cleanup, 2026-11-28 — ElevenLabs CLI Onboarding & Official SDK Integration (`@elevenlabs/elevenlabs-js`), 2026-11-28 — Proposed Plan: Admin Content CMS (Vocab, Mnemonic, Dokkai, Quiz) & Hybrid Audio (Manual Upload + Supabase Storage), 2026-11-28 — Upgrade Japanese Typography to `BIZ UDPGothic` (+43 more)
+Nodes (37): 2026-11-26 — Enrich Kanji/Vocab Datasets (Mnemonics, Examples) & Add Dokkai / Contextual Vocab Datasets, 2026-11-26 — Setup Graphify & Adapt Global Agent Rules (`AGENTS.md`), 2026-11-26 — Supabase DB Seed Completion & Tahap 1 UI Implementation (Dokkai, Contextual Vocab, KanjiCard Enrichment), 2026-11-27 — Add Ponytail Skill Rule to `AGENTS.md`, 2026-11-27 — Ponytail Audit Cleanup, 2026-11-28 — Proposed Plan: Admin Content CMS (Vocab, Mnemonic, Dokkai, Quiz) & Hybrid Audio (Manual Upload + Supabase Storage), 2026-11-28 — Upgrade Japanese Typography to `BIZ UDPGothic`, 2026-11-29 — Fix `SUPABASE_URL` & Create Public `audio` Storage Bucket (+29 more)
 
 ### Community 29 - "requireStaff"
-Cohesion: 0.13
-Nodes (21): DELETE(), dynamic, PATCH(), QuestionInput, dynamic, GET(), POST(), QuestionInput (+13 more)
+Cohesion: 0.05
+Nodes (59): 2026-11-28 — ElevenLabs CLI Onboarding & Official SDK Integration (`@elevenlabs/elevenlabs-js`), 2026-11-29 — Proposed Plan: Generate Single ElevenLabs Audio Sample for Dokkai `"A note from Mom"` (`rd001`), 2026-11-29 — Proposed Plan: Upgrade ElevenLabs to `eleven_v3` + Emotion Tags & Speed Control, Re-generate `rd001`, Findings, Implementation & Completion Report, Implementation & Completion Report, Implementation & Completion Report, Implementation & Completion Report (+51 more)
 
-### Community 30 - "types.ts"
-Cohesion: 0.20
-Nodes (13): Props, DokkaiQueryOptions, getDokkaiPassages, loadDokkaiPassagesUncached(), loadVocabExamQuestionsUncached(), parseStringRecord(), parseVocabWrongMap(), DEFAULT_DOKKAI_LIMIT (+5 more)
+### Community 31 - "react"
+Cohesion: 0.27
+Nodes (5): react, AuthErrorContent(), AuthErrorPage(), ApplySenseiPage(), renderFuriganaText()
 
-### Community 31 - "prisma.ts"
-Cohesion: 0.20
-Nodes (8): @prisma/client, DELETE(), dynamic, PATCH(), dynamic, GET(), POST(), globalForPrisma
-
-### Community 32 - "VocabExamPractice.tsx"
-Cohesion: 0.13
-Nodes (15): 2026-11-27 — Add JLPT Mondai Instructions & Option Numbering (`1・2・3・4`), Implementation & Completion Report, Proposed Plan & User Request, dynamic, VocabExamPage(), MondaiInstruction(), Props, AnswerState (+7 more)
-
-### Community 33 - "[character]/vocab/route.ts"
-Cohesion: 0.33
-Nodes (5): DELETE(), dynamic, PATCH(), POST(), VocabPayload
+### Community 32 - "types.ts"
+Cohesion: 0.16
+Nodes (16): dynamic, GET(), Props, DokkaiQueryOptions, getDokkaiPassages, getVocabExamQuestions, loadDokkaiPassagesUncached(), loadVocabExamQuestionsUncached() (+8 more)
 
 ### Community 34 - "AdminAudioField"
 Cohesion: 0.12
 Nodes (10): AdminDokkaiPage(), DokkaiQ, DokkaiRow, EMPTY_DOC, AdminVocabExamPage(), EMPTY_FORM, VocabExamRow, AdminAudioField() (+2 more)
 
-### Community 35 - "seed-exercises.ts"
-Cohesion: 0.17
-Nodes (15): Implementation & Completion Report, Proposed Plan & Cost Analysis (Awaiting User Approval), fetchJson(), main(), normalizeUsageWrong(), RawDokkaiPassage, RawDokkaiQuestion, RawVocabExamEntry (+7 more)
+### Community 35 - "VocabExamPractice.tsx"
+Cohesion: 0.14
+Nodes (15): dynamic, VocabExamPage(), AnswerState, isUsageDetail(), Props, QuizModeFilter, renderBracketHighlight(), VocabExamPractice() (+7 more)
 
 ### Community 36 - "eslint.config.mjs"
 Cohesion: 0.33
@@ -207,65 +195,57 @@ Nodes (5): eslintConfig, eslint@^9, eslint-config-next@16.3.5, eslint, eslint-co
 Cohesion: 0.15
 Nodes (12): LoginForm(), LoginPage(), RegisterPage(), ApplicationRow, ApplicationsDashboardPage(), fetchApps(), handleAction(), Toast (+4 more)
 
-### Community 38 - "lucide-react"
-Cohesion: 0.20
-Nodes (10): 2026-11-27 — Dokkai Kanji Reference (New Tab) & Japanese Radicals Circle Browser (`/learn/radicals`), Implementation & Completion Report, Proposed Plan & User Approval, lucide-react, KanjiDetailPage(), LEVELS, RadicalKanjiDetailPage(), KanjiCard() (+2 more)
-
 ### Community 39 - "next-auth"
 Cohesion: 0.40
 Nodes (4): next-auth@^5.0.0-beta.32, next-auth, next-auth, Session
 
-### Community 40 - "DokkaiPractice.tsx"
-Cohesion: 0.17
-Nodes (8): buildDokkaiUrl(), DokkaiPractice(), markDone(), selectAnswer(), extractUniqueKanji(), FONT_SIZES, getPageWindow(), KIND_LABELS
+### Community 47 - "lucide-react"
+Cohesion: 0.20
+Nodes (12): 2026-11-27 — Dokkai Kanji Reference (New Tab) & Japanese Radicals Circle Browser (`/learn/radicals`), Implementation & Completion Report, Proposed Plan & User Approval, lucide-react, KanjiDetailPage(), RadicalKanjiDetailPage(), KanjiCard(), KanjiNavigation() (+4 more)
 
-### Community 41 - "quiz/dokkai/page.tsx"
+### Community 53 - "DokkaiPractice.tsx"
+Cohesion: 0.12
+Nodes (13): 2026-11-27 — Add JLPT Mondai Instructions & Option Numbering (`1・2・3・4`), Implementation & Completion Report, Proposed Plan & User Request, buildDokkaiUrl(), DokkaiPractice(), markDone(), selectAnswer(), extractUniqueKanji() (+5 more)
+
+### Community 54 - "kanji.ts"
+Cohesion: 0.10
+Nodes (28): Implementation & Completion Report, dynamic, GET(), SubLevelPage(), dynamic, RadicalsPage(), RadicalDetailPage(), Props (+20 more)
+
+### Community 55 - "quiz/dokkai/page.tsx"
 Cohesion: 0.35
 Nodes (12): Implementation & Completion Report, dynamic, GET(), DokkaiPage(), Props, handlePopState(), pickKanjiMapForPassages(), queryDokkaiPassages() (+4 more)
 
-### Community 42 - "react"
-Cohesion: 0.18
-Nodes (7): react, AuthErrorContent(), AuthErrorPage(), SetPasswordPage(), ApplySenseiPage(), Props, renderFuriganaText()
+### Community 58 - "seed-exercises.ts"
+Cohesion: 0.17
+Nodes (15): Implementation & Completion Report, Proposed Plan & Cost Analysis (Awaiting User Approval), fetchJson(), main(), normalizeUsageWrong(), RawDokkaiPassage, RawDokkaiQuestion, RawVocabExamEntry (+7 more)
 
-### Community 44 - "KanaClient.tsx"
+### Community 62 - "KanaClient.tsx"
 Cohesion: 0.48
 Nodes (4): KanaPage(), KanaClient(), Props, KanaEntry
 
-### Community 45 - "useJapaneseSpeech"
-Cohesion: 0.53
-Nodes (5): getSpeechSupportServerSnapshot(), getSpeechSupportSnapshot(), noopSubscribe(), useJapaneseSpeech(), UseJapaneseSpeechReturn
-
-### Community 47 - "next"
-Cohesion: 0.14
-Nodes (8): nextConfig, bcryptjs, next, dynamic, dynamic, POST(), config, proxy()
-
-### Community 48 - "info/page.tsx"
+### Community 64 - "info/page.tsx"
 Cohesion: 0.70
 Nodes (4): GitHubIcon(), InfoPage(), InstagramIcon(), LinkedInIcon()
 
-### Community 50 - "parse/route.ts"
-Cohesion: 0.67
-Nodes (3): dynamic, pdfParse, POST()
-
 ## Knowledge Gaps
 - **25 isolated node(s):** `{ GET, POST }`, `Progress Engine`, `User Model`, `KanjiPaham Brand Name`, `Japanese Motifs (Rising Sun, Pagoda, Mount Fuji, Sakura)` (+20 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 283 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 289 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `next` connect `next` to `package.json`, `useLanguage`, `auth`, `useLanguage`, `dependencies`, `next`, `Decision & Implementation Log`, `requireStaff`, `types.ts`, `prisma.ts`, `VocabExamPractice.tsx`, `[character]/vocab/route.ts`, `useToast`, `lucide-react`, `DokkaiPractice.tsx`, `quiz/dokkai/page.tsx`, `react`, `info/page.tsx`, `parse/route.ts`?**
-  _High betweenness centrality (0.224) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `package.json`, `types.ts`, `useLanguage`, `info/page.tsx`, `useLanguage`, `useToast`, `VocabExamPractice.tsx`, `dependencies`, `lucide-react`, `DokkaiPractice.tsx`, `kanji.ts`, `quiz/dokkai/page.tsx`, `requireStaff`, `react`?**
+  _High betweenness centrality (0.223) - this node is a cross-community bridge._
 - **What connects `{ GET, POST }`, `Progress Engine`, `User Model` to the rest of the system?**
   _25 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.1225296442687747 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `package.json`, `useLanguage`, `AdminAudioField`, `AdminKanjiVocabTab.tsx`, `auth`, `useToast`, `useLanguage`, `VocabExamPractice.tsx`, `DokkaiPractice.tsx`, `react`, `dependencies`, `next`, `info/page.tsx`, `AdminBankItemsModal.tsx`?**
-  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **Why does `lucide-react` connect `lucide-react` to `package.json`, `info/page.tsx`, `AdminAudioField`, `AdminKanjiVocabTab.tsx`, `next`, `useToast`, `useLanguage`, `useLanguage`, `VocabExamPractice.tsx`, `dependencies`, `DokkaiPractice.tsx`, `kanji.ts`, `AdminBankItemsModal.tsx`, `react`?**
+  _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **Should `useLanguage` be split into smaller, more focused modules?**
-  _Cohesion score 0.0782312925170068 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `react` to `package.json`, `useLanguage`, `AdminAudioField`, `AdminKanjiVocabTab.tsx`, `useLanguage`, `useToast`, `lucide-react`, `VocabExamPractice.tsx`, `DokkaiPractice.tsx`, `dependencies`, `KanaClient.tsx`, `useJapaneseSpeech`, `info/page.tsx`, `AdminBankItemsModal.tsx`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
-- **Should `auth` be split into smaller, more focused modules?**
-  _Cohesion score 0.12873563218390804 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11290322580645161 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `package.json`, `info/page.tsx`, `next`, `AdminAudioField`, `AdminKanjiVocabTab.tsx`, `useToast`, `useLanguage`, `useLanguage`, `VocabExamPractice.tsx`, `dependencies`, `lucide-react`, `DokkaiPractice.tsx`, `kanji.ts`, `AdminBankItemsModal.tsx`, `KanaClient.tsx`?**
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
+- **Should `next` be split into smaller, more focused modules?**
+  _Cohesion score 0.06196291270918137 - nodes in this community are weakly interconnected._

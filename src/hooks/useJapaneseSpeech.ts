@@ -114,20 +114,14 @@ export function useJapaneseSpeech(): UseJapaneseSpeechReturn {
           audioRef.current = null
         }
         audio.onerror = () => {
+          console.warn('useJapaneseSpeech: failed to load custom audioUrl', trimmedUrl)
           audioRef.current = null
-          if (text.trim()) {
-            speakWithSynthesis(text)
-          } else {
-            setIsPlaying(false)
-          }
+          setIsPlaying(false)
         }
-        void audio.play().catch(() => {
+        void audio.play().catch((err) => {
+          console.warn('useJapaneseSpeech: custom audioUrl playback rejected', err)
           audioRef.current = null
-          if (text.trim()) {
-            speakWithSynthesis(text)
-          } else {
-            setIsPlaying(false)
-          }
+          setIsPlaying(false)
         })
         return
       }
