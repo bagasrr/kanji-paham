@@ -3,6 +3,7 @@ import { revalidateTag } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { kanjiToSvgFilename } from '@/lib/kanji'
+import { normalizeDokkaiLimit, normalizeDokkaiPage } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,8 +20,8 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const levelParam = searchParams.get('level')
   const q = (searchParams.get('q') ?? '').trim()
-  const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10) || 1)
-  const limit = 24
+  const page = normalizeDokkaiPage(searchParams.get('page'))
+  const limit = normalizeDokkaiLimit(searchParams.get('limit'))
 
   const jlpt = levelParam && levelParam !== 'all' ? parseInt(levelParam, 10) : undefined
 
@@ -52,6 +53,7 @@ export async function GET(request: NextRequest) {
     kanjis,
     total,
     page,
+    limit,
     totalPages: Math.max(1, Math.ceil(total / limit)),
   })
 }

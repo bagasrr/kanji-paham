@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -37,5 +38,6 @@ export async function POST(request: NextRequest) {
     create: { userId: session.user.id, certificateUrl, idCardUrl, status: 'PENDING' }
   })
 
+  revalidateTag('admin-apps', { expire: 0 })
   return NextResponse.json({ application }, { status: 201 })
 }

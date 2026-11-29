@@ -1,7 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, ExternalLink, XCircle } from 'lucide-react'
+import { AdminPagination, useAdminUrlPagination } from '@/components/AdminPagination'
 import { useToast } from '@/components/Toast'
 
 interface ApplicationRow {
@@ -22,32 +23,36 @@ export default function ApplicationsDashboardPage() {
   const { showToast } = useToast()
   const [apps, setApps] = useState<ApplicationRow[]>([])
   const [loading, setLoading] = useState(true)
+  const { page, limit, setPage, setLimit } = useAdminUrlPagination({})
+  const [total, setTotal] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
 
-  async function fetchApps() {
-    const res = await fetch('/api/admin/applications')
+  const fetchApps = useCallback(async () => {
+    setLoading(true)
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    })
+    const res = await fetch(`/api/admin/applications?${params.toString()}`)
     if (res.ok) {
-      const data = (await res.json()) as { applications: ApplicationRow[] }
+      const data = (await res.json()) as {
+        applications: ApplicationRow[]
+        total: number
+        totalPages: number
+      }
       setApps(data.applications)
+      setTotal(data.total)
+      setTotalPages(data.totalPages)
     }
     setLoading(false)
-  }
+  }, [page, limit])
 
   useEffect(() => {
-    let active = true
-    fetch('/api/admin/applications')
-      .then((res) => (res.ok ? (res.json() as Promise<{ applications: ApplicationRow[] }>) : null))
-      .then((data) => {
-        if (!active) return
-        if (data) setApps(data.applications)
-        setLoading(false)
-      })
-      .catch(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+    const id = window.setTimeout(() => {
+      void fetchApps()
+    }, 50)
+    return () => window.clearTimeout(id)
+  }, [fetchApps])
 
   async function handleAction(id: string, status: 'APPROVED' | 'REJECTED') {
     const res = await fetch('/api/admin/applications', {
@@ -160,6 +165,15 @@ export default function ApplicationsDashboardPage() {
           </tbody>
         </table>
       </div>
+
+      <AdminPagination
+        page={page}
+        limit={limit}
+        total={total}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        onLimitChange={setLimit}
+      />
     </div>
   )
 }

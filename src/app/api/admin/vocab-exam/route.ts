@@ -3,6 +3,7 @@ import { revalidateTag } from 'next/cache'
 import { Prisma } from '@prisma/client'
 import { requireStaff } from '@/lib/admin'
 import { prisma } from '@/lib/prisma'
+import { normalizeDokkaiLimit, normalizeDokkaiPage } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,8 +14,8 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const mode = (searchParams.get('mode') ?? 'all').trim()
   const q = (searchParams.get('q') ?? '').trim()
-  const page = Math.max(1, parseInt(searchParams.get('page') ?? '1', 10) || 1)
-  const limit = 24
+  const page = normalizeDokkaiPage(searchParams.get('page'))
+  const limit = normalizeDokkaiLimit(searchParams.get('limit'))
 
   const where = {
     ...(mode !== 'all' ? { mode } : {}),
@@ -43,6 +44,7 @@ export async function GET(request: NextRequest) {
     questions,
     total,
     page,
+    limit,
     totalPages: Math.max(1, Math.ceil(total / limit)),
   })
 }

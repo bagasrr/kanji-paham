@@ -1,30 +1,18 @@
 import Link from 'next/link'
 import { BookOpen, FileQuestion, FileText, Languages, Layers, UserCheck } from 'lucide-react'
 import { auth } from '@/lib/auth'
-import { prisma } from '@/lib/prisma'
+import { getAdminDashboardCounts, getPendingApplicationsCount } from '@/lib/admin'
 
 export const dynamic = 'force-dynamic'
 
 export default async function DashboardPage() {
   const session = await auth()
 
-  const [
-    totalKanji,
-    totalVocab,
-    totalDokkai,
-    totalVocabExam,
-    totalQuestions,
-    pendingApps,
-  ] = await Promise.all([
-    prisma.kanji.count(),
-    prisma.vocab.count(),
-    prisma.dokkaiPassage.count(),
-    prisma.vocabExamQuestion.count(),
-    prisma.customQuestion.count(),
-    session?.user?.role === 'ADMIN'
-      ? prisma.teacherApplication.count({ where: { status: 'PENDING' } })
-      : Promise.resolve(0),
-  ])
+  const [{ totalKanji, totalVocab, totalDokkai, totalVocabExam, totalQuestions }, pendingApps] =
+    await Promise.all([
+      getAdminDashboardCounts(),
+      session?.user?.role === 'ADMIN' ? getPendingApplicationsCount() : Promise.resolve(0),
+    ])
 
   const cards = [
     {

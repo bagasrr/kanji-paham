@@ -1,8 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Edit3, Plus, Trash2, X, UploadCloud, Eye } from 'lucide-react'
 import { AdminBankItemsModal } from '@/components/AdminBankItemsModal'
+import { AdminPagination, useAdminUrlPagination } from '@/components/AdminPagination'
 
 type QuestionPreview = {
   prompt: string
@@ -24,6 +25,9 @@ type QuestionBankRow = {
 export default function QuestionsDashboard() {
   const [banks, setBanks] = useState<QuestionBankRow[]>([])
   const [loading, setLoading] = useState(true)
+  const { page, limit, setPage, setLimit } = useAdminUrlPagination({})
+  const [total, setTotal] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
 
   const [showUploadModal, setShowUploadModal] = useState(false)
   const [manageBankId, setManageBankId] = useState<string | null>(null)
@@ -39,31 +43,32 @@ export default function QuestionsDashboard() {
   const [level, setLevel] = useState('5')
   const [subLevel, setSubLevel] = useState('')
 
-  async function fetchBanks() {
-    const res = await fetch('/api/admin/questions/bank')
+  const fetchBanks = useCallback(async () => {
+    setLoading(true)
+    const params = new URLSearchParams({
+      page: String(page),
+      limit: String(limit),
+    })
+    const res = await fetch(`/api/admin/questions/bank?${params.toString()}`)
     if (res.ok) {
-      const data = (await res.json()) as { banks: QuestionBankRow[] }
+      const data = (await res.json()) as {
+        banks: QuestionBankRow[]
+        total: number
+        totalPages: number
+      }
       setBanks(data.banks)
+      setTotal(data.total)
+      setTotalPages(data.totalPages)
     }
     setLoading(false)
-  }
+  }, [page, limit])
 
   useEffect(() => {
-    let active = true
-    fetch('/api/admin/questions/bank')
-      .then((res) => (res.ok ? (res.json() as Promise<{ banks: QuestionBankRow[] }>) : null))
-      .then((data) => {
-        if (!active) return
-        if (data) setBanks(data.banks)
-        setLoading(false)
-      })
-      .catch(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+    const id = window.setTimeout(() => {
+      void fetchBanks()
+    }, 50)
+    return () => window.clearTimeout(id)
+  }, [fetchBanks])
 
   function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (e.target.files && e.target.files[0]) {
@@ -215,6 +220,17 @@ export default function QuestionsDashboard() {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="mt-4">
+        <AdminPagination
+          page={page}
+          limit={limit}
+          total={total}
+          totalPages={totalPages}
+          onPageChange={setPage}
+          onLimitChange={setLimit}
+        />
       </div>
 
       {/* Upload Modal */}

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
+import { normalizeDokkaiLimit, normalizeDokkaiPage } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,6 +37,7 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    revalidateTag('admin-stats', { expire: 0 })
     return NextResponse.json({ bank }, { status: 201 })
   } catch (error) {
     console.error('Save bank error:', error)
@@ -48,14 +51,29 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const banks = await prisma.customQuestionBank.findMany({
-    include: {
-      _count: {
-        select: { questions: true }
-      }
-    },
-    orderBy: { createdAt: 'desc' }
-  })
+  const { searchParams } = new URL(request.url)
+  const page = normalizeDokkaiPage(searchParams.get('page'))
+  const limit = normalizeDokkaiLimit(searchParams.get('limit'))
 
-  return NextResponse.json({ banks })
+  const [banks, total] = await Promise.all([
+    prisma.customQuestionBank.findMany({
+      include: {
+        _count: {
+          select: { questions: true }
+        }
+      },
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * limit,
+      take: limit,
+    }),
+    prisma.customQuestionBank.count(),
+  ])
+
+  return NextResponse.json({
+    banks,
+    total,
+    page,
+    limit,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+  })
 }

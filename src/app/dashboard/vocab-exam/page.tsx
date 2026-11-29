@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Edit3, Plus, Search, Trash2, X } from "lucide-react";
 import { AdminAudioField } from "@/components/AdminAudioField";
+import { AdminPagination, useAdminUrlPagination } from "@/components/AdminPagination";
 import { useToast } from "@/components/Toast";
 
 interface VocabExamRow {
@@ -35,9 +36,16 @@ export default function AdminVocabExamPage() {
   const { showToast } = useToast();
   const [questions, setQuestions] = useState<VocabExamRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [modeFilter, setModeFilter] = useState("all");
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
+  const {
+    page,
+    limit,
+    filters,
+    setPage,
+    setLimit,
+    setFilter,
+  } = useAdminUrlPagination({ mode: "all", q: "" });
+  const modeFilter = filters.mode;
+  const query = filters.q;
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
 
@@ -51,6 +59,7 @@ export default function AdminVocabExamPage() {
       mode: modeFilter,
       q: query,
       page: String(page),
+      limit: String(limit),
     });
     const res = await fetch(`/api/admin/vocab-exam?${params.toString()}`);
     if (res.ok) {
@@ -64,7 +73,7 @@ export default function AdminVocabExamPage() {
       setTotalPages(data.totalPages);
     }
     setLoading(false);
-  }, [modeFilter, query, page]);
+  }, [modeFilter, query, page, limit]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -140,10 +149,7 @@ export default function AdminVocabExamPage() {
           <input
             type="text"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setFilter("q", e.target.value, "replace")}
             placeholder="Cari kata target, kalimat soal, atau terjemahan..."
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-color bg-surface text-sm text-text-main focus:outline-none focus:border-[#800020]"
           />
@@ -156,10 +162,7 @@ export default function AdminVocabExamPage() {
           ].map((m) => (
             <button
               key={m.key}
-              onClick={() => {
-                setModeFilter(m.key);
-                setPage(1);
-              }}
+              onClick={() => setFilter("mode", m.key, "push")}
               className={`px-3 py-2 rounded-xl text-xs font-bold border shrink-0 ${modeFilter === m.key ? "bg-[#800020] text-white border-[#800020]" : "bg-surface border-border-color text-text-muted hover:text-text-main"}`}
             >
               {m.label}
@@ -231,21 +234,14 @@ export default function AdminVocabExamPage() {
         </table>
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-text-muted">
-          <span>
-            Halaman {page} dari {totalPages}
-          </span>
-          <div className="flex gap-2">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="px-3 py-1.5 rounded-lg border border-border-color bg-surface disabled:opacity-40 font-semibold">
-              Sebelumnya
-            </button>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-1.5 rounded-lg border border-border-color bg-surface disabled:opacity-40 font-semibold">
-              Berikutnya
-            </button>
-          </div>
-        </div>
-      )}
+      <AdminPagination
+        page={page}
+        limit={limit}
+        total={total}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        onLimitChange={setLimit}
+      />
 
       {modalMode && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">

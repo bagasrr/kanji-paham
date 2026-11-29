@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { requireStaff } from '@/lib/admin'
 import { prisma } from '@/lib/prisma'
 
@@ -34,6 +35,7 @@ export async function POST(request: NextRequest) {
     },
   })
 
+  revalidateTag('admin-stats', { expire: 0 })
   return NextResponse.json({ question }, { status: 201 })
 }
 
@@ -81,5 +83,6 @@ export async function DELETE(request: NextRequest) {
   }
 
   await prisma.customQuestion.delete({ where: { id } })
+  revalidateTag('admin-stats', { expire: 0 })
   return NextResponse.json({ success: true })
 }

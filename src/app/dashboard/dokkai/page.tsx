@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Edit3, Plus, Search, Trash2, X } from "lucide-react";
 import { AdminAudioField } from "@/components/AdminAudioField";
+import { AdminPagination, useAdminUrlPagination } from "@/components/AdminPagination";
 import { useToast } from "@/components/Toast";
 
 interface DokkaiQ {
@@ -38,9 +39,16 @@ export default function AdminDokkaiPage() {
   const { showToast } = useToast();
   const [passages, setPassages] = useState<DokkaiRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [kindFilter, setKindFilter] = useState("all");
-  const [query, setQuery] = useState("");
-  const [page, setPage] = useState(1);
+  const {
+    page,
+    limit,
+    filters,
+    setPage,
+    setLimit,
+    setFilter,
+  } = useAdminUrlPagination({ kind: "all", q: "" });
+  const kindFilter = filters.kind;
+  const query = filters.q;
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
 
@@ -54,6 +62,7 @@ export default function AdminDokkaiPage() {
       kind: kindFilter,
       q: query,
       page: String(page),
+      limit: String(limit),
     });
     const res = await fetch(`/api/admin/dokkai?${params.toString()}`);
     if (res.ok) {
@@ -67,7 +76,7 @@ export default function AdminDokkaiPage() {
       setTotalPages(data.totalPages);
     }
     setLoading(false);
-  }, [kindFilter, query, page]);
+  }, [kindFilter, query, page, limit]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -141,10 +150,7 @@ export default function AdminDokkaiPage() {
           <input
             type="text"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setPage(1);
-            }}
+            onChange={(e) => setFilter("q", e.target.value, "replace")}
             placeholder="Cari ID, judul, atau teks bacaan..."
             className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-color bg-surface text-sm text-text-main focus:outline-none focus:border-[#800020]"
           />
@@ -153,10 +159,7 @@ export default function AdminDokkaiPage() {
           {(["all", "short", "medium", "info", "long"] as const).map((k) => (
             <button
               key={k}
-              onClick={() => {
-                setKindFilter(k);
-                setPage(1);
-              }}
+              onClick={() => setFilter("kind", k, "push")}
               className={`px-3 py-2 rounded-xl text-xs font-bold border uppercase shrink-0 ${kindFilter === k ? "bg-[#800020] text-white border-[#800020]" : "bg-surface border-border-color text-text-muted hover:text-text-main"}`}
             >
               {k}
@@ -228,21 +231,14 @@ export default function AdminDokkaiPage() {
         </table>
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between text-xs text-text-muted">
-          <span>
-            Halaman {page} dari {totalPages}
-          </span>
-          <div className="flex gap-2">
-            <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)} className="px-3 py-1.5 rounded-lg border border-border-color bg-surface disabled:opacity-40 font-semibold">
-              Sebelumnya
-            </button>
-            <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)} className="px-3 py-1.5 rounded-lg border border-border-color bg-surface disabled:opacity-40 font-semibold">
-              Berikutnya
-            </button>
-          </div>
-        </div>
-      )}
+      <AdminPagination
+        page={page}
+        limit={limit}
+        total={total}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        onLimitChange={setLimit}
+      />
 
       {modalMode && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">

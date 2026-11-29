@@ -533,6 +533,38 @@
   - `npx eslint`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .`: **PASS** (no ElevenLabs credits spent).
   - Playwright (`msedge`, `390×844`): verified `/dashboard/dokkai` auth redirect to `/auth/login?callbackUrl=%2Fdashboard%2Fdokkai` and `/quiz/dokkai?page=1&limit=10` (`0` console/page errors, `0` horizontal overflow). Interactive modal inspection inside `/dashboard/dokkai` requires Admin/Sensei login.
 
+---
+
+## 2026-11-29 — Plan & Approval: Admin Panel Caching, Missing Pagination, & URL-Synced Pagination Controls
+
+### User Request & Approval
+- User approved cleaning up caching and pagination across the Admin Panel (`/dashboard/*` and `/api/admin/*`).
+
+### Implementation Plan
+1. **Database Indexes (`prisma/schema.prisma` + Supabase MCP):**
+   - Add `@@index([status, createdAt])` on `TeacherApplication` and `@@index([createdAt])` on `CustomQuestionBank`.
+2. **Cached Dashboard Counts (`src/lib/admin.ts`, `src/app/dashboard/page.tsx`) & Invalidation:**
+   - Add `getAdminDashboardCounts()` (`tags: ['admin-stats', 'kanji', 'dokkai', 'vocab-exam']`) and `getPendingApplicationsCount()` (`tags: ['admin-apps']`) using `unstable_cache`.
+   - Call `revalidateTag('admin-stats', { expire: 0 })` in `api/admin/questions/bank/*` and `api/admin/questions/item`, and `revalidateTag('admin-apps', { expire: 0 })` in `api/admin/applications` and `api/user/apply-sensei`.
+3. **Uniform Server-Side Pagination Across All Admin List APIs:**
+   - Add `page` & `limit` (`10 | 20 | 50`, default `10`) pagination to `/api/admin/questions/bank` (`GET`) and `/api/admin/applications` (`GET`).
+   - Support dynamic `limit` (`10 | 20 | 50`, default `10`) in `/api/admin/kanji`, `/api/admin/dokkai`, and `/api/admin/vocab-exam`.
+4. **Shared `<AdminPagination />` & URL Sync Across All 5 Dashboard Pages:**
+   - Create `src/components/AdminPagination.tsx` + shared URL query sync hook/helper so `/dashboard/kanji`, `/dashboard/dokkai`, `/dashboard/vocab-exam`, `/dashboard/questions`, and `/dashboard/applications` all sync `page`, `limit`, and filters into the URL (`?page=1&limit=10`) and expose `10 | 20 | 50` buttons.
+
+### Implementation & Completion Report
+- **Database Indexes (`prisma/schema.prisma` + Supabase MCP migration `add_admin_table_indexes`):**
+  - Added `@@index([status, createdAt])` on `TeacherApplication` (`"TeacherApplication_status_createdAt_idx"`) and `@@index([createdAt])` on `CustomQuestionBank` (`"CustomQuestionBank_createdAt_idx"`).
+- **Dashboard Overview Caching (`src/lib/admin.ts`, `src/app/dashboard/page.tsx`):**
+  - Added `getAdminDashboardCounts()` (`tags: ['admin-stats', 'kanji', 'dokkai', 'vocab-exam']`, `revalidate: 300`) and `getPendingApplicationsCount()` (`tags: ['admin-apps']`, `revalidate: 300`) via `unstable_cache`.
+  - Added `revalidateTag('admin-stats', { expire: 0 })` to `api/admin/questions/bank/route.ts`, `api/admin/questions/bank/[id]/route.ts`, and `api/admin/questions/item/route.ts`, and `revalidateTag('admin-apps', { expire: 0 })` to `api/admin/applications/route.ts` and `api/user/apply-sensei/route.ts`.
+- **Uniform Server Pagination & URL Sync:**
+  - Updated `GET /api/admin/kanji`, `/api/admin/dokkai`, `/api/admin/vocab-exam`, `/api/admin/questions/bank`, and `/api/admin/applications` to support `page` + `limit` (`10 | 20 | 50`, default `10`) with Prisma `skip`/`take` + `count`.
+  - Created `src/components/AdminPagination.tsx` (`AdminPagination` + `useAdminUrlPagination`) and wired it across `/dashboard/kanji`, `/dashboard/dokkai`, `/dashboard/vocab-exam`, `/dashboard/questions`, and `/dashboard/applications` with `?page=1&limit=10` URL sync, `10 | 20 | 50` buttons, and `popstate` support.
+- **Verification Results:**
+  - `npx prisma validate`, `npx eslint`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .`: **PASS**.
+  - Playwright (`msedge`, `390×844`): verified all 6 `/dashboard*` routes enforce auth redirects cleanly (`0` console/page errors) and all 5 `/api/admin/*` paginated endpoints return `401`/`403` when unauthenticated; verified Prisma paginated `skip`/`take` queries (`10` rows) directly against DB. *(Interactive rendering inside `/dashboard/*` requires Admin/Sensei login.)*
+
 
 
 
