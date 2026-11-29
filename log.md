@@ -507,6 +507,32 @@
     - `rd001` with aborted MP3 network route: `speechSynthesis.speak` calls = `0` (zero fallback to old voice).
     - Passage without `audioUrl`: `speechSynthesis.speak` calls = `1` (fallback preserved only when DB has no audio).
 
+---
+
+## 2026-11-29 — Proposed Plan & Approval: Upgrade `AdminAudioField` with ElevenLabs v3 Script Editor, Tag Chips, Speed Selector, & AI Prompt Copy
+
+### User Request & Approval
+- User asked about admin panel pagination/caching and clarified how the `ElevenLabs` button in admin forms works, then approved upgrading the admin form component (`AdminAudioField.tsx`) **without generating any new ElevenLabs audio yet**.
+
+### Implementation Plan
+1. Upgrade `src/components/AdminAudioField.tsx` with a collapsible **"Atur Emosi & Naskah ElevenLabs v3"** panel:
+   - Separate `ttsScript` textarea synced from `sourceText` (auto-resets when modal item changes) so emotion tags never pollute the displayed Japanese reading/question text.
+   - Quick-insert tag chips (`[pause]`, `[warmly]`, `[gentle]`, `[calm]`, `[cheerful]`, `[serious]`, `[slows down]`) inserting at the textarea cursor.
+   - Speed preset buttons (`0.80` | `0.85` default | `0.95` | `1.00`) passed in `voiceSettings` (`modelId: "eleven_v3"`, `stability: 0.5`, `similarityBoost: 0.75`).
+   - **"Copy Prompt AI"** button that copies a pre-filled ElevenLabs v3 emotion-tagging prompt (including `contextTitle` + `sourceText`) to the clipboard for Admin/Sensei use in production.
+2. Pass `contextTitle` from `src/app/dashboard/dokkai/page.tsx` and `src/app/dashboard/vocab-exam/page.tsx`.
+
+### Implementation & Completion Report
+- **Upgraded `src/components/AdminAudioField.tsx`:**
+  - Added collapsible **"Atur Emosi & Naskah ElevenLabs v3"** panel with separate `ttsScript` textarea (bound to `${folder}:${slug}` key so switching items resets cleanly without altering `sourceText`).
+  - Added quick-insert tag chips (`[pause]`, `[warmly]`, `[gentle]`, `[calm]`, `[cheerful]`, `[serious]`, `[slows down]`) inserting at cursor position, speed preset buttons (`0.8x` | `0.85x` default | `0.95x` | `1x`), `"Reset ke Teks Asli"`, and **"Copy Prompt AI"** (`buildAiTagPrompt`).
+  - Wired `handleElevenLabsGenerate` to send `modelId: "eleven_v3"` and `voiceSettings: { stability: 0.5, similarityBoost: 0.75, speed }` with `effectiveText`.
+- **Context Titles Passed (`src/app/dashboard/dokkai/page.tsx`, `src/app/dashboard/vocab-exam/page.tsx`):**
+  - Passed `contextTitle` so `"Copy Prompt AI"` automatically pre-fills the passage title/kind or vocab target word/mode.
+- **Verification Results:**
+  - `npx eslint`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .`: **PASS** (no ElevenLabs credits spent).
+  - Playwright (`msedge`, `390×844`): verified `/dashboard/dokkai` auth redirect to `/auth/login?callbackUrl=%2Fdashboard%2Fdokkai` and `/quiz/dokkai?page=1&limit=10` (`0` console/page errors, `0` horizontal overflow). Interactive modal inspection inside `/dashboard/dokkai` requires Admin/Sensei login.
+
 
 
 
