@@ -121,3 +121,4 @@
 - [x] 17.7 Dokkai `[slug]` page: always-visible Previous/Next buttons (within the same `kind`) + `←` / `→` keyboard navigation (like `/learn/[level]/[subLevel]/[character]`).
 - [x] 17.8 Vocab (`/quiz/vocab/[mode]`) & JLPT (`/quiz/jlpt/[level]`) sessions: prominent question counter on top (e.g. `1/20`) + recap/review page after finishing (per-question correct/wrong, chosen vs correct answer, explanation).
 - [x] 17.9 Persist per-user quiz history in DB (attempt + per-question answers for Kanji sub-level quiz, JLPT sim, Contextual Vocab, Dokkai) as analytics foundation for weakness detection (storage only, no analytics UI yet).
+- [x] 17.10 Enable Row Level Security (RLS) across all remaining 16 public Supabase tables to block unauthorized anon/PostgREST access while keeping server-side Prisma functional.

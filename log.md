@@ -794,3 +794,21 @@
     - Verified 3 guest attempts saved (`201`: Dokkai `1` answer, Vocab `20` answers, JLPT `20` answers) under `guestId`, automatically claimed (`loggedIn: true, claimed: 3`, `guestId` cleared) upon login in `QuizAttempt` / `QuizAnswer` tables via `execute_sql`, then deleted temporary QA test rows cleanly (`deletedAttempts: 3, deletedUsers: 2`).
     - Mobile (`390×844`) verified with `0` console/page errors and `0` horizontal overflow.
   - `graphify update .`: Updated `graphify-out/` after final edits.
+
+---
+
+## 2026-11-29 — Task 17.10: Enable Row Level Security (RLS) on All Remaining Public Tables
+
+### Findings & Approval
+- Verified via Graphify + grep that zero client/server files import `@supabase/supabase-js` or use `NEXT_PUBLIC_SUPABASE_ANON_KEY`; all database access goes through server-side Prisma (`DATABASE_URL`, `postgres` owner role), and Supabase REST is only used for Storage uploads via `SUPABASE_SERVICE_ROLE_KEY`.
+- User explicitly confirmed enabling RLS on all 16 remaining tables ("yaudah nyalain ama lu RLDS ditable lainnya") in response to the surfaced Supabase RLS advisory.
+- Enabling `ROW LEVEL SECURITY` (without `FORCE`) locks down PostgREST `anon`/`authenticated` roles while preserving full server-side Prisma access.
+
+### Implementation & Completion Report (17.10)
+- **Supabase Migration Applied (`enable_rls_all_public_tables`):**
+  - Enabled Row Level Security (`ALTER TABLE ... ENABLE ROW LEVEL SECURITY`) across all 16 remaining `public` tables: `User`, `Account`, `Session`, `VerificationToken`, `UserProgress`, `QuizResult`, `Kanji`, `Vocab`, `DokkaiPassage`, `DokkaiQuestion`, `VocabExamQuestion`, `WeakKanji`, `TeacherApplication`, `CustomQuestionBank`, `CustomQuestion`, and `Radical`. Together with `QuizAttempt` & `QuizAnswer`, all 18 `public` tables now have `rls_enabled: true`.
+- **Verification Results:**
+  - Supabase MCP `list_tables`: Confirmed `rls_enabled: true` on all 18 `public` tables and 0 `rls_disabled` advisories.
+  - Supabase MCP `get_advisors` (`type: "security"`): Confirmed `rls_disabled` critical advisory cleared; remaining items are informational `rls_enabled_no_policy` (`INFO`, expected default-deny for `anon`/`authenticated` since DB access goes exclusively through server-side Prisma) plus non-critical Supabase platform warnings (`pg_graphql` table visibility, Auth OTP expiry / leaked password protection, Postgres minor patch notice).
+  - Live Playwright (`msedge`, `390×844` on production server port `3100`): Confirmed Prisma endpoints `/api/kanji?level=5&subLevel=1` (`200`, 14 items), `/api/exercises/dokkai?page=1&limit=10` (`200`, `totalAll: 97`), `/api/exercises/vocab?mode=para&limit=5` (`200`, 5 items), and `/api/quiz/jlpt?level=5&lang=id` (`200`, 20 items) plus `/learn/5`, `/learn/radicals`, `/quiz/dokkai/a-note-from-mom-rd001`, `/quiz/vocab/para`, and `/quiz/jlpt/n5` all render with `0` console/page errors and `0` horizontal overflow.
+  - `npm run lint`, `npx tsc --noEmit`, and `graphify update .`: Verified clean after final edits.
