@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, RotateCcw, CheckCircle2, XCircle, ChevronRight, Zap, Brain } from "lucide-react";
 import type { KanjiEntry } from "@/lib/types";
 import { buildFlashCards, buildMCQQuestions, getKanjiOptionFontSize, hasJapanese, isKanjiLike, type FlashCard, type MCQQuestion } from "@/lib/quiz";
+import { saveQuizAttempt, type QuizAnswerRecord } from "@/lib/quiz-history";
 import { useLanguage } from "@/components/LanguageProvider";
 
 type Mode = "select" | "flashcard" | "mcq";
@@ -63,6 +64,8 @@ export default function QuizPage() {
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [showGuestModal, setShowGuestModal] = useState(false);
   const [showMCQNext, setShowMCQNext] = useState(false);
+  const [history, setHistory] = useState<QuizAnswerRecord[]>([]);
+  const startedAtRef = useRef<number>(0);
 
   useEffect(() => {
     async function load() {
@@ -76,31 +79,65 @@ export default function QuizPage() {
   }, [level, subLevel]);
 
   function startFlashcard() {
+    startedAtRef.current = Date.now();
     setCards(buildFlashCards(entries, lang));
     setIdx(0);
     setRevealed(false);
     setScore(0);
     setMistakes([]);
+    setHistory([]);
     setDone(false);
     setMode("flashcard");
   }
 
   function startMCQ() {
+    startedAtRef.current = Date.now();
     setQuestions(buildMCQQuestions(entries, lang));
     setIdx(0);
     setSelected(null);
     setAnswerState("unanswered");
     setScore(0);
     setMistakes([]);
+    setHistory([]);
     setDone(false);
     setShowMCQNext(false);
     setMode("mcq");
   }
 
+  function persistSubLevelAttempt(nextHistory: QuizAnswerRecord[], quizMode: string) {
+    saveQuizAttempt({
+      source: "KANJI_SUBLEVEL",
+      mode: quizMode,
+      level: parseInt(level, 10),
+      subLevel: parseInt(subLevel, 10),
+      startedAtMs: startedAtRef.current,
+      answers: nextHistory,
+    });
+  }
+
   function nextCard(knew: boolean) {
-    if (!knew) setMistakes((prev) => [...prev, cards[idx].character]);
+    const card = cards[idx];
+    const nextHistory: QuizAnswerRecord[] = card
+      ? [
+          ...history,
+          {
+            itemKey: card.character,
+            category: "flashcard",
+            prompt: card.character,
+            selectedText: knew ? "Hafal" : "Belum",
+            correctText: card.answer,
+            selectedIndex: knew ? 1 : 0,
+            correctIndex: 1,
+            isCorrect: knew,
+          },
+        ]
+      : history;
+    setHistory(nextHistory);
+
+    if (!knew) setMistakes((prev) => [...prev, card.character]);
     else setScore((s) => s + 1);
     if (idx + 1 >= cards.length) {
+      persistSubLevelAttempt(nextHistory, "flashcard");
       setDone(true);
     } else {
       setIdx((i) => i + 1);
@@ -117,10 +154,24 @@ export default function QuizPage() {
     if (correct) setScore((s) => s + 1);
     else setMistakes((prev) => [...prev, q.character]);
     setShowMCQNext(true);
+    setHistory((prev) => [
+      ...prev,
+      {
+        itemKey: q.character,
+        category: q.mode,
+        prompt: q.prompt,
+        selectedText: q.options[optionIdx],
+        correctText: q.options[q.correctIndex] ?? "",
+        selectedIndex: optionIdx,
+        correctIndex: q.correctIndex,
+        isCorrect: correct,
+      },
+    ]);
   }
 
   function goMCQNext() {
     if (idx + 1 >= questions.length) {
+      persistSubLevelAttempt(history, "mcq");
       setDone(true);
     } else {
       setIdx((i) => i + 1);

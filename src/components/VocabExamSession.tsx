@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Eye, EyeOff, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import type { VocabExamQuestion, VocabExamUsageWrongDetail } from "@/lib/types";
+import { saveQuizAttempt, type QuizAnswerRecord } from "@/lib/quiz-history";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MondaiInstruction } from "@/components/MondaiInstruction";
+import { QuizRecap } from "@/components/QuizRecap";
 import { useJapaneseSpeech } from "@/hooks/useJapaneseSpeech";
 
 export type VocabExamMode = "all" | "para" | "usage";
@@ -45,7 +47,10 @@ export function VocabExamSession({ mode }: Props) {
   const [answerState, setAnswerState] = useState<AnswerState>("unanswered");
   const [showGloss, setShowGloss] = useState(false);
   const [score, setScore] = useState(0);
+  const [history, setHistory] = useState<QuizAnswerRecord[]>([]);
   const [done, setDone] = useState(false);
+  const startedAtRef = useRef<number>(0);
+  const savedAttemptRef = useRef<boolean>(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -58,12 +63,15 @@ export function VocabExamSession({ mode }: Props) {
         });
         if (!res.ok) return;
         const data = (await res.json()) as { questions: VocabExamQuestion[] };
+        startedAtRef.current = Date.now();
+        savedAttemptRef.current = false;
         setQuestions(data.questions);
         setIdx(0);
         setSelected(null);
         setAnswerState("unanswered");
         setShowGloss(false);
         setScore(0);
+        setHistory([]);
         setDone(false);
       } catch (err) {
         if ((err as { name?: string })?.name !== "AbortError") {
@@ -82,15 +90,49 @@ export function VocabExamSession({ mode }: Props) {
 
   function selectAnswer(optIdx: number) {
     if (answerState !== "unanswered" || !questions[idx]) return;
-    const correct = optIdx === questions[idx].answer;
+    const q = questions[idx];
+    const correct = optIdx === q.answer;
     setSelected(optIdx);
     setAnswerState(correct ? "correct" : "wrong");
     if (correct) setScore((s) => s + 1);
+
+    const wrongEntry = !correct && q.wrong ? q.wrong[String(optIdx)] : undefined;
+    const wrongDetail =
+      typeof wrongEntry === "string"
+        ? wrongEntry
+        : isUsageDetail(wrongEntry)
+          ? [wrongEntry.why, wrongEntry.fix ? `${isId ? "Benar" : "Correct"}: ${wrongEntry.fix}` : ""].filter(Boolean).join(" · ")
+          : "";
+    const explanation = [wrongDetail, q.why].filter(Boolean).join(" — ") || undefined;
+
+    setHistory((prev) => [
+      ...prev,
+      {
+        itemKey: q.targetWord,
+        category: q.mode,
+        prompt: q.prompt,
+        selectedText: q.options[optIdx],
+        correctText: q.options[q.answer] ?? "",
+        selectedIndex: optIdx,
+        correctIndex: q.answer,
+        isCorrect: correct,
+        explanation,
+      },
+    ]);
   }
 
   function goNext() {
     stop();
     if (idx + 1 >= questions.length) {
+      if (!savedAttemptRef.current && history.length > 0) {
+        savedAttemptRef.current = true;
+        saveQuizAttempt({
+          source: "VOCAB_EXAM",
+          mode,
+          startedAtMs: startedAtRef.current,
+          answers: history,
+        });
+      }
       setDone(true);
       return;
     }
@@ -112,8 +154,8 @@ export function VocabExamSession({ mode }: Props) {
   if (done) {
     const pct = questions.length > 0 ? Math.round((score / questions.length) * 100) : 0;
     return (
-      <div className="max-w-md mx-auto py-8 pb-28">
-        <div className="bg-surface rounded-3xl border border-border-color p-7 text-center shadow-sm mb-5">
+      <div className="max-w-2xl mx-auto py-8 pb-28">
+        <div className="max-w-md mx-auto bg-surface rounded-3xl border border-border-color p-7 text-center shadow-sm mb-5">
           <div className="text-5xl mb-3">{pct >= 80 ? "🏆" : pct >= 50 ? "👏" : "📚"}</div>
           <h2 className="text-2xl font-bold text-text-main mb-1">{pct >= 80 ? (isId ? "Luar Biasa!" : "Awesome!") : pct >= 50 ? (isId ? "Bagus!" : "Well Done!") : isId ? "Terus Berlatih!" : "Keep Practicing!"}</h2>
           <p className="text-sm text-text-muted mb-5">
@@ -132,6 +174,8 @@ export function VocabExamSession({ mode }: Props) {
             </Link>
           </div>
         </div>
+
+        <QuizRecap records={history} lang={lang} />
       </div>
     );
   }
@@ -168,8 +212,8 @@ export function VocabExamSession({ mode }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between text-xs mb-1.5">
             <span className="font-bold uppercase tracking-wider text-primary">{q.mode === "para" ? (isId ? "Parafrasa Kata" : "Paraphrase") : isId ? "Pemakaian Kalimat" : "Context Usage"}</span>
-            <span className="font-semibold text-text-muted">
-              <strong className="text-text-main">{idx + 1}</strong> / {questions.length}
+            <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold tabular-nums">
+              {isId ? "Soal" : "Q"} {idx + 1}/{questions.length}
             </span>
           </div>
           <div className="h-2 bg-card-muted rounded-full overflow-hidden">

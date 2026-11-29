@@ -107,3 +107,17 @@
 - [x] 16.7 Build Question Bank manager to allow uploading (PDF/Word parsing), previewing, mapping to optional Kanji reference, and deleting custom multiple-choice packages.
 - [x] 16.8 Expand Admin Portal CMS for Dokkai (`/dashboard/dokkai`), Contextual Vocab (`/dashboard/vocab-exam`), and per-item Custom Question editing (`/dashboard/questions`).
 - [x] 16.9 Setup Hybrid Audio pipeline (`Supabase Storage` upload + optional on-demand `ElevenLabs` TTS generation in Admin UI + `useJapaneseSpeech` native/Web Speech fallback).
+
+## Phase 17: User Revisions & Feature Requests (filled at planning, updated at finishing)
+
+> Workflow: every revision/feature requested by the user is added here as `[ ]` when the plan is written, and flipped to `[x]` only after implementation + checks (`npm run lint`, `npx tsc --noEmit`, `npx next build --webpack`, Playwright) pass. Details & decisions live in `log.md`.
+
+- [x] 17.1 Admin panel caching + URL-synced pagination (kanji, dokkai, vocab-exam, questions, applications).
+- [x] 17.2 Admin audio field: ElevenLabs v3 script editor, emotion tag chips, speed selector, AI prompt copy.
+- [x] 17.3 Batch-generate `short` Dokkai audio (`rd001`–`rd035`) with `eleven_v3` within 50% credit budget.
+- [x] 17.4 Fix dev-server Router render warning (`AdminPagination`), Prisma pool timeouts, all 14 ESLint problems, sticky admin table `<thead>`.
+- [x] 17.5 Dual ElevenLabs voice presets (Cewek / Cowok) + selector in Admin/Sensei audio form.
+- [x] 17.6 Dedicated nested URLs for exams: `/quiz/dokkai/[slug]`, `/quiz/vocab/[mode]`, `/quiz/jlpt/[level]` (legacy `/quiz?level=N` redirects).
+- [x] 17.7 Dokkai `[slug]` page: always-visible Previous/Next buttons (within the same `kind`) + `←` / `→` keyboard navigation (like `/learn/[level]/[subLevel]/[character]`).
+- [x] 17.8 Vocab (`/quiz/vocab/[mode]`) & JLPT (`/quiz/jlpt/[level]`) sessions: prominent question counter on top (e.g. `1/20`) + recap/review page after finishing (per-question correct/wrong, chosen vs correct answer, explanation).
+- [x] 17.9 Persist per-user quiz history in DB (attempt + per-question answers for Kanji sub-level quiz, JLPT sim, Contextual Vocab, Dokkai) as analytics foundation for weakness detection (storage only, no analytics UI yet).

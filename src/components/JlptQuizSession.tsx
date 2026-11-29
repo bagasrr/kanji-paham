@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, RotateCcw } from "lucide-react";
+import { saveQuizAttempt, type QuizAnswerRecord } from "@/lib/quiz-history";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MondaiInstruction } from "@/components/MondaiInstruction";
+import { QuizRecap } from "@/components/QuizRecap";
 import { getKanjiOptionFontSize, hasJapanese, isKanjiLike, JLPT_QUIZ_LEVELS } from "@/lib/quiz";
 
 type JLPTQuestion = {
@@ -46,8 +48,11 @@ export function JlptQuizSession({ level }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [answerState, setAnswerState] = useState<AnswerState>("unanswered");
   const [score, setScore] = useState(0);
+  const [history, setHistory] = useState<QuizAnswerRecord[]>([]);
   const [done, setDone] = useState(false);
   const [showNext, setShowNext] = useState(false);
+  const startedAtRef = useRef<number>(0);
+  const savedAttemptRef = useRef<boolean>(false);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -60,11 +65,14 @@ export function JlptQuizSession({ level }: Props) {
         });
         if (!res.ok) return;
         const data = (await res.json()) as { questions: JLPTQuestion[] };
+        startedAtRef.current = Date.now();
+        savedAttemptRef.current = false;
         setQuestions(data.questions);
         setIdx(0);
         setSelected(null);
         setAnswerState("unanswered");
         setScore(0);
+        setHistory([]);
         setDone(false);
         setShowNext(false);
       } catch (err) {
@@ -90,10 +98,36 @@ export function JlptQuizSession({ level }: Props) {
     setAnswerState(correct ? "correct" : "wrong");
     if (correct) setScore((s) => s + 1);
     setShowNext(true);
+
+    const meaning = lang === "id" ? q.meaning_id || q.meaning : q.meaning_en || q.meaning;
+    setHistory((prev) => [
+      ...prev,
+      {
+        itemKey: q.word,
+        category: `N${level}`,
+        prompt: q.prompt.replace(/__/g, ""),
+        selectedText: q.options[optionIdx],
+        correctText: q.options[q.correctIndex] ?? "",
+        selectedIndex: optionIdx,
+        correctIndex: q.correctIndex,
+        isCorrect: correct,
+        explanation: `${q.word} — ${meaning}`,
+      },
+    ]);
   }
 
   function goNext() {
     if (idx + 1 >= questions.length) {
+      if (!savedAttemptRef.current && history.length > 0) {
+        savedAttemptRef.current = true;
+        saveQuizAttempt({
+          source: "JLPT_SIM",
+          level,
+          mode: `N${level}`,
+          startedAtMs: startedAtRef.current,
+          answers: history,
+        });
+      }
       setDone(true);
     } else {
       setIdx((i) => i + 1);
@@ -125,65 +159,69 @@ export function JlptQuizSession({ level }: Props) {
     const currentLevel = JLPT_QUIZ_LEVELS.find((l) => l.level === level);
 
     return (
-      <div className="min-h-[70vh] flex flex-col justify-center py-8 px-4">
-        <div className="w-full max-w-md mx-auto">
-          {/* Sakura decoration */}
-          <div className="text-center mb-2 text-4xl opacity-30 select-none">🌸 🌸 🌸</div>
+      <div className="min-h-[70vh] flex flex-col justify-center py-8 px-4 pb-28">
+        <div className="w-full max-w-2xl mx-auto">
+          <div className="w-full max-w-md mx-auto">
+            {/* Sakura decoration */}
+            <div className="text-center mb-2 text-4xl opacity-30 select-none">🌸 🌸 🌸</div>
 
-          <div className="bg-surface rounded-3xl border border-border-color p-8 text-center shadow-sm mb-6">
-            {/* Trophy */}
-            <div className="text-6xl mb-4 animate-bounce" style={{ animationDuration: "2s", animationIterationCount: 3 }}>
-              {isGreat ? "🏆" : isOk ? "👏" : "📚"}
-            </div>
-
-            <h2 className="text-2xl font-bold text-text-main mb-1">
-              {isGreat ? (lang === "id" ? "Luar Biasa!" : "Awesome!") : isOk ? (lang === "id" ? "Bagus sekali!" : "Well done!") : lang === "id" ? "Terus berlatih!" : "Keep practicing!"}
-            </h2>
-            <p className="text-text-muted mb-6 text-sm">{lang === "id" ? `Simulasi N${level} · ${currentLevel?.title ?? ""}` : `Simulation N${level} · ${currentLevel?.titleEn ?? ""}`}</p>
-
-            {/* Score circle */}
-            <div className="relative w-36 h-36 mx-auto mb-4">
-              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
-                <circle className="text-card-muted stroke-current" strokeWidth="8" cx="50" cy="50" r="40" fill="transparent" />
-                <circle
-                  className={`${isGreat ? "text-success" : isOk ? "text-warning" : "text-primary"} stroke-current`}
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                  cx="50"
-                  cy="50"
-                  r="40"
-                  fill="transparent"
-                  strokeDasharray="251.2"
-                  strokeDashoffset={251.2 - (251.2 * pct) / 100}
-                  style={{ transition: "stroke-dashoffset 1s ease-out" }}
-                />
-              </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-3xl font-bold text-text-main">{pct}%</span>
-                <span className="text-xs text-text-muted">{lang === "id" ? "Benar" : "Correct"}</span>
+            <div className="bg-surface rounded-3xl border border-border-color p-8 text-center shadow-sm mb-6">
+              {/* Trophy */}
+              <div className="text-6xl mb-4 animate-bounce" style={{ animationDuration: "2s", animationIterationCount: 3 }}>
+                {isGreat ? "🏆" : isOk ? "👏" : "📚"}
               </div>
+
+              <h2 className="text-2xl font-bold text-text-main mb-1">
+                {isGreat ? (lang === "id" ? "Luar Biasa!" : "Awesome!") : isOk ? (lang === "id" ? "Bagus sekali!" : "Well done!") : lang === "id" ? "Terus berlatih!" : "Keep practicing!"}
+              </h2>
+              <p className="text-text-muted mb-6 text-sm">{lang === "id" ? `Simulasi N${level} · ${currentLevel?.title ?? ""}` : `Simulation N${level} · ${currentLevel?.titleEn ?? ""}`}</p>
+
+              {/* Score circle */}
+              <div className="relative w-36 h-36 mx-auto mb-4">
+                <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle className="text-card-muted stroke-current" strokeWidth="8" cx="50" cy="50" r="40" fill="transparent" />
+                  <circle
+                    className={`${isGreat ? "text-success" : isOk ? "text-warning" : "text-primary"} stroke-current`}
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    cx="50"
+                    cy="50"
+                    r="40"
+                    fill="transparent"
+                    strokeDasharray="251.2"
+                    strokeDashoffset={251.2 - (251.2 * pct) / 100}
+                    style={{ transition: "stroke-dashoffset 1s ease-out" }}
+                  />
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="text-3xl font-bold text-text-main">{pct}%</span>
+                  <span className="text-xs text-text-muted">{lang === "id" ? "Benar" : "Correct"}</span>
+                </div>
+              </div>
+
+              <p className="text-lg font-semibold text-text-main">{lang === "id" ? `${score} dari ${questions.length} soal benar` : `${score} of ${questions.length} questions correct`}</p>
             </div>
 
-            <p className="text-lg font-semibold text-text-main">{lang === "id" ? `${score} dari ${questions.length} soal benar` : `${score} of ${questions.length} questions correct`}</p>
+            {/* Actions */}
+            <div className="space-y-3">
+              <button
+                onClick={() => setRetryCount((c) => c + 1)}
+                className="w-full py-4 rounded-2xl bg-primary text-white font-bold text-base flex items-center justify-center gap-2 hover:bg-primary-hover transition-colors shadow-md active:scale-[0.98] cursor-pointer"
+              >
+                <RotateCcw size={18} /> {lang === "id" ? `Ulangi N${level}` : `Retry N${level}`}
+              </button>
+              <Link
+                href="/quiz"
+                className="w-full py-4 rounded-2xl border-2 border-border-color bg-surface text-text-main font-semibold text-base hover:border-primary/40 transition-colors active:scale-[0.98] flex items-center justify-center"
+              >
+                {lang === "id" ? "Pilih Level Lain" : "Choose Another Level"}
+              </Link>
+            </div>
+
+            <div className="text-center mt-6 text-3xl opacity-20 select-none">✿ ✿ ✿</div>
           </div>
 
-          {/* Actions */}
-          <div className="space-y-3">
-            <button
-              onClick={() => setRetryCount((c) => c + 1)}
-              className="w-full py-4 rounded-2xl bg-primary text-white font-bold text-base flex items-center justify-center gap-2 hover:bg-primary-hover transition-colors shadow-md active:scale-[0.98] cursor-pointer"
-            >
-              <RotateCcw size={18} /> {lang === "id" ? `Ulangi N${level}` : `Retry N${level}`}
-            </button>
-            <Link
-              href="/quiz"
-              className="w-full py-4 rounded-2xl border-2 border-border-color bg-surface text-text-main font-semibold text-base hover:border-primary/40 transition-colors active:scale-[0.98] flex items-center justify-center"
-            >
-              {lang === "id" ? "Pilih Level Lain" : "Choose Another Level"}
-            </Link>
-          </div>
-
-          <div className="text-center mt-6 text-3xl opacity-20 select-none">✿ ✿ ✿</div>
+          <QuizRecap records={history} lang={lang} />
         </div>
       </div>
     );
@@ -219,8 +257,8 @@ export function JlptQuizSession({ level }: Props) {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-xs font-bold uppercase tracking-widest text-text-muted">{lang === "id" ? `Simulasi N${level}` : `N${level} Simulation`}</span>
-            <span className="text-xs font-semibold text-text-muted">
-              <span className="text-text-main font-bold">{idx + 1}</span> / {questions.length}
+            <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-xs font-bold tabular-nums">
+              {lang === "id" ? "Soal" : "Q"} {idx + 1}/{questions.length}
             </span>
           </div>
           {/* Progress bar */}

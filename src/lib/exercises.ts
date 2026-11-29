@@ -205,6 +205,7 @@ export async function getDokkaiPassageBySlug(
   allKanjiMap: Record<string, KanjiReferenceItem>
 ): Promise<{
   passage: DokkaiPassage;
+  prevPassage: { slug: string; title: string } | null;
   nextPassage: { slug: string; title: string } | null;
   kanjiMap: Record<string, KanjiReferenceItem>;
 } | null> {
@@ -221,13 +222,16 @@ export async function getDokkaiPassageBySlug(
   if (idx === -1) return null;
 
   const passage = allPassages[idx];
-  const next =
-    allPassages.slice(idx + 1).find((p) => p.kind === passage.kind) ??
-    allPassages[idx + 1] ??
-    null;
+  const sameKindPassages = allPassages.filter((p) => p.kind === passage.kind);
+  const kindIdx = sameKindPassages.findIndex((p) => p.id === passage.id);
+  const prev = kindIdx > 0 ? sameKindPassages[kindIdx - 1] : null;
+  const next = kindIdx >= 0 && kindIdx + 1 < sameKindPassages.length ? sameKindPassages[kindIdx + 1] : null;
 
   return {
     passage,
+    prevPassage: prev
+      ? { slug: buildDokkaiSlug(prev.id, prev.title), title: prev.title }
+      : null,
     nextPassage: next
       ? { slug: buildDokkaiSlug(next.id, next.title), title: next.title }
       : null,

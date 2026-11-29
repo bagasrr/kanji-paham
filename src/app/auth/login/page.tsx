@@ -7,6 +7,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Loader2 } from 'lucide-react'
 import { useToast } from '@/components/Toast'
+import { claimGuestAttempts } from '@/lib/quiz-history'
 
 function LoginForm() {
   const router = useRouter()
@@ -33,6 +34,7 @@ function LoginForm() {
         showToast('Email atau password salah.', 'error')
         return
       }
+      await claimGuestAttempts()
       showToast('Login berhasil!', 'success')
       const callback = searchParams.get('callbackUrl')
       router.push(callback || '/learn')

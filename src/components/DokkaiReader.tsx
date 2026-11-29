@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, ExternalLink, Eye, EyeOff, Grid2x2, RotateCcw, Type, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeft, ExternalLink, Eye, EyeOff, Grid2x2, RotateCcw, Type, Volume2, VolumeX } from "lucide-react";
 import {
   DOKKAI_DONE_STORAGE_KEY,
   DOKKAI_KIND_LABELS,
@@ -10,9 +10,11 @@ import {
   type DokkaiPassage,
   type KanjiReferenceItem,
 } from "@/lib/types";
+import { saveQuizAttempt } from "@/lib/quiz-history";
 import { useLanguage } from "@/components/LanguageProvider";
 import { useJapaneseSpeech } from "@/hooks/useJapaneseSpeech";
 import { MondaiInstruction } from "@/components/MondaiInstruction";
+import { KanjiNavigation } from "@/components/KanjiNavigation";
 
 const FONT_SIZES = ["text-base leading-loose", "text-lg leading-loose", "text-xl leading-loose"] as const;
 const KANJI_CHAR_REGEX = /[\u4e00-\u9faf\u3400-\u4dbf]/g;
@@ -33,11 +35,12 @@ function extractUniqueKanji(passage: DokkaiPassage): string[] {
 
 interface Props {
   passage: DokkaiPassage;
+  prevPassage: { slug: string; title: string } | null;
   nextPassage: { slug: string; title: string } | null;
   kanjiMap: Record<string, KanjiReferenceItem>;
 }
 
-export function DokkaiReader({ passage, nextPassage, kanjiMap }: Props) {
+export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Props) {
   const { lang } = useLanguage();
   const isId = lang === "id";
   const { speak, stop, isPlaying, isSupported } = useJapaneseSpeech();
@@ -49,7 +52,12 @@ export function DokkaiReader({ passage, nextPassage, kanjiMap }: Props) {
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [backHref, setBackHref] = useState("/quiz/dokkai?page=1&limit=10");
 
+  const startedAtRef = useRef<number>(0);
+  const savedAttemptRef = useRef<boolean>(false);
+
   useEffect(() => {
+    startedAtRef.current = Date.now();
+    savedAttemptRef.current = false;
     try {
       const saved = sessionStorage.getItem(DOKKAI_LAST_LIST_SESSION_KEY);
       if (saved && saved.startsWith("/quiz/dokkai")) {
@@ -59,7 +67,7 @@ export function DokkaiReader({ passage, nextPassage, kanjiMap }: Props) {
     } catch {
       // ignore storage errors
     }
-  }, []);
+  }, [passage.id]);
 
   const passageKanjiChars = useMemo(() => extractUniqueKanji(passage), [passage]);
 
@@ -82,11 +90,35 @@ export function DokkaiReader({ passage, nextPassage, kanjiMap }: Props) {
     setAnswers(next);
     if (Object.keys(next).length >= passage.questions.length) {
       markDone(passage.id);
+      if (!savedAttemptRef.current) {
+        savedAttemptRef.current = true;
+        saveQuizAttempt({
+          source: "DOKKAI",
+          mode: passage.kind,
+          refId: passage.id,
+          startedAtMs: startedAtRef.current,
+          answers: passage.questions.map((q, i) => {
+            const picked = next[i];
+            return {
+              itemKey: `${passage.id}#${q.orderIdx ?? i}`,
+              category: passage.kind,
+              prompt: q.prompt,
+              selectedText: picked !== undefined ? q.options[picked] : undefined,
+              correctText: q.options[q.answer] ?? "",
+              selectedIndex: picked,
+              correctIndex: q.answer,
+              isCorrect: picked === q.answer,
+            };
+          }),
+        });
+      }
     }
   }
 
   function resetAnswers() {
     stop();
+    startedAtRef.current = Date.now();
+    savedAttemptRef.current = false;
     setShowTranslation(false);
     setShowOptionEn(false);
     setShowKanjiRef(false);
@@ -331,27 +363,22 @@ export function DokkaiReader({ passage, nextPassage, kanjiMap }: Props) {
             <p className="text-sm font-bold text-text-main">{isId ? `Selesai! Skor wacana ini: ${correctCount} / ${passage.questions.length}` : `Done! Score for this passage: ${correctCount} / ${passage.questions.length}`}</p>
             <p className="text-xs text-text-muted">{isId ? "Status selesai tersimpan di perangkat ini." : "Completion saved locally."}</p>
           </div>
-          <div className="flex items-center gap-2 w-full sm:w-auto">
-            <button
-              onClick={resetAnswers}
-              className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-border-color bg-surface hover:bg-card-muted text-xs font-bold text-text-main flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <RotateCcw size={14} />
-              {isId ? "Ulangi" : "Retry"}
-            </button>
-            {nextPassage && (
-              <Link
-                href={`/quiz/dokkai/${nextPassage.slug}`}
-                onClick={() => stop()}
-                className="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold flex items-center justify-center gap-1.5"
-              >
-                {isId ? "Berikutnya" : "Next"}
-                <ChevronRight size={15} />
-              </Link>
-            )}
-          </div>
+          <button
+            onClick={resetAnswers}
+            className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-border-color bg-surface hover:bg-card-muted text-xs font-bold text-text-main flex items-center justify-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw size={14} />
+            {isId ? "Ulangi" : "Retry"}
+          </button>
         </div>
       )}
+
+      {/* Always-visible Prev/Next Passage & Keyboard Navigation */}
+      <KanjiNavigation
+        prevUrl={prevPassage ? `/quiz/dokkai/${prevPassage.slug}` : undefined}
+        nextUrl={nextPassage ? `/quiz/dokkai/${nextPassage.slug}` : undefined}
+        onNavigate={stop}
+      />
     </div>
   );
 }

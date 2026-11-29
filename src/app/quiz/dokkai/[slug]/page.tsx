@@ -18,7 +18,9 @@ export default async function DokkaiDetailPage({ params }: Props) {
 
   return (
     <DokkaiReader
+      key={result.passage.id}
       passage={result.passage}
+      prevPassage={result.prevPassage}
       nextPassage={result.nextPassage}
       kanjiMap={result.kanjiMap}
     />

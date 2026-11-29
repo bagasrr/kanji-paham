@@ -31,6 +31,7 @@ model User {
   sessions      Session[]
   progress      UserProgress[]
   quizResults   QuizResult[]
+  quizAttempts  QuizAttempt[]
   weakKanji     WeakKanji[]
   teacherApp    TeacherApplication?
   createdAt     DateTime  @default(now())
@@ -237,4 +238,47 @@ model CustomQuestion {
   bank          CustomQuestionBank @relation(fields: [bankId], references: [id], onDelete: Cascade)
 
   @@index([bankId])
+}
+
+/// One finished quiz run. Owned by a user, or by an anonymous `guestId` (UUID kept in the browser)
+/// until the guest logs in and the attempt is claimed (guestId -> null, userId set).
+model QuizAttempt {
+  id         String       @id @default(cuid())
+  userId     String?
+  guestId    String?
+  source     String       // 'KANJI_SUBLEVEL' | 'JLPT_SIM' | 'VOCAB_EXAM' | 'DOKKAI'
+  mode       String?
+  level      Int?
+  subLevel   Int?
+  refId      String?      // e.g. Dokkai passage id
+  score      Int
+  total      Int
+  durationMs Int?
+  createdAt  DateTime     @default(now())
+  user       User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers    QuizAnswer[]
+
+  @@index([userId, source, createdAt])
+  @@index([guestId])
+  @@index([guestId, createdAt])
+}
+
+model QuizAnswer {
+  id            String      @id @default(cuid())
+  attemptId     String
+  orderIdx      Int
+  itemKey       String      // kanji char / vocab word / question id
+  category      String?     // e.g. 'para' | 'usage' | dokkai kind | 'N5' | kanji quiz mode
+  prompt        String
+  selectedText  String?
+  correctText   String
+  selectedIndex Int?
+  correctIndex  Int
+  isCorrect     Boolean
+  timeMs        Int?
+  attempt       QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@index([itemKey])
+  @@index([category, isCorrect])
 }

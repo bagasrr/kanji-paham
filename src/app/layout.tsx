@@ -6,6 +6,7 @@ import { ThemeProvider } from '@/components/ThemeProvider'
 import { LanguageProvider } from '@/components/LanguageProvider'
 import { ToastProvider } from '@/components/Toast'
 import { AppShell } from '@/components/AppShell'
+import { GuestAttemptClaim } from '@/components/GuestAttemptClaim'
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -59,6 +60,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LanguageProvider>
           <ThemeProvider>
             <ToastProvider>
+              <GuestAttemptClaim />
               <AppShell>{children}</AppShell>
             </ToastProvider>
           </ThemeProvider>

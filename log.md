@@ -707,3 +707,90 @@
   - `graphify update .`: Updated `graphify-out/` after final edits.
 
 
+
+---
+
+## 2026-11-29 — Proposed Plan: Dokkai `[slug]` Previous/Next Buttons + Keyboard Navigation, and `docs/task.md` Phase 17 Tracker
+
+### Findings
+- Committed previous work first (`e8276a9`).
+- In `src/components/DokkaiReader.tsx` the `"Berikutnya"` link only renders inside the completion footer (`allAnswered && nextPassage`), so it is hidden until every question is answered; there is no "Sebelumnya" and no keyboard handling. My earlier claim of a Next navigation was incomplete for the user's expectation.
+- `getDokkaiPassageBySlug()` (`src/lib/exercises.ts`) only returns `nextPassage` (prefers the next passage of the same `kind`, else the following one); no `prevPassage`.
+- Reference pattern: `src/components/KanjiNavigation.tsx` (`←`/`→` `keydown` listener + `router.push`, prev/next `<Link>` buttons, keyboard hint on `md:`).
+- `docs/task.md` is the master checklist but had no tracker for user-requested revisions/features.
+
+### Proposed Plan (Awaiting User Approval)
+1. **`docs/task.md` Phase 17 (done in this step):** added tracker for all revisions/features so far (`17.1`–`17.6` checked, new `17.7` unchecked); from now on each new task is added at planning and checked at finishing.
+2. **Backend (`src/lib/exercises.ts`):** return both `prevPassage` and `nextPassage` (`{ slug, title }`) from `getDokkaiPassageBySlug()`, walking the passages of the same `kind` as the current one (so Short stays in Short), `null` at the ends.
+3. **UI (`src/components/DokkaiReader.tsx` + `src/app/quiz/dokkai/[slug]/page.tsx`):**
+   - Always-visible **Sebelumnya / Berikutnya** buttons at the bottom of the reader (styled like `KanjiNavigation`, disabled/hidden at the ends), independent of answering status; keep `Ulangi` in the completion footer.
+   - Global `←` / `→` keyboard shortcuts via `router.push`, ignored while typing in inputs/textareas or with modifier keys; keyboard hint (`md:` only).
+   - Audio is stopped on navigation; answers reset naturally per slug (component keyed by passage id).
+4. **Verify:** `npm run lint`, `npx tsc --noEmit`, `npx next build --webpack`, `graphify update .`, Playwright (`msedge`, 1280×800 & 390×844): click Next/Prev, press `←`/`→`, boundary behaviour (first/last of a kind), no console errors/overflow. No ElevenLabs credits used.
+5. Mark `17.7` as `[x]` in `docs/task.md` after all checks pass.
+- Scope note: Vocab (`/quiz/vocab/[mode]`) and JLPT (`/quiz/jlpt/[level]`) sessions are random 20-question runs with a single forward flow, so Prev/keyboard navigation is not planned for them unless the user asks.
+- Question asked to user: confirm navigating within the same `kind` (Short/Medium/Info/Long) vs. the global passage order, and confirm scope is Dokkai only.
+
+### User Answer
+- Q1: navigate within the **same kind** (confirmed, matches plan item 2).
+- Q2: scope extended — for Vocab & JLPT add a total-question counter at the top (e.g. `1/20`) and a **recap page** so users can review which answers were right/wrong.
+
+### Extended Plan 17.8 (Awaiting User Approval)
+- Findings: `JlptQuizSession.tsx` and `VocabExamSession.tsx` already show a tiny `idx+1 / total` text in the header; neither keeps per-question history, and the result screens only show score + retry.
+1. **Counter:** make it prominent — a `Soal 1/20` pill badge at the top of the header (with the existing progress bar), in both sessions.
+2. **Answer history:** each session records `{ question, selectedIndex, correct }` per answered question in component state.
+3. **Recap ("Review Jawaban"):** on the result screen add a button/section listing all questions with ✓/✕, filter chips (`Semua / Benar / Salah` with counts), the user's chosen answer vs the correct answer, and the explanation (JLPT: word meaning; Vocab: `why` + wrong-choice reason/fix). Rendered inline on the results screen (no new route); lost on reload/retry since sessions are random and not persisted (DB persistence would need new schema/API, out of scope).
+4. Shared recap UI kept minimal (one small component reused by both) per Ponytail rule.
+5. Verify as in 17.7 (lint, tsc, build, graphify, Playwright incl. finishing a 20-question session and opening recap); mark `17.7` and `17.8` `[x]` only after checks pass.
+- Question asked to user: approve (reply "gas") — also confirm recap is inline on the result page and state-only (not saved to DB).
+
+---
+
+## 2026-11-29 — Proposed Plan 17.9: Persist Per-User Quiz History in DB (Analytics Foundation)
+
+### Findings
+- Existing persistence is thin: `QuizResult` (aggregate per Kanji sub-level quiz: `level, subLevel, mode, score, total`) and `WeakKanji` (mistake counter per character), written by `POST /api/user/quiz-result` and only from `learn/[level]/[subLevel]/quiz`.
+- JLPT simulation, Contextual Vocab, and Dokkai save **nothing** server-side (Dokkai only keeps done IDs in `localStorage`); no per-question records exist anywhere, so "where is the user weak" cannot be derived beyond kanji characters.
+- `/api/user/*` is already protected by `src/proxy.ts`; quiz pages are public (guests allowed). `prisma/` has no `migrations/` folder (schema is applied with `prisma db push`).
+- The 17.8 recap needs the same per-question history in client state, so one data shape serves both recap UI and DB payload.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Schema (additive only, no existing table changed):**
+   - `QuizAttempt`: `id, userId, source ('KANJI_SUBLEVEL' | 'JLPT_SIM' | 'VOCAB_EXAM' | 'DOKKAI'), mode?, level?, subLevel?, refId? (Dokkai passage id), score, total, durationMs?, createdAt`; `@@index([userId, source, createdAt])`; `onDelete: Cascade` from `User`.
+   - `QuizAnswer`: `id, attemptId, userId (denormalized for fast analytics), orderIdx, itemKey (kanji char / vocab word / question id), category? (e.g. `para|usage`, Dokkai kind, JLPT level, kanji quiz mode), prompt (snapshot), selectedText?, correctText, selectedIndex?, correctIndex, isCorrect, timeMs?`; `@@index([attemptId])`, `@@index([userId, category, isCorrect])`, `@@index([userId, itemKey])`.
+   - Snapshots (`prompt/selectedText/correctText`) keep history readable even if admin later edits/deletes questions (JLPT sim questions are generated randomly and have no stable ID anyway).
+   - Existing `QuizResult` / `WeakKanji` stay untouched (profile page still uses them); the Kanji quiz keeps writing them in addition to the new tables.
+2. **API:** `POST /api/user/quiz-attempts` (auth via `auth()`, whitelist `source`, cap `answers.length <= 100`, validate field types, create attempt + answers in one `$transaction`, recompute `score` server-side from `isCorrect`). Optional `GET /api/user/quiz-attempts?page=` (own history, paginated) for verification and a future history/analytics page. No analytics UI or aggregation endpoints now (storage only, per request).
+3. **Client wiring (reuses 17.8 history array):** after finishing, `JlptQuizSession`, `VocabExamSession`, and the Kanji sub-level quiz `POST` once (logged-in users only; guests silently skip, no error UI). Dokkai: post one attempt per passage when all its questions are answered (`refId = passage id`, retry = new attempt). Fire-and-forget with failure swallowed so quizzes never break if the DB call fails.
+4. **DB apply:** `prisma db push` is needed to create the two new tables on the Supabase database. It is additive (no drops/data loss) but touches your live DB, so I will run it only after your OK; then `prisma generate`.
+5. **Verify:** lint, tsc, build, `graphify update .`, and a real insert check: finish a quiz while logged in via Playwright (using a temporary test user I create and delete afterwards, or you provide a login) and query the DB to confirm attempt + answers rows, plus guest path (no rows, no errors). Mark `17.9` `[x]` only after that.
+
+### Order of work
+- Single pass: `17.7` (Dokkai Prev/Next + keyboard) → `17.8` (counter + recap) → `17.9` (DB history), each checked off in `docs/task.md` when verified.
+- Questions asked to user: (a) OK to run additive `prisma db push` on the live DB; (b) for Playwright DB verification, may I create and then delete a temporary test user (or do you prefer to give me a test account); (c) guests are not recorded (login required) — OK?
+
+### User Approval (Updated 17.9)
+- User confirmed ("oke gas"), requesting guest quiz history to also be saved under a browser-generated `guest_uuid` (`guestId`) and re-owned (`userId` set, `guestId` cleared) when the user logs in during/after the session (unclaimed guest rows left as-is for future cleanup).
+- Additive schema `QuizAttempt` + `QuizAnswer` applied via Supabase MCP migration `add_quiz_attempt_history` (with RLS enabled on the 2 new tables) and `npx prisma generate`.
+
+### Implementation & Completion Report (17.7, 17.8, 17.9)
+- **17.7 Dokkai `[slug]` Always-Visible Navigation & Keyboard Shortcuts:**
+  - Updated `getDokkaiPassageBySlug()` (`src/lib/exercises.ts`) to resolve `prevPassage` and `nextPassage` within the same `kind`.
+  - Updated `src/components/KanjiNavigation.tsx` with EN/ID localization, `onNavigate` callback (stops audio cleanly), and input/modifier-key `keydown` guards; reused `KanjiNavigation` in `src/components/DokkaiReader.tsx` and passed `key`/`prevPassage`/`nextPassage` from `src/app/quiz/dokkai/[slug]/page.tsx`.
+- **17.8 Prominent Question Counter & Recap UI (`Vocab` & `JLPT`):**
+  - Added prominent `Soal 1/N` (`Q 1/N`) pill badges to the header of `src/components/VocabExamSession.tsx` and `src/components/JlptQuizSession.tsx`.
+  - Created shared `src/components/QuizRecap.tsx` with `Semua / Benar / Salah` filter tabs, chosen vs. correct answer comparison, and explanation notes; integrated into result screens of both `VocabExamSession.tsx` and `JlptQuizSession.tsx`.
+- **17.9 Database Quiz History (`userId` + Guest `guestId` Claim on Login):**
+  - Added `QuizAttempt` and `QuizAnswer` models to `prisma/schema.prisma`, applied via Supabase MCP migration `add_quiz_attempt_history` (with RLS enabled on both new tables) and regenerated Prisma Client (`v5.22.0`).
+  - Added `src/lib/quiz-history.ts` (`saveQuizAttempt` with browser `guestId` UUID in `localStorage` and `claimGuestAttempts`), `POST /api/quiz/attempts` (`src/app/api/quiz/attempts/route.ts`), `POST /api/quiz/attempts/claim` (`src/app/api/quiz/attempts/claim/route.ts`), and `src/components/GuestAttemptClaim.tsx` mounted in `src/app/layout.tsx` plus direct claim call on login in `src/app/auth/login/page.tsx`.
+  - Added `trustHost: true` in `src/lib/auth.ts` so Auth.js credentials login works reliably on local/custom ports (`3001`/`3100`) without `UntrustedHost`.
+  - Wired `saveQuizAttempt` into `DokkaiReader.tsx` (`DOKKAI`), `VocabExamSession.tsx` (`VOCAB_EXAM`), `JlptQuizSession.tsx` (`JLPT_SIM`), and `src/app/learn/[level]/[subLevel]/quiz/page.tsx` (`KANJI_SUBLEVEL`).
+- **Verification Results:**
+  - `npm run lint` & `npx tsc --noEmit`: Passed (`0` errors, `0` warnings).
+  - `npx next build --webpack`: Passed (`21/21` static pages generated and dynamic/API routes including `/api/quiz/attempts` and `/api/quiz/attempts/claim` compiled).
+  - Playwright E2E (`msedge`, port `3100`, `1280×800` desktop & `390×844` mobile) + live PostgreSQL inspection:
+    - Dokkai `rd001` -> `ArrowRight` -> `rd002` -> click `Berikutnya` -> `rd003` -> `ArrowLeft` -> `rd002` -> click `Sebelumnya` -> `rd001`; boundary verified (`0` Prev button on `rd001`).
+    - Vocab (`para`, `20` Qs) and JLPT (`N5`, `20` Qs) verified `Soal 1/20` counter, full completion, and `QuizRecap` filter tabs (`Semua`, `Benar`, `Salah`).
+    - Verified 3 guest attempts saved (`201`: Dokkai `1` answer, Vocab `20` answers, JLPT `20` answers) under `guestId`, automatically claimed (`loggedIn: true, claimed: 3`, `guestId` cleared) upon login in `QuizAttempt` / `QuizAnswer` tables via `execute_sql`, then deleted temporary QA test rows cleanly (`deletedAttempts: 3, deletedUsers: 2`).
+    - Mobile (`390×844`) verified with `0` console/page errors and `0` horizontal overflow.
+  - `graphify update .`: Updated `graphify-out/` after final edits.
