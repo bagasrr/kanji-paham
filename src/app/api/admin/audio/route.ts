@@ -73,6 +73,7 @@ export async function POST(request: NextRequest) {
       text?: string
       folder?: string
       slug?: string
+      voicePreset?: string
       voiceId?: string
       modelId?: string
       voiceSettings?: {
@@ -87,12 +88,18 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Mode upload audio tidak valid' }, { status: 400 })
     }
 
+    const voicePreset = body.voicePreset ?? 'female'
+    if (voicePreset !== 'female' && voicePreset !== 'male') {
+      return NextResponse.json({ error: 'Pilihan suara tidak valid' }, { status: 400 })
+    }
+
     const text = (body.text ?? '').trim()
     if (!text) {
       return NextResponse.json({ error: 'Teks untuk generate audio wajib diisi' }, { status: 400 })
     }
 
     const { buffer, contentType: ttsMime } = await generateElevenLabsAudio(text, {
+      voicePreset,
       voiceId: body.voiceId,
       modelId: body.modelId,
       voiceSettings: body.voiceSettings,
@@ -103,6 +110,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       audioUrl,
       storagePath: objectPath,
+      voicePreset,
       charactersUsed: text.length,
     })
   } catch (err) {

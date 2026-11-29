@@ -5,7 +5,20 @@
 
 import { ElevenLabsClient, type ElevenLabs } from '@elevenlabs/elevenlabs-js'
 
-const DEFAULT_ELEVENLABS_VOICE_ID = '21m00Tcm4TlvDq8ikWAM'
+export type VoicePreset = 'female' | 'male'
+
+export interface VoicePresetOption {
+  id: VoicePreset
+  label: string
+}
+
+export const ELEVENLABS_VOICE_OPTIONS: readonly VoicePresetOption[] = [
+  { id: 'female', label: 'Cewek' },
+  { id: 'male', label: 'Cowok' },
+]
+
+const DEFAULT_ELEVENLABS_FEMALE_VOICE_ID = 'iTqcz0mjbxzCZAfsqojU'
+const DEFAULT_ELEVENLABS_MALE_VOICE_ID = 'XcNp8LNJEAywITl2JzUT'
 const DEFAULT_ELEVENLABS_MODEL_ID = 'eleven_v3'
 
 const DEFAULT_VOICE_SETTINGS: ElevenLabs.VoiceSettings = {
@@ -19,6 +32,7 @@ export interface AudioIntegrationStatus {
   elevenLabsConfigured: boolean
   bucket: string
   defaultModel: string
+  voices: readonly VoicePresetOption[]
 }
 
 function getSupabaseConfig() {
@@ -30,9 +44,26 @@ function getSupabaseConfig() {
 
 function getElevenLabsConfig() {
   const apiKey = process.env.ELEVENLABS_API_KEY || ''
-  const voiceId = (process.env.ELEVENLABS_VOICE_ID || DEFAULT_ELEVENLABS_VOICE_ID).trim()
+  const femaleVoiceId = (
+    process.env.ELEVENLABS_VOICE_ID_FEMALE ||
+    process.env.ELEVENLABS_VOICE_ID ||
+    DEFAULT_ELEVENLABS_FEMALE_VOICE_ID
+  ).trim()
+  const maleVoiceId = (
+    process.env.ELEVENLABS_VOICE_ID_MALE || DEFAULT_ELEVENLABS_MALE_VOICE_ID
+  ).trim()
   const modelId = (process.env.ELEVENLABS_MODEL_ID || DEFAULT_ELEVENLABS_MODEL_ID).trim()
-  return { apiKey, voiceId, modelId }
+  return { apiKey, femaleVoiceId, maleVoiceId, modelId }
+}
+
+/** Resolve the server-side ElevenLabs voice ID for the chosen preset or explicit ID. */
+export function resolveElevenLabsVoiceId(
+  voicePreset?: VoicePreset,
+  explicitVoiceId?: string
+): string {
+  if (explicitVoiceId?.trim()) return explicitVoiceId.trim()
+  const { femaleVoiceId, maleVoiceId } = getElevenLabsConfig()
+  return voicePreset === 'male' ? maleVoiceId : femaleVoiceId
 }
 
 /** Return non-secret configuration readiness booleans for the Admin UI. */
@@ -44,6 +75,7 @@ export function getAudioIntegrationStatus(): AudioIntegrationStatus {
     elevenLabsConfigured: Boolean(el.apiKey),
     bucket: sb.bucket,
     defaultModel: el.modelId,
+    voices: ELEVENLABS_VOICE_OPTIONS,
   }
 }
 
@@ -101,12 +133,13 @@ export async function uploadAudioToSupabase(
 export async function generateElevenLabsAudio(
   text: string,
   options?: {
+    voicePreset?: VoicePreset
     voiceId?: string
     modelId?: string
     voiceSettings?: ElevenLabs.VoiceSettings
   }
 ): Promise<{ buffer: ArrayBuffer; contentType: string }> {
-  const { apiKey, voiceId: defaultVoice, modelId: defaultModel } = getElevenLabsConfig()
+  const { apiKey, modelId: defaultModel } = getElevenLabsConfig()
   if (!apiKey) {
     throw new Error('ELEVENLABS_API_KEY belum diset di .env.local.')
   }
@@ -116,7 +149,7 @@ export async function generateElevenLabsAudio(
     throw new Error('Teks untuk suara tidak boleh kosong.')
   }
 
-  const voiceId = (options?.voiceId || defaultVoice).trim()
+  const voiceId = resolveElevenLabsVoiceId(options?.voicePreset, options?.voiceId)
   const modelId = (options?.modelId || defaultModel).trim()
   const voiceSettings: ElevenLabs.VoiceSettings = {
     ...DEFAULT_VOICE_SETTINGS,

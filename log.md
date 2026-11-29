@@ -620,12 +620,46 @@
     - Verified `rd036` (no `audioUrl`) falls back cleanly to `speechSynthesis.speak` (`speakCalls: 1`).
     - Verified `/quiz?level=5`, `/learn/1`, `/auth/login`, `/quiz/dokkai?kind=short&page=1&limit=10`, and `/dashboard/dokkai` (redirect to `/auth/login?callbackUrl=%2Fdashboard%2Fdokkai`) with `0` console/page errors and `0` horizontal overflow on desktop (`1280px`) and mobile (`390px`). Authenticated sticky `<thead>` scroll on `/dashboard/*` was not live-tested in Playwright because no admin login was exercised.
 
+---
 
+## 2026-11-29 — Proposed Plan: Dual ElevenLabs Voice Presets (`Cewek` & `Cowok`) + Selector UI
 
+### Findings
+- `src/lib/audio-storage.ts` & `src/app/api/admin/audio/route.ts` currently read a single `ELEVENLABS_VOICE_ID` (`DEFAULT_ELEVENLABS_VOICE_ID = '21m00Tcm4TlvDq8ikWAM'`), while `.env` sets `ELEVENLABS_VOICE_ID="iTqcz0mjbxzCZAfsqojU"` (used on `rd001`–`rd035`) and `.env.local` still held `21m00Tcm4TlvDq8ikWAM`.
+- All 4 Admin/Sensei input forms (`dashboard/dokkai`, `dashboard/vocab-exam`, `AdminBankItemsModal`, `AdminKanjiVocabTab`) share `src/components/AdminAudioField.tsx`, and `/api/admin/audio` enforces `requireStaff()` (`ADMIN` & `SENSEI`).
 
+### Proposed Plan (Awaiting User Approval)
+1. **Env Configuration (`.env`, `.env.local`, `.env.example`):**
+   - Configure two explicit voice presets:
+     - `ELEVENLABS_VOICE_ID_FEMALE="iTqcz0mjbxzCZAfsqojU"` (Cewek — suara Jepang wanita yang dipakai di batch `rd001`–`rd035`, sekaligus menyamakan fallback `ELEVENLABS_VOICE_ID="iTqcz0mjbxzCZAfsqojU"`).
+     - `ELEVENLABS_VOICE_ID_MALE="XcNp8LNJEAywITl2JzUT"` (Cowok — sesuai permintaan user).
+2. **Backend Audio Helper & API (`src/lib/audio-storage.ts`, `src/app/api/admin/audio/route.ts`):**
+   - Export `VoicePreset = 'female' | 'male'` and resolve the ElevenLabs `voiceId` server-side from `voicePreset` (`female` / `male`) or explicit `voiceId` override (defaulting to `female`).
+   - Keep raw voice IDs server-side; extend `getAudioIntegrationStatus()` (`GET /api/admin/audio`) with safe preset metadata `voices: [{ id: 'female', label: 'Cewek' }, { id: 'male', label: 'Cowok' }]`.
+   - Validate `voicePreset` in `POST /api/admin/audio` (`400` if invalid) and pass it into `generateElevenLabsAudio()`.
+3. **Admin & Sensei Form Input (`src/components/AdminAudioField.tsx`):**
+   - Add a compact **Suara: Cewek | Cowok** segmented selector directly in the toolbar (visible without expanding the panel, plus reflected in confirmation modal, tooltip, toast, and collapsible v3 summary), defaulting to `Cewek` (`female`) and sending `voicePreset` in the `POST /api/admin/audio` payload.
+   - No ElevenLabs credits will be spent during implementation (UI & API integration verification only).
+- Question asked to user: confirm the plan and confirm using `iTqcz0mjbxzCZAfsqojU` as the `Cewek` preset alongside `XcNp8LNJEAywITl2JzUT` as the `Cowok` preset.
 
+### User Approval
+- User confirmed ("gas").
 
-
-
+### Implementation & Completion Report
+- **Dual Voice Env Configuration (`.env`, `.env.local`, `.env.example`):**
+  - Configured `ELEVENLABS_VOICE_ID_FEMALE="iTqcz0mjbxzCZAfsqojU"` (`Cewek`) and `ELEVENLABS_VOICE_ID_MALE="XcNp8LNJEAywITl2JzUT"` (`Cowok`), and aligned `ELEVENLABS_VOICE_ID="iTqcz0mjbxzCZAfsqojU"` across `.env`, `.env.local`, and `.env.example`.
+- **Backend Voice Resolution & API (`src/lib/audio-storage.ts`, `src/app/api/admin/audio/route.ts`):**
+  - Exported `VoicePreset` (`'female' | 'male'`), `ELEVENLABS_VOICE_OPTIONS`, and `resolveElevenLabsVoiceId(voicePreset?, explicitVoiceId?)` so server-side generators & API resolve the target ElevenLabs `voiceId` while keeping raw IDs off client payloads.
+  - Extended `getAudioIntegrationStatus()` (`GET /api/admin/audio`) with `voices: [{ id: 'female', label: 'Cewek' }, { id: 'male', label: 'Cowok' }]`.
+  - Validated `voicePreset` (`'female' | 'male'`, `400` on invalid value) in `POST /api/admin/audio` (`requireStaff()` protects both `ADMIN` & `SENSEI`) and passed `voicePreset` to `generateElevenLabsAudio()`.
+- **Admin & Sensei Form Input (`src/components/AdminAudioField.tsx`):**
+  - Added compact `Cewek | Cowok` segmented selector (`role="group"`, `aria-label="Pilih suara ElevenLabs"`, `aria-pressed`) in the audio toolbar shared across `dashboard/dokkai`, `dashboard/vocab-exam`, `AdminBankItemsModal`, and `AdminKanjiVocabTab`.
+  - Updated confirm prompt, button tooltip, collapsible v3 footer (`Model: eleven_v3 · Cewek/Cowok · N kar.`), and toast message; defaults to `Cewek` (`female`) and sends `voicePreset` to `/api/admin/audio`.
+- **Verification Results:**
+  - `npm run lint` & `npx tsc --noEmit`: Passed (`0` errors, `0` warnings).
+  - Direct helper check (`npx tsx --env-file=.env --env-file=.env.local`): Verified `female -> iTqcz0mjbxzCZAfsqojU`, `male -> XcNp8LNJEAywITl2JzUT`, `default -> iTqcz0mjbxzCZAfsqojU`, and `voices` array in `getAudioIntegrationStatus()` without spending ElevenLabs credits.
+  - `npx next build --webpack`: Passed cleanly (`21/21` static/dynamic pages).
+  - Live Playwright (`msedge`, `1280×800` & `390×844` on port `3100`): Verified unauthenticated `GET`/`POST /api/admin/audio` return `401`, `/dashboard/dokkai` redirects cleanly to `/auth/login?callbackUrl=%2Fdashboard%2Fdokkai`, and `/quiz/dokkai` + `/auth/login` render with `0` console/page errors and `0` horizontal overflow. Authenticated staff DOM rendering of `AdminAudioField` inside `/dashboard/*` was not exercised directly in Playwright because no admin login bypass was performed.
+  - `graphify update .`: Updated `graphify-out/` after final edits.
 
 

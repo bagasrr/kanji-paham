@@ -4,9 +4,17 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ChevronUp, Copy, Loader2, Play, RotateCcw, Sparkles, Square, Upload } from "lucide-react";
 import { useToast } from "@/components/Toast";
 
+type VoicePreset = "female" | "male";
+
+interface VoiceOption {
+  id: VoicePreset;
+  label: string;
+}
+
 interface AudioStatus {
   supabaseConfigured: boolean;
   elevenLabsConfigured: boolean;
+  voices?: VoiceOption[];
 }
 
 interface Props {
@@ -19,6 +27,10 @@ interface Props {
   contextTitle?: string;
 }
 
+const DEFAULT_VOICE_OPTIONS: readonly VoiceOption[] = [
+  { id: "female", label: "Cewek" },
+  { id: "male", label: "Cowok" },
+];
 const V3_TAGS = ["[pause]", "[warmly]", "[gentle]", "[calm]", "[cheerful]", "[serious]", "[slows down]"] as const;
 const SPEED_PRESETS = [0.8, 0.85, 0.95, 1.0] as const;
 
@@ -64,7 +76,13 @@ export function AdminAudioField({
   const [playing, setPlaying] = useState(false);
   const [showV3Panel, setShowV3Panel] = useState(false);
   const [speed, setSpeed] = useState<number>(0.85);
+  const [voicePreset, setVoicePreset] = useState<VoicePreset>("female");
   const [customScript, setCustomScript] = useState<{ key: string; text: string } | null>(null);
+
+  const voiceOptions = status.voices?.length ? status.voices : DEFAULT_VOICE_OPTIONS;
+  const activeVoiceLabel =
+    voiceOptions.find((v) => v.id === voicePreset)?.label ??
+    (voicePreset === "male" ? "Cowok" : "Cewek");
 
   const scriptKey = `${folder}:${slug}`;
   const isCustomized = customScript !== null && customScript.key === scriptKey;
@@ -174,7 +192,7 @@ export function AdminAudioField({
     }
     if (
       !window.confirm(
-        `Generate suara ElevenLabs v3 (${effectiveText.length} karakter, speed ${speed}x)? URL audio saat ini akan diganti dengan hasil baru.`
+        `Generate suara ElevenLabs v3 (${activeVoiceLabel}, ${effectiveText.length} karakter, speed ${speed}x)? URL audio saat ini akan diganti dengan hasil baru.`
       )
     ) {
       return;
@@ -189,6 +207,7 @@ export function AdminAudioField({
           text: effectiveText,
           folder,
           slug,
+          voicePreset,
           modelId: "eleven_v3",
           voiceSettings: {
             stability: 0.5,
@@ -205,7 +224,7 @@ export function AdminAudioField({
       if (res.ok && data.audioUrl) {
         onChange(data.audioUrl);
         showToast(
-          `Audio ElevenLabs v3 dibuat (${data.charactersUsed ?? effectiveText.length} kar.) & disimpan ke Supabase.`,
+          `Audio ElevenLabs v3 (${activeVoiceLabel}, ${data.charactersUsed ?? effectiveText.length} kar.) dibuat & disimpan ke Supabase.`,
           "success"
         );
       } else {
@@ -260,6 +279,30 @@ export function AdminAudioField({
             {busy === "upload" ? <Loader2 size={13} className="animate-spin" /> : <Upload size={13} />}
             <span>Upload</span>
           </button>
+          <div
+            role="group"
+            aria-label="Pilih suara ElevenLabs"
+            className="inline-flex items-center bg-surface border border-border-color rounded-xl p-0.5"
+          >
+            {voiceOptions.map((opt) => {
+              const active = voicePreset === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() => setVoicePreset(opt.id)}
+                  aria-pressed={active}
+                  title={`Pilih suara ${opt.label}`}
+                  className={`px-2 py-1.5 rounded-lg text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50 ${
+                    active ? "bg-[#800020] text-white" : "text-text-muted hover:text-text-main"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
           <button
             type="button"
             disabled={busy !== null || !status.elevenLabsConfigured || !status.supabaseConfigured}
@@ -269,7 +312,7 @@ export function AdminAudioField({
                 ? "Tambahkan ELEVENLABS_API_KEY di .env untuk mengaktifkan"
                 : !status.supabaseConfigured
                   ? "Tambahkan SUPABASE_URL & SUPABASE_SERVICE_ROLE_KEY di .env untuk menyimpan hasil"
-                  : `Generate via ElevenLabs v3 (${effectiveText.length} karakter, speed ${speed}x)`
+                  : `Generate via ElevenLabs v3 (${activeVoiceLabel}, ${effectiveText.length} karakter, speed ${speed}x)`
             }
             className="px-2.5 py-2 rounded-xl bg-[#800020] text-white text-xs font-semibold hover:bg-[#660019] disabled:opacity-45 flex items-center gap-1 cursor-pointer"
           >
@@ -376,7 +419,7 @@ export function AdminAudioField({
             </div>
 
             <span className="text-[11px] text-text-subtle">
-              Model: <strong>eleven_v3</strong> · {effectiveText.length} kar.
+              Model: <strong>eleven_v3</strong> · {activeVoiceLabel} · {effectiveText.length} kar.
             </span>
           </div>
         </div>
