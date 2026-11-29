@@ -122,3 +122,8 @@
 - [x] 17.8 Vocab (`/quiz/vocab/[mode]`) & JLPT (`/quiz/jlpt/[level]`) sessions: prominent question counter on top (e.g. `1/20`) + recap/review page after finishing (per-question correct/wrong, chosen vs correct answer, explanation).
 - [x] 17.9 Persist per-user quiz history in DB (attempt + per-question answers for Kanji sub-level quiz, JLPT sim, Contextual Vocab, Dokkai) as analytics foundation for weakness detection (storage only, no analytics UI yet).
 - [x] 17.10 Enable Row Level Security (RLS) across all remaining 16 public Supabase tables to block unauthorized anon/PostgREST access while keeping server-side Prisma functional.
+- [x] 17.11 Generate ElevenLabs `eleven_v3` audio for Kanji N4 (`Vocab` words + `Vocab.examples` sentences) using remaining ElevenLabs credits, upload to Supabase Storage, clear Next fetch cache, and verify playback.
+
+## Phase 18: Feature Backlog
+
+- [ ] 18.1 Admin CSV Export (per JLPT level / incomplete filter, UTF-8 BOM, 1-row-per-kanji with nested `vocabJson` + `missingReadings` + AI enrichment prompt helper targeting >=10 vocab/kanji, >=1 vocab per `on'yomi`/`kun'yomi` reading, & <=2 examples/vocab) & Non-Destructive Merge/Upsert Import with Dry-Run Preview Modal (preserving existing fields & `audioUrl`).

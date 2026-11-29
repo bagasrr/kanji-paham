@@ -812,3 +812,51 @@
   - Supabase MCP `get_advisors` (`type: "security"`): Confirmed `rls_disabled` critical advisory cleared; remaining items are informational `rls_enabled_no_policy` (`INFO`, expected default-deny for `anon`/`authenticated` since DB access goes exclusively through server-side Prisma) plus non-critical Supabase platform warnings (`pg_graphql` table visibility, Auth OTP expiry / leaked password protection, Postgres minor patch notice).
   - Live Playwright (`msedge`, `390×844` on production server port `3100`): Confirmed Prisma endpoints `/api/kanji?level=5&subLevel=1` (`200`, 14 items), `/api/exercises/dokkai?page=1&limit=10` (`200`, `totalAll: 97`), `/api/exercises/vocab?mode=para&limit=5` (`200`, 5 items), and `/api/quiz/jlpt?level=5&lang=id` (`200`, 20 items) plus `/learn/5`, `/learn/radicals`, `/quiz/dokkai/a-note-from-mom-rd001`, `/quiz/vocab/para`, and `/quiz/jlpt/n5` all render with `0` console/page errors and `0` horizontal overflow.
   - `npm run lint`, `npx tsc --noEmit`, and `graphify update .`: Verified clean after final edits.
+
+---
+
+## 2026-11-29 — Proposed Plan 17.11: Generate ElevenLabs Audio for Kanji N4 Using Remaining Credits
+
+### Findings
+- Live ElevenLabs quota check (`user.subscription.get()`): **`33,907 / 40,000` used (`6,093` characters remaining)**.
+- Database N4 inventory (`Kanji` `jlpt = 4` joined with `Vocab`):
+  - `166` Kanji characters (`Kanji` model has no `audioUrl` column).
+  - `215` `Vocab` rows (`0` have `audioUrl`), totaling **`836` reading chars** (`480` kanji-word chars). `KanjiCard.tsx` passes `(v.word, v.audioUrl)` for word audio.
+  - `426` `Vocab.examples` sentences (`0` have `audioUrl`), totaling **`6,819` Japanese chars** (`ex.ja`), played via `speak(ex.ja, ex.audioUrl)`.
+- Using pure `ex.ja` (and kana `v.reading` for isolated words) with `eleven_v3` at `speed: 0.85` (without extra `[...]` tags that consume ~9 chars per clip) maximizes N4 coverage from the `6,093` character budget.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Generation Order (ordered by `subLevel ASC, freq ASC`, updating DB per item so progress is durable):**
+   - **Recommended Option A:** Generate all **`215` N4 `Vocab` word clips** (~`836` chars using kana `reading` for accurate isolated-word pronunciation, saving `Vocab.audioUrl`) + spend the remaining ~`5,257` chars on **`Vocab.examples` sentences** (~`320+` of `426`, saving `audioUrl` inside `Vocab.examples`), stopping cleanly when live ElevenLabs `remaining < text.length`.
+   - Alternative Option B: Spend all `6,093` chars exclusively on N4 `examples` (~`380+` of `426` sentences).
+2. **Voices (`eleven_v3`, `speed: 0.85`):** Use preset `female` (`iTqcz0mjbxzCZAfsqojU`) for isolated vocab words and alternate/match `female` (`iTqcz0mjbxzCZAfsqojU`) & `male` (`XcNp8LNJEAywITl2JzUT`) on example sentences (e.g. contextual cues `彼/父/おじ/ぼく` -> `male`, `彼女/母/私` -> `female`, alternating otherwise).
+3. **Storage & Cache:** Upload MP3s to Supabase Storage (`vocab/...` and `vocab-ex/...`), update PostgreSQL `Vocab` rows incrementally, clear `.next/cache/fetch-cache`, and verify N4 audio playback live via Playwright + `npm run lint` / `npx tsc --noEmit` / `graphify update .`.
+- Question asked to user: confirm Option A (all `215` words + max examples within remaining `6,093` chars) vs Option B (examples only), confirm alternating Cewek/Cowok voices, and confirm exhausting the remaining `6,093` character credits.
+
+### User Approval (17.11)
+- User confirmed Option A (all `215` N4 `Vocab` words + remaining budget for N4 `Vocab.examples` sentences, alternating Cewek `iTqcz0mjbxzCZAfsqojU` & Cowok `XcNp8LNJEAywITl2JzUT` voices at `speed: 0.85`) and spending all remaining ElevenLabs credits (`6,093` chars).
+
+---
+
+## 2026-11-29 — Backlog Feature Proposal 18.1: Kanji & Nested Vocab CSV Export + Safe Merge/Upsert Import
+
+### Context
+- User requested adding a feature to the backlog (no code changes yet): export Kanji and all related data (vocab, mnemonics, soundHooks, examples, etc.) as a CSV file for AI completion, then re-import with non-destructive merge/upsert semantics (never wiping existing data or audio URLs).
+- Checked schema (`prisma/schema.prisma`) & `src/app/api/admin/kanji/route.ts`: `Kanji` (`character`, scalar/array fields + `soundHooks` Json) has a 1-to-many relation to `Vocab` (`id`, `word`, `reading`, `meanings`, `meanings_id`, `mnemonic`, `audioUrl`, `examples` Json).
+- Added as `[ ] 18.1` under `Phase 18: Feature Backlog` in `docs/task.md` while N4 audio batch (`task-1375`) continues running in background.
+- Questions prepared for user on CSV format (single CSV with JSON columns vs normalized multi-row), export filter scope (per-level / incomplete-only), merge rule (`fill-empty-only` vs optional overwrite), and dry-run preview.
+
+### Backlog 18.1 Clarifications (User Decisions Recorded)
+- Split/filter exports per JLPT level (`N5`–`N1`) and incomplete-only filter so AI prompts stay small and focused.
+- User's enrichment target: up to **>= 10 vocab examples per kanji** (where available) and **<= 2 example sentences per vocab** + mnemonic/keyword enrichment.
+- Approved recommended Option 1 format (`1 row = 1 Kanji`, flat Kanji columns + `soundHooksJson` + `vocabJson` omitting `audioUrl` so media URLs cannot be accidentally wiped, UTF-8 BOM for Excel compatibility), plus **Preview / Dry-Run modal** before committing non-destructive merge/upsert.
+- **Reading-Coverage Requirement:** Target enrichment is both **>= 10 vocab examples per kanji** (when common words exist) **AND at least 1 vocab example covering every listed `on'yomi` and `kun'yomi` reading** of that kanji (`missingReadings` column + incomplete filter check).
+
+### Implementation & Completion Report (17.11)
+- **Generated 100% of Kanji N4 Audio (`641` total clips):**
+  - Phase 1: Generated all **`215` N4 `Vocab` word clips** (using kana `reading`, preset `female` `iTqcz0mjbxzCZAfsqojU`, `eleven_v3`, `speed: 0.85`) and stored URLs in `Vocab.audioUrl` (`audio/vocab/...mp3`).
+  - Phase 2: Generated all **`426` N4 `Vocab.examples` sentence clips** (alternating & context-matched between `female` `iTqcz0mjbxzCZAfsqojU` and `male` `XcNp8LNJEAywITl2JzUT`: `422` female clips + `219` male clips across both phases) and saved URLs into `Vocab.examples[].audioUrl` (`audio/vocab-ex/...mp3`).
+  - ElevenLabs quota: started at `33,907 / 40,000` (`6,093` remaining), ended at **`36,938 / 40,000` (`3,062` characters still remaining)**.
+- **Verification Results:**
+  - Cleared `.next/cache/fetch-cache`.
+  - Live Playwright (`msedge`, port `3100`, `390×844` mobile) on `/api/kanji?level=4&subLevel=1` & `/learn/4/1/%E4%BC%9A`: Verified both `会話` word MP3 (`HEAD 200`, `audio/mpeg`) and its example sentence MP3 (`HEAD 200`, `audio/mpeg`) played via `HTMLAudioElement` with `speechSynthesis.speak = 0`, `0` console/page errors, and `0` horizontal overflow.
