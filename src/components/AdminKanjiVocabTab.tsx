@@ -8,6 +8,7 @@ import { useToast } from "@/components/Toast";
 export interface AdminExampleItem {
   ja: string;
   en: string;
+  id?: string;
   furigana?: string;
   tatoebaId?: number;
   audioUrl?: string;
@@ -20,6 +21,7 @@ export interface AdminVocabRow {
   meanings: string[];
   meanings_id: string[];
   mnemonic: string | null;
+  mnemonic_id: string | null;
   audioUrl: string | null;
   examples: AdminExampleItem[] | null;
 }
@@ -37,6 +39,7 @@ interface VocabDraft {
   meanings: string;
   meanings_id: string;
   mnemonic: string;
+  mnemonic_id: string;
   audioUrl: string;
   examples: AdminExampleItem[];
 }
@@ -48,6 +51,7 @@ const EMPTY_DRAFT: VocabDraft = {
   meanings: "",
   meanings_id: "",
   mnemonic: "",
+  mnemonic_id: "",
   audioUrl: "",
   examples: [],
 };
@@ -76,6 +80,7 @@ export function AdminKanjiVocabTab({ character, vocabs, onRefresh }: Props) {
       meanings: v.meanings.join(", "),
       meanings_id: v.meanings_id.join(", "),
       mnemonic: v.mnemonic ?? "",
+      mnemonic_id: v.mnemonic_id ?? "",
       audioUrl: v.audioUrl ?? "",
       examples: Array.isArray(v.examples) ? v.examples.map((ex) => ({ ...ex })) : [],
     });
@@ -91,6 +96,7 @@ export function AdminKanjiVocabTab({ character, vocabs, onRefresh }: Props) {
       meanings: splitCsv(draft.meanings),
       meanings_id: splitCsv(draft.meanings_id),
       mnemonic: draft.mnemonic.trim() || null,
+      mnemonic_id: draft.mnemonic_id.trim() || null,
       audioUrl: draft.audioUrl.trim() || null,
       examples: draft.examples.filter((ex) => ex.ja.trim()),
     };
@@ -158,9 +164,15 @@ export function AdminKanjiVocabTab({ character, vocabs, onRefresh }: Props) {
             </div>
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase text-text-muted mb-1">Catatan / Tip Kata</label>
-            <input type="text" value={draft.mnemonic} onChange={(e) => setDraft({ ...draft, mnemonic: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-text-muted mb-1">Catatan / Tip Kata (ID)</label>
+              <input type="text" value={draft.mnemonic_id} onChange={(e) => setDraft({ ...draft, mnemonic_id: e.target.value })} placeholder="Tips mengingat dalam Bahasa Indonesia" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-text-muted mb-1">Catatan / Tip Kata (EN)</label>
+              <input type="text" value={draft.mnemonic} onChange={(e) => setDraft({ ...draft, mnemonic: e.target.value })} placeholder="Memory tip in English" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+            </div>
           </div>
 
           <AdminAudioField label="Audio Kata" value={draft.audioUrl} onChange={(url) => setDraft({ ...draft, audioUrl: url })} folder="vocab" slug={draft.word || character} sourceText={draft.word} />
@@ -173,7 +185,7 @@ export function AdminKanjiVocabTab({ character, vocabs, onRefresh }: Props) {
                 onClick={() =>
                   setDraft({
                     ...draft,
-                    examples: [...draft.examples, { ja: "", en: "", furigana: "", audioUrl: "" }],
+                    examples: [...draft.examples, { ja: "", en: "", id: "", furigana: "", audioUrl: "" }],
                   })
                 }
                 className="text-xs font-semibold text-[#800020] hover:underline flex items-center gap-1"
@@ -221,17 +233,30 @@ export function AdminKanjiVocabTab({ character, vocabs, onRefresh }: Props) {
                   placeholder="Markup furigana opsional: {東京|とうきょう}"
                   className="w-full px-3 py-1.5 rounded-lg border border-border-color bg-surface font-jp text-xs"
                 />
-                <input
-                  type="text"
-                  value={ex.en}
-                  onChange={(e) => {
-                    const next = [...draft.examples];
-                    next[i] = { ...ex, en: e.target.value };
-                    setDraft({ ...draft, examples: next });
-                  }}
-                  placeholder="Terjemahan (en)"
-                  className="w-full px-3 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
-                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={ex.id ?? ""}
+                    onChange={(e) => {
+                      const next = [...draft.examples];
+                      next[i] = { ...ex, id: e.target.value };
+                      setDraft({ ...draft, examples: next });
+                    }}
+                    placeholder="Terjemahan (ID)"
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
+                  />
+                  <input
+                    type="text"
+                    value={ex.en}
+                    onChange={(e) => {
+                      const next = [...draft.examples];
+                      next[i] = { ...ex, en: e.target.value };
+                      setDraft({ ...draft, examples: next });
+                    }}
+                    placeholder="Terjemahan (EN)"
+                    className="w-full px-3 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
+                  />
+                </div>
                 <AdminAudioField
                   label={`Audio Kalimat #${i + 1}`}
                   value={ex.audioUrl ?? ""}

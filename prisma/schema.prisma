@@ -106,7 +106,9 @@ model Kanji {
   svgFile      String
   subLevel     Int
   keyword      String?
+  keyword_id   String?
   mnemonic     String?
+  mnemonic_id  String?
   components   String[] @default([])
   radicals     String[] @default([])
   soundHooks   Json?
@@ -122,6 +124,7 @@ model Radical {
   strokeCount     Int
   classicalNumber Int?
   meanings        String[] @default([])
+  meanings_id     String[] @default([])
   kanjiChars      String[] @default([])
 }
 
@@ -134,6 +137,7 @@ model Vocab {
   meanings    String[]
   meanings_id String[]
   mnemonic    String?
+  mnemonic_id String?
   audioUrl    String?
   examples    Json?
 
@@ -141,14 +145,16 @@ model Vocab {
 }
 
 model DokkaiPassage {
-  id        String           @id
-  kind      String
-  title     String
-  text      String
-  en        String
-  audioUrl  String?
-  questions DokkaiQuestion[]
-  createdAt DateTime         @default(now())
+  id             String           @id
+  kind           String
+  title          String
+  title_id       String?
+  text           String
+  en             String
+  translation_id String?
+  audioUrl       String?
+  questions      DokkaiQuestion[]
+  createdAt      DateTime         @default(now())
 
   @@index([kind, id])
 }
@@ -160,27 +166,34 @@ model DokkaiQuestion {
   prompt    String
   options   String[]
   optsEn    String[]      @default([])
+  opts_id   String[]      @default([])
   answer    Int
   why       String?
+  why_id    String?
   wrong     Json?
+  wrong_id  Json?
   passage   DokkaiPassage @relation(fields: [passageId], references: [id], onDelete: Cascade)
 
   @@unique([passageId, orderIdx])
 }
 
 model VocabExamQuestion {
-  id         String   @id @default(cuid())
-  targetWord String
-  mode       String
-  prompt     String
-  options    String[]
-  optsEn     String[] @default([])
-  answer     Int
-  why        String?
-  en         String?
-  audioUrl   String?
-  wrong      Json?
-  createdAt  DateTime @default(now())
+  id             String   @id @default(cuid())
+  targetWord     String
+  mode           String
+  prompt         String
+  options        String[]
+  optsEn         String[] @default([])
+  opts_id        String[] @default([])
+  answer         Int
+  why            String?
+  why_id         String?
+  en             String?
+  translation_id String?
+  audioUrl       String?
+  wrong          Json?
+  wrong_id       Json?
+  createdAt      DateTime @default(now())
 
   @@unique([targetWord, mode])
   @@index([mode])

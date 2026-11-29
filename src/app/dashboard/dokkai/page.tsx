@@ -11,16 +11,20 @@ interface DokkaiQ {
   prompt: string;
   options: string[];
   optsEn: string[];
+  opts_id?: string[];
   answer: number;
   why?: string | null;
+  why_id?: string | null;
 }
 
 interface DokkaiRow {
   id: string;
   kind: string;
   title: string;
+  title_id?: string | null;
   text: string;
   en: string;
+  translation_id?: string | null;
   audioUrl: string | null;
   questions: DokkaiQ[];
 }
@@ -29,8 +33,10 @@ const EMPTY_DOC: DokkaiRow = {
   id: "",
   kind: "short",
   title: "",
+  title_id: "",
   text: "",
   en: "",
+  translation_id: "",
   audioUrl: "",
   questions: [],
 };
@@ -94,8 +100,10 @@ export default function AdminDokkaiPage() {
       id: form.id.trim(),
       kind: form.kind,
       title: form.title.trim(),
+      title_id: form.title_id?.trim() || null,
       text: form.text,
       en: form.en,
+      translation_id: form.translation_id?.trim() || null,
       audioUrl: form.audioUrl?.trim() || null,
       questions: form.questions,
     };
@@ -211,8 +219,14 @@ export default function AdminDokkaiPage() {
                       onClick={() => {
                         setForm({
                           ...p,
+                          title_id: p.title_id ?? "",
+                          translation_id: p.translation_id ?? "",
                           audioUrl: p.audioUrl ?? "",
-                          questions: p.questions.map((q) => ({ ...q })),
+                          questions: p.questions.map((q) => ({
+                            ...q,
+                            opts_id: q.opts_id ?? q.options.map(() => ""),
+                            why_id: q.why_id ?? "",
+                          })),
                         });
                         setModalMode("edit");
                       }}
@@ -274,9 +288,14 @@ export default function AdminDokkaiPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold uppercase text-text-muted mb-1">Judul</label>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1">Judul (EN)</label>
                   <input type="text" required value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase text-text-muted mb-1">Judul (ID)</label>
+                <input type="text" value={form.title_id ?? ""} onChange={(e) => setForm({ ...form, title_id: e.target.value })} placeholder="Judul Bahasa Indonesia (opsional)" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
               </div>
 
               <div>
@@ -284,9 +303,15 @@ export default function AdminDokkaiPage() {
                 <textarea rows={5} required value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface font-jp text-sm" />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold uppercase text-text-muted mb-1">Terjemahan (EN)</label>
-                <textarea rows={3} value={form.en} onChange={(e) => setForm({ ...form, en: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1">Terjemahan (ID)</label>
+                  <textarea rows={3} value={form.translation_id ?? ""} onChange={(e) => setForm({ ...form, translation_id: e.target.value })} placeholder="Terjemahan Bahasa Indonesia" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1">Terjemahan (EN)</label>
+                  <textarea rows={3} value={form.en} onChange={(e) => setForm({ ...form, en: e.target.value })} placeholder="English translation" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+                </div>
               </div>
 
               <AdminAudioField
@@ -314,8 +339,10 @@ export default function AdminDokkaiPage() {
                             prompt: "",
                             options: ["", "", "", ""],
                             optsEn: ["", "", "", ""],
+                            opts_id: ["", "", "", ""],
                             answer: 0,
                             why: "",
+                            why_id: "",
                           },
                         ],
                       })
@@ -357,44 +384,87 @@ export default function AdminDokkaiPage() {
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {q.options.map((opt, optIdx) => (
-                        <div key={optIdx} className="flex items-center gap-1.5">
-                          <input
-                            type="radio"
-                            checked={q.answer === optIdx}
-                            onChange={() => {
-                              const next = [...form.questions];
-                              next[qIdx] = { ...q, answer: optIdx };
-                              setForm({ ...form, questions: next });
-                            }}
-                          />
-                          <input
-                            type="text"
-                            required
-                            value={opt}
-                            onChange={(e) => {
-                              const next = [...form.questions];
-                              const nextOpts = [...q.options];
-                              nextOpts[optIdx] = e.target.value;
-                              next[qIdx] = { ...q, options: nextOpts };
-                              setForm({ ...form, questions: next });
-                            }}
-                            placeholder={`Opsi ${optIdx + 1}`}
-                            className="flex-1 px-2.5 py-1 rounded-lg border border-border-color bg-surface font-jp text-xs"
-                          />
+                        <div key={optIdx} className="space-y-1 p-2 rounded-lg border border-border-color/60 bg-surface">
+                          <div className="flex items-center gap-1.5">
+                            <input
+                              type="radio"
+                              checked={q.answer === optIdx}
+                              onChange={() => {
+                                const next = [...form.questions];
+                                next[qIdx] = { ...q, answer: optIdx };
+                                setForm({ ...form, questions: next });
+                              }}
+                            />
+                            <input
+                              type="text"
+                              required
+                              value={opt}
+                              onChange={(e) => {
+                                const next = [...form.questions];
+                                const nextOpts = [...q.options];
+                                nextOpts[optIdx] = e.target.value;
+                                next[qIdx] = { ...q, options: nextOpts };
+                                setForm({ ...form, questions: next });
+                              }}
+                              placeholder={`Opsi ${optIdx + 1} (JP)`}
+                              className="flex-1 px-2 py-1 rounded border border-border-color bg-surface font-jp text-xs"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-1">
+                            <input
+                              type="text"
+                              value={q.opts_id?.[optIdx] ?? ""}
+                              onChange={(e) => {
+                                const next = [...form.questions];
+                                const base = q.opts_id ? [...q.opts_id] : q.options.map(() => "");
+                                base[optIdx] = e.target.value;
+                                next[qIdx] = { ...q, opts_id: base };
+                                setForm({ ...form, questions: next });
+                              }}
+                              placeholder="Gloss (ID)"
+                              className="w-full px-2 py-1 rounded border border-border-color bg-surface text-[11px]"
+                            />
+                            <input
+                              type="text"
+                              value={q.optsEn?.[optIdx] ?? ""}
+                              onChange={(e) => {
+                                const next = [...form.questions];
+                                const base = q.optsEn ? [...q.optsEn] : q.options.map(() => "");
+                                base[optIdx] = e.target.value;
+                                next[qIdx] = { ...q, optsEn: base };
+                                setForm({ ...form, questions: next });
+                              }}
+                              placeholder="Gloss (EN)"
+                              className="w-full px-2 py-1 rounded border border-border-color bg-surface text-[11px]"
+                            />
+                          </div>
                         </div>
                       ))}
                     </div>
-                    <input
-                      type="text"
-                      value={q.why ?? ""}
-                      onChange={(e) => {
-                        const next = [...form.questions];
-                        next[qIdx] = { ...q, why: e.target.value };
-                        setForm({ ...form, questions: next });
-                      }}
-                      placeholder="Pembahasan jawaban benar (opsional)"
-                      className="w-full px-3 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
-                    />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={q.why_id ?? ""}
+                        onChange={(e) => {
+                          const next = [...form.questions];
+                          next[qIdx] = { ...q, why_id: e.target.value };
+                          setForm({ ...form, questions: next });
+                        }}
+                        placeholder="Pembahasan jawaban benar (ID)"
+                        className="w-full px-3 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={q.why ?? ""}
+                        onChange={(e) => {
+                          const next = [...form.questions];
+                          next[qIdx] = { ...q, why: e.target.value };
+                          setForm({ ...form, questions: next });
+                        }}
+                        placeholder="Pembahasan jawaban benar (EN)"
+                        className="w-full px-3 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>

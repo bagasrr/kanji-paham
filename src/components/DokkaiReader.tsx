@@ -7,6 +7,7 @@ import {
   DOKKAI_DONE_STORAGE_KEY,
   DOKKAI_KIND_LABELS,
   DOKKAI_LAST_LIST_SESSION_KEY,
+  pickLocalized,
   type DokkaiPassage,
   type KanjiReferenceItem,
 } from "@/lib/types";
@@ -179,7 +180,7 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
           <span className="text-xs font-semibold text-text-subtle uppercase">{passage.id}</span>
         </div>
 
-        <h1 className="text-lg sm:text-xl font-bold text-text-main mb-4">{passage.title}</h1>
+        <h1 className="text-lg sm:text-xl font-bold text-text-main mb-4">{pickLocalized(lang, passage.title_id, passage.title)}</h1>
 
         <div className={`whitespace-pre-line text-text-main bg-card-muted/25 rounded-2xl p-4 sm:p-5 border border-border-color/70 font-jp ${FONT_SIZES[fontIdx]}`}>{passage.text}</div>
 
@@ -190,7 +191,7 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border-color bg-surface hover:bg-card-muted text-xs font-bold text-text-main transition-colors cursor-pointer"
           >
             {showTranslation ? <EyeOff size={14} /> : <Eye size={14} />}
-            <span>{showTranslation ? (isId ? "Sembunyikan Terjemahan" : "Hide Translation") : isId ? "Lihat Terjemahan (EN)" : "Show Translation"}</span>
+            <span>{showTranslation ? (isId ? "Sembunyikan Terjemahan" : "Hide Translation") : isId ? "Lihat Terjemahan" : "Show Translation"}</span>
           </button>
 
           <button
@@ -215,8 +216,10 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
 
         {showTranslation && (
           <div className="mt-3 p-4 rounded-2xl bg-primary/5 border border-primary/15 text-sm text-text-main leading-relaxed">
-            <p className="text-[11px] font-bold uppercase tracking-wider text-primary mb-1">English Translation</p>
-            {passage.en}
+            <p className="text-[11px] font-bold uppercase tracking-wider text-primary mb-1">
+              {isId && passage.translation_id ? "Terjemahan (ID)" : "English Translation"}
+            </p>
+            {pickLocalized(lang, passage.translation_id, passage.en)}
           </div>
         )}
 
@@ -282,7 +285,8 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
           const chosen = answers[qIdx];
           const isAnswered = chosen !== undefined;
           const isCorrect = chosen === q.answer;
-          const wrongReason = isAnswered && !isCorrect && q.wrong ? q.wrong[String(chosen)] : undefined;
+          const wrongReason = isAnswered && !isCorrect ? pickLocalized(lang, q.wrong_id?.[String(chosen)], q.wrong?.[String(chosen)]) : undefined;
+          const localizedWhy = pickLocalized(lang, q.why_id, q.why);
 
           return (
             <div key={qIdx} className="bg-surface rounded-3xl border border-border-color p-5 sm:p-6 shadow-sm">
@@ -327,7 +331,9 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
                       </span>
                       <div className="flex-1 min-w-0">
                         <p className="text-sm sm:text-base font-medium leading-snug font-jp">{opt}</p>
-                        {(showOptionEn || isAnswered) && q.optsEn?.[optIdx] && <p className="text-xs text-text-muted mt-1">{q.optsEn[optIdx]}</p>}
+                        {(showOptionEn || isAnswered) && pickLocalized(lang, q.opts_id?.[optIdx], q.optsEn?.[optIdx]) && (
+                          <p className="text-xs text-text-muted mt-1">{pickLocalized(lang, q.opts_id?.[optIdx], q.optsEn?.[optIdx])}</p>
+                        )}
                       </div>
                     </button>
                   );
@@ -343,10 +349,10 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
                       {wrongReason}
                     </p>
                   )}
-                  {q.why && (
+                  {localizedWhy && (
                     <p className="text-text-muted leading-relaxed">
                       <span className="font-semibold text-text-main">{isId ? "Pembahasan: " : "Explanation: "}</span>
-                      {q.why}
+                      {localizedWhy}
                     </p>
                   )}
                 </div>

@@ -12,6 +12,7 @@ import {
   normalizeDokkaiLimit,
   normalizeDokkaiPage,
   normalizeDokkaiStatus,
+  pickLocalized,
   type DokkaiPaginatedResult,
   type DokkaiStatusFilter,
 } from "@/lib/types";
@@ -377,7 +378,7 @@ export function DokkaiPractice({ initialData, initialKind, initialQuery, initial
                       </span>
                     </div>
                   </div>
-                  <h3 className="font-bold text-sm sm:text-base text-text-main group-hover:text-primary transition-colors line-clamp-1">{p.title}</h3>
+                  <h3 className="font-bold text-sm sm:text-base text-text-main group-hover:text-primary transition-colors line-clamp-1">{pickLocalized(lang, p.title_id, p.title)}</h3>
                   <p className="text-xs text-text-muted mt-1.5 line-clamp-2 leading-relaxed font-jp">{snippet}…</p>
                 </div>
 

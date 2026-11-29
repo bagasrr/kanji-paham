@@ -888,3 +888,54 @@
   - `npx next build --webpack`: Passed (`21/21` static pages + `/api/admin/kanji/export` & `/api/admin/kanji/import`).
   - Live Playwright (`msedge`, port `3100`, `390×844` mobile): Verified `401` on unauthenticated `GET /api/admin/kanji/export` & `POST /api/admin/kanji/import`, clean `/dashboard/kanji` -> `/auth/login` redirect, `/learn/4/1/%E4%BC%9A` & `/auth/login` with `0` console/page errors and `0` horizontal overflow. Authenticated staff DOM rendering of `KanjiCsvModal` inside `/dashboard/kanji` was not exercised directly in Playwright because no admin login bypass was performed.
   - `graphify update .`: Updated `graphify-out/` after final edits.
+
+---
+
+## 2026-11-29 — Proposed Plan 18.2: Dual EN + ID Meaning/Explanation Columns Across All Tables, Admin Forms & CSV Export/Import
+
+### Findings
+- `Kanji` & `Vocab` already have `meanings` + `meanings_id`, whereas these tables/fields still have only a single meaning/translation/explanation column:
+  - `Kanji`: `keyword`, `mnemonic`, `soundHooks[].hook` (no ID column/field).
+  - `Vocab`: `mnemonic` (single column) and `examples` Json (`{ ja, furigana?, en }` — no `id` translation field).
+  - `Radical`: `meanings` only (no `meanings_id`).
+  - `DokkaiPassage`: `title`, `en` (no `title_id`, `translation_id`).
+  - `DokkaiQuestion`: `optsEn`, `why`, `wrong` (no `opts_id`, `why_id`, `wrong_id`).
+  - `VocabExamQuestion`: `en`, `optsEn`, `why`, `wrong` (no `translation_id`, `opts_id`, `why_id`, `wrong_id`).
+- Currently `KanjiCard.tsx` switches `meanings_id` vs `meanings` with fallback, while example sentences always render `ex.en`; `RadicalsBrowser`, `DokkaiReader`, and `VocabExamSession` only have single-language translation/explanation fields.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Additive DB Schema + Supabase Migration (`prisma/schema.prisma`, `apply_migration`, `prisma generate`):**
+   - `Kanji`: add `keyword_id String?`, `mnemonic_id String?` (+ optional `hook_id` inside `soundHooks` Json).
+   - `Vocab`: add `mnemonic_id String?` (+ optional `id` inside `examples` Json).
+   - `Radical`: add `meanings_id String[] @default([])`.
+   - `DokkaiPassage`: add `title_id String?`, `translation_id String?`.
+   - `DokkaiQuestion`: add `opts_id String[] @default([])`, `why_id String?`, `wrong_id Json?`.
+   - `VocabExamQuestion`: add `translation_id String?`, `opts_id String[] @default([])`, `why_id String?`, `wrong_id Json?`.
+   - All additive nullable / default empty array columns — zero data loss.
+2. **Types, Data Loaders & UI Language Switch with Fallback:**
+   - Update `src/lib/types.ts`, `src/lib/kanji.ts`, `src/lib/radicals.ts`, `src/lib/exercises.ts` and add a shared `pickLocalized()` helper so `lang === 'id'` uses Indonesian first and falls back cleanly to English if empty (and vice versa).
+   - Update `KanjiCard.tsx`, `RadicalsBrowser.tsx`, `RadicalKanjiGrid.tsx`, `DokkaiPractice.tsx`, `DokkaiReader.tsx`, `VocabExamSession.tsx`, and `QuizRecap.tsx` to render the active language column with fallback.
+3. **Admin Portal Forms & APIs:**
+   - Update `dashboard/kanji`, `AdminKanjiVocabTab`, `dashboard/dokkai`, `dashboard/vocab-exam` and their `/api/admin/*` CRUD routes so staff can view/edit both EN & ID fields cleanly (example sentence rows get paired `Terjemahan (EN)` + `Terjemahan (ID)` inputs, Kanji/Vocab forms get paired Keyword/Mnemonic EN & ID).
+4. **CSV Export, Non-Destructive Merge Import & AI Prompt (`kanji-csv.ts`, `KanjiCsvModal.tsx`, `/api/admin/kanji/export|import`):**
+   - Export paired EN & ID columns (`keyword`, `keyword_id`, `mnemonic`, `mnemonic_id`, `meanings`, `meanings_id`, `soundHooksJson` with `hook`/`hook_id`, `vocabJson` with `meanings`/`meanings_id`/`mnemonic`/`mnemonic_id` & `examples[].en`/`id`).
+   - Update `isKanjiRecordIncomplete()` & `planKanjiCsvMerge()` to detect and merge missing EN or ID fields without overwriting filled values or `audioUrl`.
+   - Update `buildKanjiEnrichmentPrompt()` so AI completes **both EN and ID** across kanji, keywords, mnemonics, soundHooks, vocab, and example sentences.
+5. **Verification:** deterministic CSV/merge tests, `npm run lint`, `npx tsc --noEmit`, `npx next build --webpack`, `graphify update .`, and Playwright language-switching verification (`ID` <-> `EN` with fallback) on desktop & mobile. Mark `18.2` `[x]` only after all checks pass.
+- Question asked to user: confirm adding these additive EN/ID columns across all 6 content tables (`Kanji`, `Vocab`, `Radical`, `DokkaiPassage`, `DokkaiQuestion`, `VocabExamQuestion`) + running `apply_migration` on live Supabase DB.
+
+### User Approval (18.2)
+- User confirmed ("gas").
+
+### Implementation & Completion Report (18.2)
+- **What was implemented:**
+  - **Database Schema & Migration (`prisma/schema.prisma`):** Applied additive migration `add_bilingual_id_columns` to Supabase PostgreSQL adding `Kanji.keyword_id`, `Kanji.mnemonic_id`, `Vocab.mnemonic_id`, `Radical.meanings_id`, `DokkaiPassage.title_id`, `DokkaiPassage.translation_id`, `DokkaiQuestion.opts_id`, `DokkaiQuestion.why_id`, `DokkaiQuestion.wrong_id`, `VocabExamQuestion.translation_id`, `VocabExamQuestion.opts_id`, `VocabExamQuestion.why_id`, and `VocabExamQuestion.wrong_id`, plus bilingual nested JSON fields `soundHooks[].hook_id`, `vocab.examples[].id`, and `vocabExam.wrong_id[].fixId`.
+  - **Shared Types, Data Loaders & Bilingual UI Fallback:** Added `pickLocalized()` and `pickLocalizedArray()` helpers in `src/lib/types.ts`, updated `src/lib/kanji.ts`, `src/lib/radicals.ts`, `src/lib/exercises.ts`, `KanjiCard.tsx`, `RadicalsBrowser.tsx`, `RadicalKanjiGrid.tsx`, `DokkaiPractice.tsx`, `DokkaiReader.tsx`, and `VocabExamSession.tsx` so switching `ID` <-> `EN` prefers the active language column and cleanly falls back to the paired language when empty.
+  - **Admin APIs & Dashboard Forms:** Updated `/api/admin/kanji`, `/api/admin/kanji/[character]`, `/api/admin/kanji/[character]/vocab`, `/api/admin/dokkai`, `/api/admin/dokkai/[id]`, `/api/admin/vocab-exam`, and `/api/admin/vocab-exam/[id]`, plus `dashboard/kanji`, `AdminKanjiVocabTab`, `dashboard/dokkai`, and `dashboard/vocab-exam` to expose paired `EN` & `ID` inputs (including `Terjemahan (ID)` + `(EN)` per example sentence, `soundHooks.hook_id`, `title_id`/`translation_id`/`why_id`/`opts_id`).
+  - **Kanji CSV Export, Non-Destructive Merge Import & AI Prompt:** Updated `KANJI_CSV_HEADERS` (`keyword`, `keyword_id`, `mnemonic`, `mnemonic_id`, `meanings`, `meanings_id`), `isKanjiRecordIncomplete()`, `serializeKanjiCsv()`, `mergeSoundHooks()`, `mergeExamples()`, `planKanjiCsvMerge()`, `/api/admin/kanji/import`, `KanjiCsvModal.tsx`, and `buildKanjiEnrichmentPrompt()` so both `EN` and `ID` fields are exported, merged non-destructively (without overwriting existing filled text or `audioUrl`), and requested in the AI prompt.
+- **Verification & Checks Executed (all passing):**
+  - `npx prisma validate` & `npx prisma generate` (exit 0) + Supabase `apply_migration` (`add_bilingual_id_columns`, `success: true`).
+  - `npm run lint` (exit 0, 0 errors/warnings) & `npx tsc --noEmit` (exit 0).
+  - `npx tsx .../verify-kanji-csv.ts`: `KANJI_CSV_UNIT_TESTS_PASSED` — verified bilingual CSV headers, `isKanjiRecordIncomplete`, non-destructive merge of `keyword_id`, `mnemonic_id`, `Vocab.mnemonic_id`, `examples[].id`, max 2 examples cap, AI prompt bilingual instructions, and `audioUrl` preservation.
+  - `npx next build --webpack` (exit 0).
+  - Playwright live browser (`msedge`, `1280x800` & `390x844`): `PLAYWRIGHT_BILINGUAL_VERIFICATION_PASSED` — verified `ID` <-> `EN` switch on `/learn/4/1/会` and `/learn/radicals`, clean rendering on `/quiz/dokkai/a-note-from-mom-rd001` and `/quiz/vocab/para`, unauthenticated `/dashboard/*` redirects, `401` across unauthenticated Admin API routes, 0 overflow, 0 console/page/5xx errors.

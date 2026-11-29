@@ -6,7 +6,9 @@ export const KANJI_CSV_HEADERS = [
   "subLevel",
   "strokes",
   "keyword",
+  "keyword_id",
   "mnemonic",
+  "mnemonic_id",
   "meanings",
   "meanings_id",
   "readings_on",
@@ -27,7 +29,9 @@ export interface KanjiCsvRecord {
   grade?: number | null;
   freq?: number | null;
   keyword: string | null;
+  keyword_id: string | null;
   mnemonic: string | null;
+  mnemonic_id: string | null;
   meanings: string[];
   meanings_id: string[];
   readings_on: string[];
@@ -76,14 +80,18 @@ export interface KanjiCsvMergeOperation {
     readings_on: string[];
     readings_kun: string[];
     keyword: string | null;
+    keyword_id: string | null;
     mnemonic: string | null;
+    mnemonic_id: string | null;
     components: string[];
     radicals: string[];
     soundHooks: KanjiSoundHook[];
   };
   updateKanjiData?: {
     keyword?: string | null;
+    keyword_id?: string | null;
     mnemonic?: string | null;
+    mnemonic_id?: string | null;
     meanings?: string[];
     meanings_id?: string[];
     readings_on?: string[];
@@ -98,6 +106,7 @@ export interface KanjiCsvMergeOperation {
     meanings: string[];
     meanings_id: string[];
     mnemonic: string | null;
+    mnemonic_id: string | null;
     examples: VocabExample[];
   }>;
   updateVocabs: Array<{
@@ -105,6 +114,7 @@ export interface KanjiCsvMergeOperation {
     meanings?: string[];
     meanings_id?: string[];
     mnemonic?: string | null;
+    mnemonic_id?: string | null;
     examples?: VocabExample[];
   }>;
 }
@@ -170,20 +180,35 @@ export function computeMissingReadings(
 
 export function isKanjiRecordIncomplete(record: {
   keyword: string | null;
+  keyword_id?: string | null;
   mnemonic: string | null;
+  mnemonic_id?: string | null;
+  meanings?: string[];
   meanings_id: string[];
   readings_on: string[];
   readings_kun: string[];
   vocab: Array<{ reading: string; examples?: VocabExample[] }>;
 }): boolean {
-  if (!record.keyword?.trim() || !record.mnemonic?.trim() || record.meanings_id.length === 0) {
+  if (
+    !record.keyword?.trim() ||
+    !record.keyword_id?.trim() ||
+    !record.mnemonic?.trim() ||
+    !record.mnemonic_id?.trim() ||
+    (record.meanings !== undefined && record.meanings.length === 0) ||
+    record.meanings_id.length === 0
+  ) {
     return true;
   }
   if (record.vocab.length < 10) return true;
   if (computeMissingReadings(record.readings_on, record.readings_kun, record.vocab).length > 0) {
     return true;
   }
-  return record.vocab.some((v) => !v.examples || v.examples.length === 0);
+  return record.vocab.some(
+    (v) =>
+      !v.examples ||
+      v.examples.length === 0 ||
+      v.examples.some((ex) => !ex.en?.trim() || !ex.id?.trim())
+  );
 }
 
 function escapeCsvCell(value: string): string {
@@ -205,10 +230,12 @@ export function serializeKanjiCsv(records: readonly KanjiCsvRecord[]): string {
       meanings: v.meanings,
       meanings_id: v.meanings_id ?? [],
       ...(v.mnemonic ? { mnemonic: v.mnemonic } : {}),
+      ...(v.mnemonic_id ? { mnemonic_id: v.mnemonic_id } : {}),
       examples: (v.examples ?? []).map((ex) => ({
         ja: ex.ja,
         ...(ex.furigana ? { furigana: ex.furigana } : {}),
         en: ex.en,
+        ...(ex.id ? { id: ex.id } : {}),
       })),
     }));
 
@@ -218,7 +245,9 @@ export function serializeKanjiCsv(records: readonly KanjiCsvRecord[]): string {
       String(rec.subLevel),
       String(rec.strokes),
       rec.keyword ?? "",
+      rec.keyword_id ?? "",
       rec.mnemonic ?? "",
+      rec.mnemonic_id ?? "",
       rec.meanings.join(" | "),
       rec.meanings_id.join(" | "),
       rec.readings_on.join(" | "),
@@ -339,15 +368,44 @@ function mergeSoundHooks(existing: readonly KanjiSoundHook[], incoming: readonly
   next: KanjiSoundHook[];
   changed: boolean;
 } {
-  const seen = new Set(existing.map((h) => h.r.trim()));
-  const next = [...existing];
+  const next = existing.map((h) => ({ ...h }));
+  const byReading = new Map<string, number>();
+  next.forEach((h, idx) => byReading.set(h.r.trim(), idx));
   let changed = false;
+
   for (const hook of incoming) {
     const r = hook.r.trim();
-    const text = hook.hook.trim();
-    if (!r || !text || seen.has(r)) continue;
-    seen.add(r);
-    next.push({ r, hook: text, ...(hook.emoji ? { emoji: hook.emoji } : {}) });
+    const textEn = (hook.hook ?? "").trim();
+    const textId = (hook.hook_id ?? "").trim();
+    if (!r || (!textEn && !textId)) continue;
+
+    const curIdx = byReading.get(r);
+    if (curIdx !== undefined) {
+      const cur = next[curIdx];
+      let updatedHook = false;
+      const patched = { ...cur };
+      if (!cur.hook?.trim() && textEn) {
+        patched.hook = textEn;
+        updatedHook = true;
+      }
+      if (!cur.hook_id?.trim() && textId) {
+        patched.hook_id = textId;
+        updatedHook = true;
+      }
+      if (updatedHook) {
+        next[curIdx] = patched;
+        changed = true;
+      }
+      continue;
+    }
+
+    byReading.set(r, next.length);
+    next.push({
+      r,
+      hook: textEn || textId,
+      ...(textId ? { hook_id: textId } : {}),
+      ...(hook.emoji ? { emoji: hook.emoji } : {}),
+    });
     changed = true;
   }
   return { next, changed };
@@ -367,14 +425,29 @@ function mergeExamples(existing: readonly VocabExample[], incoming: readonly Voc
 
   for (const inc of incoming) {
     const ja = inc.ja.trim();
-    const en = inc.en.trim();
-    if (!ja || !en) continue;
+    const en = (inc.en ?? "").trim();
+    const id = (inc.id ?? "").trim();
+    if (!ja || (!en && !id)) continue;
 
     const existingIdx = byJa.get(ja);
     if (existingIdx !== undefined) {
       const cur = next[existingIdx];
+      const patched = { ...cur };
+      let updatedEx = false;
       if (!cur.furigana && inc.furigana?.trim()) {
-        next[existingIdx] = { ...cur, furigana: inc.furigana.trim() };
+        patched.furigana = inc.furigana.trim();
+        updatedEx = true;
+      }
+      if (!cur.en?.trim() && en) {
+        patched.en = en;
+        updatedEx = true;
+      }
+      if (!cur.id?.trim() && id) {
+        patched.id = id;
+        updatedEx = true;
+      }
+      if (updatedEx) {
+        next[existingIdx] = patched;
         changed = true;
       }
       continue;
@@ -386,6 +459,7 @@ function mergeExamples(existing: readonly VocabExample[], incoming: readonly Voc
     next.push({
       ja,
       en,
+      ...(id ? { id } : {}),
       ...(inc.furigana?.trim() ? { furigana: inc.furigana.trim() } : {}),
     });
     added += 1;
@@ -473,9 +547,15 @@ export function planKanjiCsvMerge(
       continue;
     }
 
-    const cleanHooks = hooksParsed.value.filter(
-      (h): h is KanjiSoundHook => Boolean(h && typeof h.r === "string" && typeof h.hook === "string")
-    );
+    const cleanHooks = hooksParsed.value
+      .filter((h): h is KanjiSoundHook => Boolean(h && typeof h.r === "string" && (typeof h.hook === "string" || typeof h.hook_id === "string")))
+      .map((h) => ({
+        r: h.r.trim(),
+        hook: typeof h.hook === "string" ? h.hook.trim() : "",
+        ...(typeof h.hook_id === "string" && h.hook_id.trim() ? { hook_id: h.hook_id.trim() } : {}),
+        ...(typeof h.emoji === "string" && h.emoji.trim() ? { emoji: h.emoji.trim() } : {}),
+      }))
+      .filter((h) => h.r && (h.hook || h.hook_id));
     const cleanIncomingVocabs = vocabsParsed.value
       .filter((v) => Boolean(v && typeof v.word === "string" && v.word.trim() && typeof v.reading === "string" && v.reading.trim()))
       .map((v) => ({
@@ -484,14 +564,16 @@ export function planKanjiCsvMerge(
         meanings: Array.isArray(v.meanings) ? v.meanings.map((m) => String(m).trim()).filter(Boolean) : [],
         meanings_id: Array.isArray(v.meanings_id) ? v.meanings_id.map((m) => String(m).trim()).filter(Boolean) : [],
         mnemonic: typeof v.mnemonic === "string" && v.mnemonic.trim() ? v.mnemonic.trim() : null,
+        mnemonic_id: typeof v.mnemonic_id === "string" && v.mnemonic_id.trim() ? v.mnemonic_id.trim() : null,
         examples: (Array.isArray(v.examples) ? v.examples : [])
-          .filter((ex): ex is VocabExample => Boolean(ex && typeof ex.ja === "string" && typeof ex.en === "string"))
+          .filter((ex): ex is VocabExample => Boolean(ex && typeof ex.ja === "string" && (typeof ex.en === "string" || typeof ex.id === "string")))
           .map((ex) => ({
             ja: ex.ja.trim(),
-            en: ex.en.trim(),
+            en: typeof ex.en === "string" ? ex.en.trim() : "",
+            ...(typeof ex.id === "string" && ex.id.trim() ? { id: ex.id.trim() } : {}),
             ...(ex.furigana?.trim() ? { furigana: ex.furigana.trim() } : {}),
           }))
-          .filter((ex) => ex.ja && ex.en)
+          .filter((ex) => ex.ja && (ex.en || ex.id))
           .slice(0, MAX_EXAMPLES_PER_VOCAB),
       }));
 
@@ -522,7 +604,9 @@ export function planKanjiCsvMerge(
           readings_on: splitListCell(row.readings_on),
           readings_kun: splitListCell(row.readings_kun),
           keyword: row.keyword?.trim() || null,
+          keyword_id: row.keyword_id?.trim() || null,
           mnemonic: row.mnemonic?.trim() || null,
+          mnemonic_id: row.mnemonic_id?.trim() || null,
           components: splitListCell(row.components),
           radicals: splitListCell(row.radicals),
           soundHooks: cleanHooks,
@@ -541,9 +625,17 @@ export function planKanjiCsvMerge(
       updateKanjiData.keyword = row.keyword.trim();
       fieldsFilled.push("keyword");
     }
+    if (!existing.keyword_id?.trim() && row.keyword_id?.trim()) {
+      updateKanjiData.keyword_id = row.keyword_id.trim();
+      fieldsFilled.push("keyword_id");
+    }
     if (!existing.mnemonic?.trim() && row.mnemonic?.trim()) {
       updateKanjiData.mnemonic = row.mnemonic.trim();
       fieldsFilled.push("mnemonic");
+    }
+    if (!existing.mnemonic_id?.trim() && row.mnemonic_id?.trim()) {
+      updateKanjiData.mnemonic_id = row.mnemonic_id.trim();
+      fieldsFilled.push("mnemonic_id");
     }
 
     const arrayFields = [
@@ -613,6 +705,10 @@ export function planKanjiCsvMerge(
         vUpdate.mnemonic = iv.mnemonic;
         vChanged = true;
       }
+      if (!curVocab.mnemonic_id?.trim() && iv.mnemonic_id) {
+        vUpdate.mnemonic_id = iv.mnemonic_id;
+        vChanged = true;
+      }
       const exMerged = mergeExamples(curVocab.examples ?? [], iv.examples);
       if (exMerged.changed) {
         vUpdate.examples = exMerged.next;
@@ -659,20 +755,20 @@ export function planKanjiCsvMerge(
 /** Generate a copy-ready AI prompt guiding CSV completion cleanly. */
 export function buildKanjiEnrichmentPrompt(levelLabel: string): string {
   return [
-    `Kamu adalah guru bahasa Jepang JLPT. Lengkapi file CSV kanji (${levelLabel}) berikut agar siap di-import kembali ke sistem KanjiPaham.`,
+    `Kamu adalah guru bahasa Jepang JLPT. Lengkapi file CSV kanji (${levelLabel}) berikut dengan konten BILINGUAL (Bahasa Inggris & Bahasa Indonesia) agar siap di-import kembali ke sistem KanjiPaham.`,
     "",
     "Aturan ketat format CSV:",
-    "1. JANGAN ubah nama header kolom, kolom character, jlpt, subLevel, atau menghapus data yang sudah ada.",
-    "2. Lengkapi kolom yang kosong:",
-    "   - keyword (1-2 kata kunci singkat bahasa Indonesia/Inggris)",
-    "   - mnemonic (cerita pendek mudah diingat dalam bahasa Indonesia)",
-    "   - meanings_id (pisahkan arti dengan ` | `)",
-    "   - soundHooksJson (array JSON `[{ \"r\": \"ON/KUN\", \"hook\": \"pengait bunyi\", \"emoji\": \"🔔\" }]`)",
+    "1. JANGAN ubah nama header kolom, kolom character, jlpt, subLevel, atau menghapus data lama yang sudah terisi.",
+    "2. Lengkapi kolom yang kosong secara berpasangan (EN + ID):",
+    "   - keyword (1-2 kata kunci singkat bahasa Inggris) & keyword_id (1-2 kata kunci singkat bahasa Indonesia)",
+    "   - mnemonic (cerita pendek mudah diingat bahasa Inggris) & mnemonic_id (cerita pendek mudah diingat bahasa Indonesia)",
+    "   - meanings (arti bahasa Inggris, pisahkan dengan ` | `) & meanings_id (arti bahasa Indonesia, pisahkan dengan ` | `)",
+    "   - soundHooksJson (array JSON `[{ \"r\": \"ON/KUN\", \"hook\": \"English sound hook\", \"hook_id\": \"pengait bunyi Indonesia\", \"emoji\": \"🔔\" }]`)",
     "3. Pada `vocabJson` (array JSON):",
-    "   - Pertahankan seluruh vocab lama tanpa menghapus/mengubah yang sudah benar.",
+    "   - Pertahankan seluruh vocab lama (termasuk field yang sudah terisi) tanpa menghapusnya; cukup lengkapi field yang masih kosong.",
     "   - Tambahkan vocab umum JLPT sehingga tiap kanji punya **minimal 10 contoh kosakata** (jika kata umumnya tersedia) **DAN wajib ada minimal 1 contoh kata untuk setiap bacaan di `missingReadings`** (serta seluruh `readings_on` & `readings_kun`).",
-    "   - Format tiap item vocab: `{ \"word\": \"会話\", \"reading\": \"かいわ\", \"meanings\": [\"conversation\"], \"meanings_id\": [\"percakapan\"], \"mnemonic\": \"tips singkat ID\", \"examples\": [...] }`.",
-    "   - Tiap vocab wajib punya **maksimal 2 contoh kalimat** format `{ \"ja\": \"...\", \"furigana\": \"会話(かいわ)を...\", \"en\": \"...\" }`.",
+    "   - Format tiap item vocab wajib bilingual EN + ID: `{ \"word\": \"会話\", \"reading\": \"かいわ\", \"meanings\": [\"conversation\"], \"meanings_id\": [\"percakapan\"], \"mnemonic\": \"short EN tip\", \"mnemonic_id\": \"tips singkat ID\", \"examples\": [...] }`.",
+    "   - Tiap vocab wajib punya **maksimal 2 contoh kalimat** format `{ \"ja\": \"...\", \"furigana\": \"{会話|かいわ}を...\", \"en\": \"English translation\", \"id\": \"Terjemahan bahasa Indonesia\" }`.",
     "4. Pastikan seluruh JSON dalam `soundHooksJson` dan `vocabJson` valid (RFC 4180 CSV double-escaped quotes) dan kembalikan output HANYA sebagai file/isi CSV utuh yang siap download.",
   ].join("\n");
 }

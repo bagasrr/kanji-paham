@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import type { KanjiEntry, RadicalEntry } from "@/lib/types";
+import { pickLocalizedArray, type KanjiEntry, type RadicalEntry } from "@/lib/types";
 import { useLanguage } from "@/components/LanguageProvider";
 import { KanjiMeaning } from "@/components/KanjiMeaning";
 
@@ -48,7 +48,14 @@ export function RadicalKanjiGrid({ radical, kanjis }: Props) {
             <div className="w-14 h-14 rounded-2xl bg-surface border-2 border-primary/30 flex items-center justify-center text-4xl text-primary font-bold shadow-sm shrink-0 font-jp">{radical.radical}</div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-bold text-text-main capitalize">{radical.meanings.length > 0 ? radical.meanings.join(", ") : `${isId ? "Radikal" : "Radical"} ${radical.radical}`}</h1>
+                {(() => {
+                  const localizedMeanings = pickLocalizedArray(lang, radical.meanings_id, radical.meanings);
+                  return (
+                    <h1 className="text-xl sm:text-2xl font-bold text-text-main capitalize">
+                      {localizedMeanings.length > 0 ? localizedMeanings.join(", ") : `${isId ? "Radikal" : "Radical"} ${radical.radical}`}
+                    </h1>
+                  );
+                })()}
                 {radical.classicalNumber && <span className="px-2 py-0.5 rounded-full bg-card-muted text-[11px] font-bold text-text-muted">#{radical.classicalNumber}</span>}
               </div>
               <p className="text-xs sm:text-sm text-text-muted mt-0.5">

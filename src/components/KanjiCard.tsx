@@ -9,6 +9,7 @@
 import { useState } from "react";
 import { ChevronDown, Lightbulb, MessageSquareQuote, Volume2, VolumeX } from "lucide-react";
 import type { KanjiEntry } from "@/lib/types";
+import { pickLocalized, pickLocalizedArray } from "@/lib/types";
 import { useJapaneseSpeech } from "@/hooks/useJapaneseSpeech";
 import { kanjiSvgPath } from "@/lib/kanji";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -87,7 +88,9 @@ export function KanjiCard({ entry }: Props) {
             <h3 className="text-xs font-bold uppercase tracking-widest text-text-muted mb-2 flex items-center gap-2">
               <span>💡</span> Arti
             </h3>
-            <p className="text-xl md:text-2xl text-text-main font-bold capitalize leading-tight">{lang === "id" && entry.meanings_id && entry.meanings_id.length > 0 ? entry.meanings_id.join(", ") : entry.meanings.join(" · ")}</p>
+            <p className="text-xl md:text-2xl text-text-main font-bold capitalize leading-tight">
+              {pickLocalizedArray(lang, entry.meanings_id, entry.meanings).join(lang === "id" ? ", " : " · ")}
+            </p>
           </div>
 
           {/* ── Readings ───────────────────────────────── */}
@@ -129,7 +132,11 @@ export function KanjiCard({ entry }: Props) {
                 <div className="flex items-center gap-2 min-w-0">
                   <Lightbulb size={15} className="text-warning shrink-0" />
                   <span className="text-xs font-bold uppercase tracking-widest text-text-muted">{lang === "id" ? "Mnemonic & Komponen" : "Mnemonic & Components"}</span>
-                  {entry.keyword && <span className="px-2 py-0.5 rounded-full bg-warning/15 text-warning text-[11px] font-bold truncate">{entry.keyword}</span>}
+                  {(entry.keyword_id || entry.keyword) && (
+                    <span className="px-2 py-0.5 rounded-full bg-warning/15 text-warning text-[11px] font-bold truncate">
+                      {pickLocalized(lang, entry.keyword_id, entry.keyword)}
+                    </span>
+                  )}
                 </div>
                 <ChevronDown size={16} className={`text-text-muted transition-transform shrink-0 ${showMnemonic ? "rotate-180" : ""}`} />
               </button>
@@ -147,7 +154,11 @@ export function KanjiCard({ entry }: Props) {
                     </div>
                   )}
 
-                  {entry.mnemonic && <p className="text-text-main leading-relaxed bg-surface/80 rounded-xl p-3 border border-border-color/70">{entry.mnemonic}</p>}
+                  {(entry.mnemonic_id || entry.mnemonic) && (
+                    <p className="text-text-main leading-relaxed bg-surface/80 rounded-xl p-3 border border-border-color/70">
+                      {pickLocalized(lang, entry.mnemonic_id, entry.mnemonic)}
+                    </p>
+                  )}
 
                   {entry.soundHooks && entry.soundHooks.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
@@ -155,7 +166,7 @@ export function KanjiCard({ entry }: Props) {
                         <span key={`${sh.r}-${sIdx}`} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/10 text-primary text-xs font-semibold">
                           {sh.emoji && <span>{sh.emoji}</span>}
                           <span>{sh.r}</span>
-                          <span className="text-text-muted">→ {sh.hook}</span>
+                          <span className="text-text-muted">→ {pickLocalized(lang, sh.hook_id, sh.hook)}</span>
                         </span>
                       ))}
                     </div>
@@ -198,7 +209,7 @@ export function KanjiCard({ entry }: Props) {
             <div className="space-y-3 max-h-[300px] md:max-h-[340px] overflow-y-auto pr-2 scrollbar-thin">
               {entry.vocab && entry.vocab.length > 0 ? (
                 entry.vocab.map((v, i) => {
-                  const hasExtras = Boolean((v.examples && v.examples.length > 0) || v.mnemonic);
+                  const hasExtras = Boolean((v.examples && v.examples.length > 0) || v.mnemonic || v.mnemonic_id);
                   const isExpanded = expandedVocabIdx === i;
                   return (
                     <div key={i} className="rounded-2xl border border-border-color bg-card-muted/20 hover:bg-card-muted/60 transition-colors overflow-hidden">
@@ -216,7 +227,9 @@ export function KanjiCard({ entry }: Props) {
 
                         {/* 2. Arti (bisa di scroll kalo banyak) */}
                         <div className="flex-1 min-w-0 max-h-12 overflow-y-auto pr-1 scrollbar-thin">
-                          <p className="text-xs sm:text-sm text-text-muted capitalize font-medium leading-snug">{lang === "id" && v.meanings_id && v.meanings_id.length > 0 ? v.meanings_id.join(", ") : v.meanings.join(", ")}</p>
+                          <p className="text-xs sm:text-sm text-text-muted capitalize font-medium leading-snug">
+                            {pickLocalizedArray(lang, v.meanings_id, v.meanings).join(", ")}
+                          </p>
                         </div>
 
                         {/* 3. Sentence / Mnemonic Toggle & Sound Button */}
@@ -255,17 +268,17 @@ export function KanjiCard({ entry }: Props) {
 
                       {hasExtras && isExpanded && (
                         <div className="px-3.5 pb-3.5 pt-2 border-t border-border-color/60 bg-surface/60 space-y-2">
-                          {v.mnemonic && (
+                          {(v.mnemonic_id || v.mnemonic) && (
                             <p className="text-xs text-text-main bg-warning/10 border border-warning/20 rounded-xl px-3 py-2 leading-relaxed">
                               <span className="font-bold text-warning mr-1">Tip:</span>
-                              {v.mnemonic}
+                              {pickLocalized(lang, v.mnemonic_id, v.mnemonic)}
                             </p>
                           )}
                           {v.examples?.map((ex, eIdx) => (
                             <div key={eIdx} className="flex items-start justify-between gap-2 text-xs bg-card-muted/30 rounded-xl px-3 py-2 border border-border-color/50">
                               <div className="min-w-0 flex-1">
                                 <p className="text-sm text-text-main font-medium leading-loose font-jp">{renderFuriganaText(ex.furigana ?? ex.ja, showFurigana)}</p>
-                                <p className="text-text-muted mt-0.5">{ex.en}</p>
+                                <p className="text-text-muted mt-0.5">{pickLocalized(lang, ex.id, ex.en)}</p>
                               </div>
                               {isSupported && (
                                 <button

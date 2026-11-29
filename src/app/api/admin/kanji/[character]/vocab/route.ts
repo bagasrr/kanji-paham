@@ -13,6 +13,7 @@ interface VocabPayload {
   meanings?: string[]
   meanings_id?: string[]
   mnemonic?: string | null
+  mnemonic_id?: string | null
   audioUrl?: string | null
   examples?: Prisma.InputJsonValue | null
 }
@@ -42,6 +43,7 @@ export async function POST(
       meanings: body.meanings ?? [],
       meanings_id: body.meanings_id ?? [],
       mnemonic: body.mnemonic?.trim() || null,
+      mnemonic_id: body.mnemonic_id?.trim() || null,
       audioUrl: body.audioUrl?.trim() || null,
       examples: body.examples ?? Prisma.DbNull,
     },
@@ -68,6 +70,7 @@ export async function PATCH(request: NextRequest) {
       ...(body.meanings !== undefined ? { meanings: body.meanings } : {}),
       ...(body.meanings_id !== undefined ? { meanings_id: body.meanings_id } : {}),
       ...(body.mnemonic !== undefined ? { mnemonic: body.mnemonic?.trim() || null } : {}),
+      ...(body.mnemonic_id !== undefined ? { mnemonic_id: body.mnemonic_id?.trim() || null } : {}),
       ...(body.audioUrl !== undefined ? { audioUrl: body.audioUrl?.trim() || null } : {}),
       ...(body.examples !== undefined
         ? { examples: body.examples === null ? Prisma.DbNull : body.examples }

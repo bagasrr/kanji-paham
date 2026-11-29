@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Layers, Search } from "lucide-react";
-import type { RadicalEntry } from "@/lib/types";
+import { pickLocalizedArray, type RadicalEntry } from "@/lib/types";
 import { useLanguage } from "@/components/LanguageProvider";
 
 interface Props {
@@ -24,7 +24,7 @@ export function RadicalsBrowser({ radicals }: Props) {
     return radicals.filter((r) => {
       if (strokeFilter !== null && r.strokeCount !== strokeFilter) return false;
       if (!q) return true;
-      return r.radical.includes(q) || r.meanings.some((m) => m.toLowerCase().includes(q)) || String(r.classicalNumber ?? "") === q;
+      return r.radical.includes(q) || r.meanings.some((m) => m.toLowerCase().includes(q)) || (r.meanings_id ?? []).some((m) => m.toLowerCase().includes(q)) || String(r.classicalNumber ?? "") === q;
     });
   }, [radicals, strokeFilter, query]);
 
@@ -108,7 +108,14 @@ export function RadicalsBrowser({ radicals }: Props) {
                 <span className="text-5xl text-text-main group-hover:text-primary transition-colors block leading-none font-jp">{r.radical}</span>
               </div>
 
-              <p className="text-xs font-medium text-text-muted text-center line-clamp-1 capitalize">{r.meanings.length > 0 ? r.meanings.slice(0, 2).join(", ") : r.classicalNumber ? `Radical #${r.classicalNumber}` : r.radical}</p>
+              {(() => {
+                const localizedMeanings = pickLocalizedArray(lang, r.meanings_id, r.meanings);
+                return (
+                  <p className="text-xs font-medium text-text-muted text-center line-clamp-1 capitalize">
+                    {localizedMeanings.length > 0 ? localizedMeanings.slice(0, 2).join(", ") : r.classicalNumber ? `Radical #${r.classicalNumber}` : r.radical}
+                  </p>
+                );
+              })()}
             </Link>
           ))}
         </div>

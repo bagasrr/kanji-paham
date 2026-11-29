@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ChevronRight, Eye, EyeOff, RotateCcw, Volume2, VolumeX } from "lucide-react";
-import type { VocabExamQuestion, VocabExamUsageWrongDetail } from "@/lib/types";
+import { pickLocalized, type VocabExamQuestion, type VocabExamUsageWrongDetail } from "@/lib/types";
 import { saveQuizAttempt, type QuizAnswerRecord } from "@/lib/quiz-history";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MondaiInstruction } from "@/components/MondaiInstruction";
@@ -96,14 +96,16 @@ export function VocabExamSession({ mode }: Props) {
     setAnswerState(correct ? "correct" : "wrong");
     if (correct) setScore((s) => s + 1);
 
-    const wrongEntry = !correct && q.wrong ? q.wrong[String(optIdx)] : undefined;
+    const wrongMap = isId && q.wrong_id ? q.wrong_id : (q.wrong ?? q.wrong_id);
+    const wrongEntry = !correct && wrongMap ? wrongMap[String(optIdx)] : undefined;
     const wrongDetail =
       typeof wrongEntry === "string"
         ? wrongEntry
         : isUsageDetail(wrongEntry)
           ? [wrongEntry.why, wrongEntry.fix ? `${isId ? "Benar" : "Correct"}: ${wrongEntry.fix}` : ""].filter(Boolean).join(" · ")
           : "";
-    const explanation = [wrongDetail, q.why].filter(Boolean).join(" — ") || undefined;
+    const localizedWhy = pickLocalized(lang, q.why_id, q.why);
+    const explanation = [wrongDetail, localizedWhy].filter(Boolean).join(" — ") || undefined;
 
     setHistory((prev) => [
       ...prev,
@@ -195,7 +197,10 @@ export function VocabExamSession({ mode }: Props) {
   const q = questions[idx];
   const progressPct = (idx / questions.length) * 100;
   const isAnswered = answerState !== "unanswered";
-  const wrongEntry = isAnswered && answerState === "wrong" && selected !== null && q.wrong ? q.wrong[String(selected)] : undefined;
+  const wrongMap = isId && q.wrong_id ? q.wrong_id : (q.wrong ?? q.wrong_id);
+  const wrongEntry = isAnswered && answerState === "wrong" && selected !== null && wrongMap ? wrongMap[String(selected)] : undefined;
+  const localizedPromptTranslation = pickLocalized(lang, q.translation_id, q.en);
+  const localizedWhy = pickLocalized(lang, q.why_id, q.why);
 
   return (
     <div className="max-w-2xl mx-auto pb-28">
@@ -254,12 +259,14 @@ export function VocabExamSession({ mode }: Props) {
             )}
             <button onClick={() => setShowGloss((v) => !v)} className="inline-flex items-center gap-1 text-xs font-semibold text-text-muted hover:text-primary cursor-pointer">
               {showGloss ? <EyeOff size={14} /> : <Eye size={14} />}
-              <span>{isId ? "Arti (EN)" : "Meaning"}</span>
+              <span>{isId ? "Arti" : "Meaning"}</span>
             </button>
           </div>
         </div>
         <p className="text-lg sm:text-xl font-bold text-text-main leading-relaxed font-jp">{q.mode === "para" ? renderBracketHighlight(q.prompt) : q.prompt}</p>
-        {(showGloss || isAnswered) && q.en && <p className="mt-3 text-xs sm:text-sm text-text-muted border-t border-border-color/60 pt-2.5">{q.en}</p>}
+        {(showGloss || isAnswered) && localizedPromptTranslation && (
+          <p className="mt-3 text-xs sm:text-sm text-text-muted border-t border-border-color/60 pt-2.5">{localizedPromptTranslation}</p>
+        )}
       </div>
 
       {/* Options */}
@@ -296,7 +303,9 @@ export function VocabExamSession({ mode }: Props) {
               </span>
               <div className="flex-1 min-w-0">
                 <p className="text-sm sm:text-base font-medium leading-snug font-jp">{opt}</p>
-                {(showGloss || isAnswered) && q.optsEn?.[optIdx] && <p className="text-xs text-text-muted mt-1">{q.optsEn[optIdx]}</p>}
+                {(showGloss || isAnswered) && pickLocalized(lang, q.opts_id?.[optIdx], q.optsEn?.[optIdx]) && (
+                  <p className="text-xs text-text-muted mt-1">{pickLocalized(lang, q.opts_id?.[optIdx], q.optsEn?.[optIdx])}</p>
+                )}
               </div>
             </button>
           );
@@ -318,16 +327,18 @@ export function VocabExamSession({ mode }: Props) {
                   <p className="text-xs bg-surface/80 rounded-xl p-2.5 border border-border-color">
                     <span className="font-bold text-primary block mb-0.5">{isId ? "Kalimat yang benar:" : "Corrected sentence:"}</span>
                     {wrongEntry.fix}
-                    {wrongEntry.fixEn && <span className="block text-text-muted mt-0.5">{wrongEntry.fixEn}</span>}
+                    {pickLocalized(lang, wrongEntry.fixId, wrongEntry.fixEn) && (
+                      <span className="block text-text-muted mt-0.5">{pickLocalized(lang, wrongEntry.fixId, wrongEntry.fixEn)}</span>
+                    )}
                   </p>
                 )}
               </div>
             )}
 
-            {q.why && (
+            {localizedWhy && (
               <p className="text-text-muted leading-relaxed">
                 <span className="font-semibold text-text-main">{isId ? "Pembahasan: " : "Why: "}</span>
-                {q.why}
+                {localizedWhy}
               </p>
             )}
           </div>

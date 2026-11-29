@@ -11,9 +11,12 @@ interface QuestionInput {
   prompt: string
   options: string[]
   optsEn?: string[]
+  opts_id?: string[]
   answer: number
   why?: string | null
+  why_id?: string | null
   wrong?: Prisma.InputJsonValue | null
+  wrong_id?: Prisma.InputJsonValue | null
 }
 
 export async function PATCH(
@@ -29,8 +32,10 @@ export async function PATCH(
   const body = (await request.json()) as {
     kind?: string
     title?: string
+    title_id?: string | null
     text?: string
     en?: string
+    translation_id?: string | null
     audioUrl?: string | null
     questions?: QuestionInput[]
   }
@@ -41,8 +46,10 @@ export async function PATCH(
       data: {
         ...(body.kind !== undefined ? { kind: body.kind.trim() } : {}),
         ...(body.title !== undefined ? { title: body.title.trim() } : {}),
+        ...(body.title_id !== undefined ? { title_id: body.title_id?.trim() || null } : {}),
         ...(body.text !== undefined ? { text: body.text.trim() } : {}),
         ...(body.en !== undefined ? { en: body.en.trim() } : {}),
+        ...(body.translation_id !== undefined ? { translation_id: body.translation_id?.trim() || null } : {}),
         ...(body.audioUrl !== undefined ? { audioUrl: body.audioUrl?.trim() || null } : {}),
       },
     })
@@ -57,9 +64,12 @@ export async function PATCH(
             prompt: q.prompt.trim(),
             options: q.options,
             optsEn: q.optsEn ?? [],
+            opts_id: q.opts_id ?? [],
             answer: Number(q.answer) || 0,
             why: q.why?.trim() || null,
+            why_id: q.why_id?.trim() || null,
             wrong: q.wrong ?? Prisma.DbNull,
+            wrong_id: q.wrong_id ?? Prisma.DbNull,
           })),
         })
       }

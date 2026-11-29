@@ -20,11 +20,15 @@ export async function PATCH(
     prompt?: string
     options?: string[]
     optsEn?: string[]
+    opts_id?: string[]
     answer?: number
     why?: string | null
+    why_id?: string | null
     en?: string | null
+    translation_id?: string | null
     audioUrl?: string | null
     wrong?: Prisma.InputJsonValue | null
+    wrong_id?: Prisma.InputJsonValue | null
   }
 
   const updated = await prisma.vocabExamQuestion.update({
@@ -35,12 +39,18 @@ export async function PATCH(
       ...(body.prompt !== undefined ? { prompt: body.prompt.trim() } : {}),
       ...(body.options !== undefined ? { options: body.options } : {}),
       ...(body.optsEn !== undefined ? { optsEn: body.optsEn } : {}),
+      ...(body.opts_id !== undefined ? { opts_id: body.opts_id } : {}),
       ...(body.answer !== undefined ? { answer: Number(body.answer) } : {}),
       ...(body.why !== undefined ? { why: body.why?.trim() || null } : {}),
+      ...(body.why_id !== undefined ? { why_id: body.why_id?.trim() || null } : {}),
       ...(body.en !== undefined ? { en: body.en?.trim() || null } : {}),
+      ...(body.translation_id !== undefined ? { translation_id: body.translation_id?.trim() || null } : {}),
       ...(body.audioUrl !== undefined ? { audioUrl: body.audioUrl?.trim() || null } : {}),
       ...(body.wrong !== undefined
         ? { wrong: body.wrong === null ? Prisma.DbNull : body.wrong }
+        : {}),
+      ...(body.wrong_id !== undefined
+        ? { wrong_id: body.wrong_id === null ? Prisma.DbNull : body.wrong_id }
         : {}),
     },
   })

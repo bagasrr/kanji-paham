@@ -96,7 +96,9 @@ export async function POST(request: NextRequest) {
               readings_on: op.createKanji.readings_on,
               readings_kun: op.createKanji.readings_kun,
               keyword: op.createKanji.keyword,
+              keyword_id: op.createKanji.keyword_id,
               mnemonic: op.createKanji.mnemonic,
+              mnemonic_id: op.createKanji.mnemonic_id,
               components: op.createKanji.components,
               radicals: op.createKanji.radicals,
               soundHooks:
@@ -112,7 +114,9 @@ export async function POST(request: NextRequest) {
             where: { character: op.character },
             data: {
               ...(u.keyword !== undefined ? { keyword: u.keyword } : {}),
+              ...(u.keyword_id !== undefined ? { keyword_id: u.keyword_id } : {}),
               ...(u.mnemonic !== undefined ? { mnemonic: u.mnemonic } : {}),
+              ...(u.mnemonic_id !== undefined ? { mnemonic_id: u.mnemonic_id } : {}),
               ...(u.meanings !== undefined ? { meanings: u.meanings } : {}),
               ...(u.meanings_id !== undefined ? { meanings_id: u.meanings_id } : {}),
               ...(u.readings_on !== undefined ? { readings_on: u.readings_on } : {}),
@@ -135,6 +139,7 @@ export async function POST(request: NextRequest) {
               meanings: v.meanings,
               meanings_id: v.meanings_id,
               mnemonic: v.mnemonic,
+              mnemonic_id: v.mnemonic_id,
               examples:
                 v.examples.length > 0
                   ? (v.examples as unknown as Prisma.InputJsonValue)
@@ -150,6 +155,7 @@ export async function POST(request: NextRequest) {
               ...(vUp.meanings !== undefined ? { meanings: vUp.meanings } : {}),
               ...(vUp.meanings_id !== undefined ? { meanings_id: vUp.meanings_id } : {}),
               ...(vUp.mnemonic !== undefined ? { mnemonic: vUp.mnemonic } : {}),
+              ...(vUp.mnemonic_id !== undefined ? { mnemonic_id: vUp.mnemonic_id } : {}),
               ...(vUp.examples !== undefined
                 ? { examples: vUp.examples as unknown as Prisma.InputJsonValue }
                 : {}),

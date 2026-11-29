@@ -10,6 +10,7 @@ import { useToast } from "@/components/Toast";
 interface SoundHookItem {
   r: string;
   hook: string;
+  hook_id?: string;
   emoji?: string;
 }
 
@@ -23,7 +24,9 @@ interface AdminKanjiRow {
   readings_on: string[];
   readings_kun: string[];
   keyword: string | null;
+  keyword_id: string | null;
   mnemonic: string | null;
+  mnemonic_id: string | null;
   components?: string[];
   radicals?: string[];
   soundHooks?: SoundHookItem[] | null;
@@ -39,7 +42,9 @@ interface KanjiFormState {
   readings_on: string;
   readings_kun: string;
   keyword: string;
+  keyword_id: string;
   mnemonic: string;
+  mnemonic_id: string;
   components: string;
   radicals: string;
   soundHooks: SoundHookItem[];
@@ -55,7 +60,9 @@ const EMPTY_FORM: KanjiFormState = {
   readings_on: "",
   readings_kun: "",
   keyword: "",
+  keyword_id: "",
   mnemonic: "",
+  mnemonic_id: "",
   components: "",
   radicals: "",
   soundHooks: [],
@@ -140,7 +147,9 @@ export default function AdminKanjiPage() {
       readings_on: k.readings_on.join(", "),
       readings_kun: k.readings_kun.join(", "),
       keyword: k.keyword ?? "",
+      keyword_id: k.keyword_id ?? "",
       mnemonic: k.mnemonic ?? "",
+      mnemonic_id: k.mnemonic_id ?? "",
       components: (k.components ?? []).join(", "),
       radicals: (k.radicals ?? []).join(", "),
       soundHooks: Array.isArray(k.soundHooks) ? k.soundHooks : [],
@@ -166,7 +175,9 @@ export default function AdminKanjiPage() {
       readings_on: row.readings_on.join(", "),
       readings_kun: row.readings_kun.join(", "),
       keyword: row.keyword ?? "",
+      keyword_id: row.keyword_id ?? "",
       mnemonic: row.mnemonic ?? "",
+      mnemonic_id: row.mnemonic_id ?? "",
       components: (row.components ?? []).join(", "),
       radicals: (row.radicals ?? []).join(", "),
       soundHooks: Array.isArray(row.soundHooks) ? row.soundHooks : [],
@@ -192,10 +203,19 @@ export default function AdminKanjiPage() {
       readings_on: splitCsv(form.readings_on),
       readings_kun: splitCsv(form.readings_kun),
       keyword: form.keyword.trim() || null,
+      keyword_id: form.keyword_id.trim() || null,
       mnemonic: form.mnemonic.trim() || null,
+      mnemonic_id: form.mnemonic_id.trim() || null,
       components: splitCsv(form.components),
       radicals: splitCsv(form.radicals),
-      soundHooks: form.soundHooks.filter((s) => s.r.trim() && s.hook.trim()),
+      soundHooks: form.soundHooks
+        .filter((s) => s.r.trim() && (s.hook.trim() || (s.hook_id?.trim() ?? "")))
+        .map((s) => ({
+          r: s.r.trim(),
+          hook: s.hook.trim(),
+          ...(s.hook_id?.trim() ? { hook_id: s.hook_id.trim() } : {}),
+          ...(s.emoji?.trim() ? { emoji: s.emoji.trim() } : {}),
+        })),
     };
 
     const url = modalMode === "edit" ? `/api/admin/kanji/${encodeURIComponent(form.character)}` : "/api/admin/kanji";
@@ -441,14 +461,26 @@ export default function AdminKanjiPage() {
                     </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-text-muted mb-1">Keyword Mnemonic</label>
-                    <input type="text" value={form.keyword} onChange={(e) => setForm({ ...form, keyword: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-text-muted mb-1">Keyword Mnemonic (ID)</label>
+                      <input type="text" value={form.keyword_id} onChange={(e) => setForm({ ...form, keyword_id: e.target.value })} placeholder="Kata kunci Bahasa Indonesia" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-text-muted mb-1">Keyword Mnemonic (EN)</label>
+                      <input type="text" value={form.keyword} onChange={(e) => setForm({ ...form, keyword: e.target.value })} placeholder="English mnemonic keyword" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface" />
+                    </div>
                   </div>
 
-                  <div>
-                    <label className="block text-xs font-bold text-text-muted mb-1">Cerita Mnemonic</label>
-                    <textarea rows={3} value={form.mnemonic} onChange={(e) => setForm({ ...form, mnemonic: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface" />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-text-muted mb-1">Cerita Mnemonic (ID)</label>
+                      <textarea rows={3} value={form.mnemonic_id} onChange={(e) => setForm({ ...form, mnemonic_id: e.target.value })} placeholder="Cerita mnemonic Bahasa Indonesia" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface" />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-text-muted mb-1">Cerita Mnemonic (EN)</label>
+                      <textarea rows={3} value={form.mnemonic} onChange={(e) => setForm({ ...form, mnemonic: e.target.value })} placeholder="English mnemonic story" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface" />
+                    </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -470,7 +502,7 @@ export default function AdminKanjiPage() {
                         onClick={() =>
                           setForm({
                             ...form,
-                            soundHooks: [...form.soundHooks, { r: "", hook: "", emoji: "" }],
+                            soundHooks: [...form.soundHooks, { r: "", hook: "", hook_id: "", emoji: "" }],
                           })
                         }
                         className="text-xs font-semibold text-[#800020] hover:underline flex items-center gap-1"
@@ -489,7 +521,18 @@ export default function AdminKanjiPage() {
                             setForm({ ...form, soundHooks: next });
                           }}
                           placeholder="Bacaan"
-                          className="col-span-3 px-2.5 py-1.5 rounded-lg border border-border-color bg-surface font-jp text-xs"
+                          className="col-span-2 px-2 py-1.5 rounded-lg border border-border-color bg-surface font-jp text-xs"
+                        />
+                        <input
+                          type="text"
+                          value={sh.hook_id ?? ""}
+                          onChange={(e) => {
+                            const next = [...form.soundHooks];
+                            next[idx] = { ...sh, hook_id: e.target.value };
+                            setForm({ ...form, soundHooks: next });
+                          }}
+                          placeholder="Asosiasi bunyi (ID)"
+                          className="col-span-4 px-2 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
                         />
                         <input
                           type="text"
@@ -499,8 +542,8 @@ export default function AdminKanjiPage() {
                             next[idx] = { ...sh, hook: e.target.value };
                             setForm({ ...form, soundHooks: next });
                           }}
-                          placeholder="Asosiasi bunyi"
-                          className="col-span-6 px-2.5 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
+                          placeholder="Asosiasi bunyi (EN)"
+                          className="col-span-4 px-2 py-1.5 rounded-lg border border-border-color bg-surface text-xs"
                         />
                         <input
                           type="text"
@@ -511,7 +554,7 @@ export default function AdminKanjiPage() {
                             setForm({ ...form, soundHooks: next });
                           }}
                           placeholder="Emoji"
-                          className="col-span-2 px-2 py-1.5 rounded-lg border border-border-color bg-surface text-xs text-center"
+                          className="col-span-1 px-1.5 py-1.5 rounded-lg border border-border-color bg-surface text-xs text-center"
                         />
                         <button
                           type="button"

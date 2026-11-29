@@ -13,9 +13,12 @@ interface VocabExamRow {
   prompt: string;
   options: string[];
   optsEn: string[];
+  opts_id?: string[];
   answer: number;
   why: string | null;
+  why_id?: string | null;
   en: string | null;
+  translation_id?: string | null;
   audioUrl: string | null;
 }
 
@@ -26,9 +29,12 @@ const EMPTY_FORM: VocabExamRow = {
   prompt: "",
   options: ["", "", "", ""],
   optsEn: ["", "", "", ""],
+  opts_id: ["", "", "", ""],
   answer: 0,
   why: "",
+  why_id: "",
   en: "",
+  translation_id: "",
   audioUrl: "",
 };
 
@@ -93,9 +99,12 @@ export default function AdminVocabExamPage() {
       prompt: form.prompt.trim(),
       options: form.options.map((o) => o.trim()),
       optsEn: form.optsEn,
+      opts_id: form.opts_id ?? [],
       answer: form.answer,
       why: form.why?.trim() || null,
+      why_id: form.why_id?.trim() || null,
       en: form.en?.trim() || null,
+      translation_id: form.translation_id?.trim() || null,
       audioUrl: form.audioUrl?.trim() || null,
     };
 
@@ -213,8 +222,11 @@ export default function AdminVocabExamPage() {
                       onClick={() => {
                         setForm({
                           ...q,
+                          opts_id: q.opts_id ?? q.options.map(() => ""),
                           why: q.why ?? "",
+                          why_id: q.why_id ?? "",
                           en: q.en ?? "",
+                          translation_id: q.translation_id ?? "",
                           audioUrl: q.audioUrl ?? "",
                         });
                         setModalMode("edit");
@@ -275,32 +287,70 @@ export default function AdminVocabExamPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {form.options.map((opt, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <input type="radio" checked={form.answer === idx} onChange={() => setForm({ ...form, answer: idx })} />
-                    <input
-                      type="text"
-                      required
-                      value={opt}
-                      onChange={(e) => {
-                        const next = [...form.options];
-                        next[idx] = e.target.value;
-                        setForm({ ...form, options: next });
-                      }}
-                      placeholder={`Opsi ${idx + 1}`}
-                      className="flex-1 px-3 py-1.5 rounded-lg border border-border-color bg-surface font-jp text-xs"
-                    />
+                  <div key={idx} className="space-y-1 p-2 rounded-lg border border-border-color/60 bg-surface">
+                    <div className="flex items-center gap-2">
+                      <input type="radio" checked={form.answer === idx} onChange={() => setForm({ ...form, answer: idx })} />
+                      <input
+                        type="text"
+                        required
+                        value={opt}
+                        onChange={(e) => {
+                          const next = [...form.options];
+                          next[idx] = e.target.value;
+                          setForm({ ...form, options: next });
+                        }}
+                        placeholder={`Opsi ${idx + 1} (JP)`}
+                        className="flex-1 px-2.5 py-1 rounded border border-border-color bg-surface font-jp text-xs"
+                      />
+                    </div>
+                    <div className="grid grid-cols-2 gap-1">
+                      <input
+                        type="text"
+                        value={form.opts_id?.[idx] ?? ""}
+                        onChange={(e) => {
+                          const next = form.opts_id ? [...form.opts_id] : form.options.map(() => "");
+                          next[idx] = e.target.value;
+                          setForm({ ...form, opts_id: next });
+                        }}
+                        placeholder="Gloss (ID)"
+                        className="w-full px-2 py-1 rounded border border-border-color bg-surface text-[11px]"
+                      />
+                      <input
+                        type="text"
+                        value={form.optsEn?.[idx] ?? ""}
+                        onChange={(e) => {
+                          const next = form.optsEn ? [...form.optsEn] : form.options.map(() => "");
+                          next[idx] = e.target.value;
+                          setForm({ ...form, optsEn: next });
+                        }}
+                        placeholder="Gloss (EN)"
+                        className="w-full px-2 py-1 rounded border border-border-color bg-surface text-[11px]"
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
 
-              <div>
-                <label className="block text-xs font-bold uppercase text-text-muted mb-1">Arti / Gloss (EN)</label>
-                <input type="text" value={form.en ?? ""} onChange={(e) => setForm({ ...form, en: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1">Arti / Gloss (ID)</label>
+                  <input type="text" value={form.translation_id ?? ""} onChange={(e) => setForm({ ...form, translation_id: e.target.value })} placeholder="Terjemahan Bahasa Indonesia" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1">Arti / Gloss (EN)</label>
+                  <input type="text" value={form.en ?? ""} onChange={(e) => setForm({ ...form, en: e.target.value })} placeholder="English translation" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+                </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-bold uppercase text-text-muted mb-1">Pembahasan</label>
-                <textarea rows={2} value={form.why ?? ""} onChange={(e) => setForm({ ...form, why: e.target.value })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1">Pembahasan (ID)</label>
+                  <textarea rows={2} value={form.why_id ?? ""} onChange={(e) => setForm({ ...form, why_id: e.target.value })} placeholder="Pembahasan Bahasa Indonesia" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold uppercase text-text-muted mb-1">Pembahasan (EN)</label>
+                  <textarea rows={2} value={form.why ?? ""} onChange={(e) => setForm({ ...form, why: e.target.value })} placeholder="English explanation" className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm" />
+                </div>
               </div>
 
               <AdminAudioField

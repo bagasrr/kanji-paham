@@ -47,7 +47,9 @@ export async function PATCH(
     readings_on?: string[]
     readings_kun?: string[]
     keyword?: string | null
+    keyword_id?: string | null
     mnemonic?: string | null
+    mnemonic_id?: string | null
     components?: string[]
     radicals?: string[]
     soundHooks?: Prisma.InputJsonValue | null
@@ -63,8 +65,10 @@ export async function PATCH(
       ...(body.meanings_id !== undefined ? { meanings_id: body.meanings_id } : {}),
       ...(body.readings_on !== undefined ? { readings_on: body.readings_on } : {}),
       ...(body.readings_kun !== undefined ? { readings_kun: body.readings_kun } : {}),
-      ...(body.keyword !== undefined ? { keyword: body.keyword || null } : {}),
-      ...(body.mnemonic !== undefined ? { mnemonic: body.mnemonic || null } : {}),
+      ...(body.keyword !== undefined ? { keyword: body.keyword?.trim() || null } : {}),
+      ...(body.keyword_id !== undefined ? { keyword_id: body.keyword_id?.trim() || null } : {}),
+      ...(body.mnemonic !== undefined ? { mnemonic: body.mnemonic?.trim() || null } : {}),
+      ...(body.mnemonic_id !== undefined ? { mnemonic_id: body.mnemonic_id?.trim() || null } : {}),
       ...(body.components !== undefined ? { components: body.components } : {}),
       ...(body.radicals !== undefined ? { radicals: body.radicals } : {}),
       ...(body.soundHooks !== undefined

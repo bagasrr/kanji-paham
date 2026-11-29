@@ -74,7 +74,9 @@ export async function POST(request: NextRequest) {
     readings_on?: string[]
     readings_kun?: string[]
     keyword?: string
+    keyword_id?: string
     mnemonic?: string
+    mnemonic_id?: string
   }
 
   const character = (body.character ?? '').trim()
@@ -98,7 +100,9 @@ export async function POST(request: NextRequest) {
       readings_on: body.readings_on ?? [],
       readings_kun: body.readings_kun ?? [],
       keyword: body.keyword?.trim() || null,
+      keyword_id: body.keyword_id?.trim() || null,
       mnemonic: body.mnemonic?.trim() || null,
+      mnemonic_id: body.mnemonic_id?.trim() || null,
       svgFile: kanjiToSvgFilename(character),
     },
   })

@@ -59,11 +59,15 @@ export async function POST(request: NextRequest) {
     prompt?: string
     options?: string[]
     optsEn?: string[]
+    opts_id?: string[]
     answer?: number
     why?: string | null
+    why_id?: string | null
     en?: string | null
+    translation_id?: string | null
     audioUrl?: string | null
     wrong?: Prisma.InputJsonValue | null
+    wrong_id?: Prisma.InputJsonValue | null
   }
 
   const targetWord = (body.targetWord ?? '').trim()
@@ -80,11 +84,15 @@ export async function POST(request: NextRequest) {
       prompt,
       options: body.options,
       optsEn: body.optsEn ?? [],
+      opts_id: body.opts_id ?? [],
       answer: Number(body.answer) || 0,
       why: body.why?.trim() || null,
+      why_id: body.why_id?.trim() || null,
       en: body.en?.trim() || null,
+      translation_id: body.translation_id?.trim() || null,
       audioUrl: body.audioUrl?.trim() || null,
       wrong: body.wrong ?? Prisma.DbNull,
+      wrong_id: body.wrong_id ?? Prisma.DbNull,
     },
   })
 

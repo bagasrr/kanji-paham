@@ -229,7 +229,7 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
                 <div className="text-xs leading-relaxed">
                   <span className="font-bold text-text-main block">Hanya kanji yang belum lengkap</span>
                   <span className="text-text-muted">
-                    Menyaring kanji yang kosakatanya &lt; 10, masih punya bacaan On/Kun tanpa contoh (<code className="text-[11px]">missingReadings</code>), belum ada keyword/mnemonic/arti ID, atau ada kata tanpa contoh kalimat.
+                    Menyaring kanji yang kosakatanya &lt; 10, masih punya bacaan On/Kun tanpa contoh (<code className="text-[11px]">missingReadings</code>), belum lengkap keyword/mnemonic/arti (EN+ID), atau contoh kalimat belum lengkap EN+ID.
                   </span>
                 </div>
               </label>

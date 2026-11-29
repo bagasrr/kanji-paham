@@ -22,6 +22,7 @@ export const getRadicals = unstable_cache(
           strokeCount: r.strokeCount,
           classicalNumber: r.classicalNumber,
           meanings: r.meanings,
+          meanings_id: r.meanings_id,
           kanjiChars: r.kanjiChars,
         }));
       }

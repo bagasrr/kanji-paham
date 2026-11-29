@@ -55,6 +55,7 @@ function parseVocabWrongMap(value: Prisma.JsonValue | null | undefined): VocabEx
           why: rec.why,
           ...(typeof rec.fix === "string" ? { fix: rec.fix } : {}),
           ...(typeof rec.fixEn === "string" ? { fixEn: rec.fixEn } : {}),
+          ...(typeof rec.fixId === "string" ? { fixId: rec.fixId } : {}),
         };
       }
     }
@@ -74,17 +75,22 @@ async function loadDokkaiPassagesUncached(): Promise<DokkaiPassage[]> {
         id: p.id,
         kind: p.kind,
         title: p.title,
+        ...(p.title_id ? { title_id: p.title_id } : {}),
         text: p.text,
         en: p.en,
+        ...(p.translation_id ? { translation_id: p.translation_id } : {}),
         ...(p.audioUrl ? { audioUrl: p.audioUrl } : {}),
         questions: p.questions.map((q) => ({
           orderIdx: q.orderIdx,
           prompt: q.prompt,
           options: q.options,
           optsEn: q.optsEn,
+          ...(q.opts_id.length > 0 ? { opts_id: q.opts_id } : {}),
           answer: q.answer,
           ...(q.why ? { why: q.why } : {}),
+          ...(q.why_id ? { why_id: q.why_id } : {}),
           ...(parseStringRecord(q.wrong) ? { wrong: parseStringRecord(q.wrong) } : {}),
+          ...(parseStringRecord(q.wrong_id) ? { wrong_id: parseStringRecord(q.wrong_id) } : {}),
         })),
       }));
     }
@@ -252,11 +258,15 @@ async function loadVocabExamQuestionsUncached(): Promise<VocabExamQuestion[]> {
         prompt: row.prompt,
         options: row.options,
         optsEn: row.optsEn,
+        ...(row.opts_id.length > 0 ? { opts_id: row.opts_id } : {}),
         answer: row.answer,
         ...(row.why ? { why: row.why } : {}),
+        ...(row.why_id ? { why_id: row.why_id } : {}),
         ...(row.en ? { en: row.en } : {}),
+        ...(row.translation_id ? { translation_id: row.translation_id } : {}),
         ...(row.audioUrl ? { audioUrl: row.audioUrl } : {}),
         ...(parseVocabWrongMap(row.wrong) ? { wrong: parseVocabWrongMap(row.wrong) } : {}),
+        ...(parseVocabWrongMap(row.wrong_id) ? { wrong_id: parseVocabWrongMap(row.wrong_id) } : {}),
       }));
     }
   } catch (error) {

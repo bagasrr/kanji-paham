@@ -9,6 +9,7 @@
 export interface KanjiSoundHook {
   r: string;
   hook: string;
+  hook_id?: string;
   emoji?: string;
 }
 
@@ -16,6 +17,7 @@ export interface VocabExample {
   ja: string;
   furigana?: string;
   en: string;
+  id?: string;
   tatoebaId?: number;
   audioUrl?: string;
 }
@@ -26,6 +28,7 @@ export interface KanjiVocab {
   meanings: string[];
   meanings_id?: string[];
   mnemonic?: string;
+  mnemonic_id?: string;
   audioUrl?: string;
   examples?: VocabExample[];
 }
@@ -52,7 +55,9 @@ export interface KanjiEntry {
   subLevel: number;
   /** Short mnemonic keyword & story from kanji_mnemonic (CC BY-SA 4.0) */
   keyword?: string;
+  keyword_id?: string;
   mnemonic?: string;
+  mnemonic_id?: string;
   components?: string[];
   /** Japanese radical/component glyphs from KRADFILE/RADKFILE (CC BY-SA 4.0) */
   radicals?: string[];
@@ -66,6 +71,7 @@ export interface RadicalEntry {
   strokeCount: number;
   classicalNumber: number | null;
   meanings: string[];
+  meanings_id?: string[];
   kanjiChars: string[];
 }
 
@@ -86,17 +92,22 @@ export interface DokkaiQuestion {
   prompt: string;
   options: string[];
   optsEn: string[];
+  opts_id?: string[];
   answer: number;
   why?: string;
+  why_id?: string;
   wrong?: Record<string, string>;
+  wrong_id?: Record<string, string>;
 }
 
 export interface DokkaiPassage {
   id: string;
   kind: "short" | "medium" | "info" | "long" | string;
   title: string;
+  title_id?: string;
   text: string;
   en: string;
+  translation_id?: string;
   audioUrl?: string;
   questions: DokkaiQuestion[];
 }
@@ -154,6 +165,7 @@ export interface VocabExamUsageWrongDetail {
   why: string;
   fix?: string;
   fixEn?: string;
+  fixId?: string;
 }
 
 export type VocabExamWrongMap = Record<string, string | VocabExamUsageWrongDetail>;
@@ -164,11 +176,37 @@ export interface VocabExamQuestion {
   prompt: string;
   options: string[];
   optsEn: string[];
+  opts_id?: string[];
   answer: number;
   why?: string;
+  why_id?: string;
   en?: string;
+  translation_id?: string;
   audioUrl?: string;
   wrong?: VocabExamWrongMap;
+  wrong_id?: VocabExamWrongMap;
+}
+
+/** Pick Indonesian string when `lang === "id"` if non-empty, otherwise fall back to English (and vice versa). */
+export function pickLocalized(
+  lang: "id" | "en",
+  idText?: string | null,
+  enText?: string | null
+): string {
+  const idVal = idText?.trim() ?? "";
+  const enVal = enText?.trim() ?? "";
+  return lang === "id" ? idVal || enVal : enVal || idVal;
+}
+
+/** Pick Indonesian array when `lang === "id"` if non-empty, otherwise fall back to English (and vice versa). */
+export function pickLocalizedArray(
+  lang: "id" | "en",
+  idList?: readonly string[] | null,
+  enList?: readonly string[] | null
+): string[] {
+  const idArr = idList && idList.length > 0 ? [...idList] : [];
+  const enArr = enList && enList.length > 0 ? [...enList] : [];
+  return lang === "id" ? (idArr.length > 0 ? idArr : enArr) : enArr.length > 0 ? enArr : idArr;
 }
 
 // ── Kana ──────────────────────────────────────────────────────────────────────

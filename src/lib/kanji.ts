@@ -55,6 +55,7 @@ function parseSoundHooks(value: Prisma.JsonValue | null | undefined): KanjiSound
         hooks.push({
           r: rec.r,
           hook: rec.hook,
+          ...(typeof rec.hook_id === "string" && rec.hook_id ? { hook_id: rec.hook_id } : {}),
           ...(typeof rec.emoji === "string" ? { emoji: rec.emoji } : {}),
         });
       }
@@ -73,6 +74,7 @@ function parseVocabExamples(value: Prisma.JsonValue | null | undefined): VocabEx
         examples.push({
           ja: rec.ja,
           en: rec.en,
+          ...(typeof rec.id === "string" && rec.id ? { id: rec.id } : {}),
           ...(typeof rec.furigana === "string" ? { furigana: rec.furigana } : {}),
           ...(typeof rec.tatoebaId === "number" ? { tatoebaId: rec.tatoebaId } : {}),
           ...(typeof rec.audioUrl === "string" && rec.audioUrl ? { audioUrl: rec.audioUrl } : {}),
@@ -95,7 +97,9 @@ export function toKanjiCsvRecord(k: PrismaKanjiWithVocab): KanjiCsvRecord {
     grade: k.grade,
     freq: k.freq,
     keyword: k.keyword,
+    keyword_id: k.keyword_id,
     mnemonic: k.mnemonic,
+    mnemonic_id: k.mnemonic_id,
     meanings: k.meanings,
     meanings_id: k.meanings_id,
     readings_on: k.readings_on,
@@ -110,6 +114,7 @@ export function toKanjiCsvRecord(k: PrismaKanjiWithVocab): KanjiCsvRecord {
       meanings: v.meanings,
       meanings_id: v.meanings_id,
       ...(v.mnemonic ? { mnemonic: v.mnemonic } : {}),
+      ...(v.mnemonic_id ? { mnemonic_id: v.mnemonic_id } : {}),
       ...(v.audioUrl ? { audioUrl: v.audioUrl } : {}),
       examples: parseVocabExamples(v.examples),
     })),
@@ -131,7 +136,9 @@ function mapPrismaKanjiToEntry(k: PrismaKanjiWithVocab): KanjiEntry {
     svgFile: k.svgFile,
     subLevel: k.subLevel,
     ...(k.keyword ? { keyword: k.keyword } : {}),
+    ...(k.keyword_id ? { keyword_id: k.keyword_id } : {}),
     ...(k.mnemonic ? { mnemonic: k.mnemonic } : {}),
+    ...(k.mnemonic_id ? { mnemonic_id: k.mnemonic_id } : {}),
     ...(k.components.length > 0 ? { components: k.components } : {}),
     ...(k.radicals.length > 0 ? { radicals: k.radicals } : {}),
     ...(soundHooks ? { soundHooks } : {}),
@@ -143,6 +150,7 @@ function mapPrismaKanjiToEntry(k: PrismaKanjiWithVocab): KanjiEntry {
         meanings: v.meanings,
         meanings_id: v.meanings_id,
         ...(v.mnemonic ? { mnemonic: v.mnemonic } : {}),
+        ...(v.mnemonic_id ? { mnemonic_id: v.mnemonic_id } : {}),
         ...(v.audioUrl ? { audioUrl: v.audioUrl } : {}),
         ...(examples ? { examples } : {}),
       };
