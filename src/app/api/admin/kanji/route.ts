@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { kanjiToSvgFilename } from '@/lib/kanji'
@@ -100,5 +101,6 @@ export async function POST(request: NextRequest) {
     },
   })
 
+  revalidateTag('kanji', { expire: 0 })
   return NextResponse.json({ kanji: created }, { status: 201 })
 }

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { Prisma } from '@prisma/client'
 import { requireStaff } from '@/lib/admin'
 import { prisma } from '@/lib/prisma'
@@ -70,6 +71,7 @@ export async function PATCH(
     })
   })
 
+  revalidateTag('dokkai', { expire: 0 })
   return NextResponse.json({ passage: updated })
 }
 
@@ -82,5 +84,6 @@ export async function DELETE(
 
   const { id } = await params
   await prisma.dokkaiPassage.delete({ where: { id: decodeURIComponent(id) } })
+  revalidateTag('dokkai', { expire: 0 })
   return NextResponse.json({ success: true })
 }

@@ -252,9 +252,9 @@
     "semantic_hash": ""
   },
   "src/app/quiz/page.tsx": {
-    "mtime": 1795866509.8989995,
-    "seen": 1795866616.576261,
-    "ast_hash": "77765137ec47afcbbe9899e8486f3702",
+    "mtime": 1795927418.3762972,
+    "seen": 1795927547.268179,
+    "ast_hash": "2b0a830b4ee7aba9012d4cb48e6958a7",
     "semantic_hash": ""
   },
   "src/components/BottomNav.tsx": {
@@ -372,9 +372,9 @@
     "semantic_hash": "08e47268a928bab46efc0f67b799219f"
   },
   "src/lib/kanji.ts": {
-    "mtime": 1795875777.8256626,
-    "seen": 1795876755.802055,
-    "ast_hash": "b4e0538572d6160f0b1a92389154cd3b",
+    "mtime": 1795927364.8930748,
+    "seen": 1795927547.2695282,
+    "ast_hash": "31977c0c455eea972dea27e221cada99",
     "semantic_hash": ""
   },
   "src/lib/prisma.ts": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "src/lib/types.ts": {
-    "mtime": 1795875774.5001333,
-    "seen": 1795876755.802193,
-    "ast_hash": "b43681a600de740dda512ff63222fa76",
+    "mtime": 1795927431.1176827,
+    "seen": 1795927547.26968,
+    "ast_hash": "ff3e188b0d1848dd107f0601c80bb69f",
     "semantic_hash": ""
   },
   "src/proxy.ts": {
@@ -486,9 +486,9 @@
     "semantic_hash": ""
   },
   "src/lib/exercises.ts": {
-    "mtime": 1795875781.4408636,
-    "seen": 1795876755.802054,
-    "ast_hash": "8469c1801cd1d212e82a5342f513b8c5",
+    "mtime": 1795927434.1034641,
+    "seen": 1795927547.269527,
+    "ast_hash": "1ace80a8e1c2eb0e8d8fe800a0d4558c",
     "semantic_hash": ""
   },
   "AGENTS.md": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "log.md": {
-    "mtime": 1795919205.7484634,
-    "seen": 1795919213.1504169,
-    "ast_hash": "dc0dcc97ce2bfc2d03339b61642c291d",
+    "mtime": 1795927744.8526278,
+    "seen": 1795927754.2598798,
+    "ast_hash": "a18ff271844c4ad596fe0adf81289555",
     "semantic_hash": ""
   },
   "src/data/ATTRIBUTION.md": {
@@ -516,9 +516,9 @@
     "semantic_hash": ""
   },
   "src/app/quiz/dokkai/page.tsx": {
-    "mtime": 1795738823.098216,
-    "seen": 1795738902.619058,
-    "ast_hash": "0525806ba5221fd7171d700cb68e22e0",
+    "mtime": 1795927417.3854272,
+    "seen": 1795927547.268178,
+    "ast_hash": "fa7a38befe610ecc9139e48d5fc7dd58",
     "semantic_hash": ""
   },
   "src/app/quiz/vocab/page.tsx": {
@@ -528,9 +528,9 @@
     "semantic_hash": ""
   },
   "src/components/DokkaiPractice.tsx": {
-    "mtime": 1795875798.464183,
-    "seen": 1795876755.801315,
-    "ast_hash": "ec7bef46fbfc7a3158246a76f89932f1",
+    "mtime": 1795927513.5449488,
+    "seen": 1795927547.268516,
+    "ast_hash": "0ba7cfa2c509879f5431a820cf08a777",
     "semantic_hash": ""
   },
   "src/components/VocabExamPractice.tsx": {
@@ -606,15 +606,15 @@
     "semantic_hash": ""
   },
   "src/app/api/admin/kanji/[character]/route.ts": {
-    "mtime": 1795875912.0202515,
-    "seen": 1795876755.799514,
-    "ast_hash": "22f1988c059ac1f7f5dbf50ac9a3467f",
+    "mtime": 1795927397.6725998,
+    "seen": 1795927547.2655628,
+    "ast_hash": "0c557ea9efaf4596f0ecc0d1188736f1",
     "semantic_hash": ""
   },
   "src/app/api/admin/kanji/route.ts": {
-    "mtime": 1795866120.7026994,
-    "seen": 1795866282.390335,
-    "ast_hash": "8a384692f273144958d61f26448382fa",
+    "mtime": 1795927395.1644812,
+    "seen": 1795927547.265631,
+    "ast_hash": "c79d50299b748fe7d5b315f1df0972b1",
     "semantic_hash": ""
   },
   "src/app/dashboard/applications/page.tsx": {
@@ -648,15 +648,15 @@
     "semantic_hash": ""
   },
   "src/app/api/admin/dokkai/[id]/route.ts": {
-    "mtime": 1795875916.2188764,
-    "seen": 1795876755.7995121,
-    "ast_hash": "9a3237d1678913234fd2286f8b42e186",
+    "mtime": 1795927392.6192064,
+    "seen": 1795927547.265561,
+    "ast_hash": "6fdfc9ff0c85b25a90d9c67068e3575d",
     "semantic_hash": ""
   },
   "src/app/api/admin/dokkai/route.ts": {
-    "mtime": 1795875914.6207201,
-    "seen": 1795876755.799513,
-    "ast_hash": "bf4eac0f13af30b8b5b2dd4fd57ba304",
+    "mtime": 1795927388.4403908,
+    "seen": 1795927547.265562,
+    "ast_hash": "abb61b1a2f0b84bc64cca60913b473f8",
     "semantic_hash": ""
   },
   "src/app/api/admin/kanji/[character]/vocab/route.ts": {
@@ -723,6 +723,18 @@
     "mtime": 1795879417.1140296,
     "seen": 1795879459.424598,
     "ast_hash": "bf0ae986234f38ef38a6ae4851e91473",
+    "semantic_hash": ""
+  },
+  "src/app/api/exercises/dokkai/route.ts": {
+    "mtime": 1795927379.6504707,
+    "seen": 1795927547.266146,
+    "ast_hash": "d9ce74d33e50f27b88afe180cb568aec",
+    "semantic_hash": ""
+  },
+  "src/app/quiz/dokkai/loading.tsx": {
+    "mtime": 1795927416.260989,
+    "seen": 1795927547.2681758,
+    "ast_hash": "71bf366a9b69ad16bfa3141c3930daef",
     "semantic_hash": ""
   },
   "package-lock.json": {

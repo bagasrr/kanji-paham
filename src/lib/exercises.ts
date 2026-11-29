@@ -5,13 +5,31 @@
  * and contextual JLPT vocabulary exam questions.
  */
 
+import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import type {
-  DokkaiPassage,
-  VocabExamQuestion,
-  VocabExamWrongMap,
+import {
+  normalizeDokkaiLimit,
+  normalizeDokkaiPage,
+  normalizeDokkaiStatus,
+  DOKKAI_PAGE_SIZES,
+  DEFAULT_DOKKAI_LIMIT,
+  type DokkaiPaginatedResult,
+  type DokkaiPassage,
+  type DokkaiStatusFilter,
+  type KanjiReferenceItem,
+  type VocabExamQuestion,
+  type VocabExamWrongMap,
 } from "@/lib/types";
 import type { Prisma } from "@prisma/client";
+
+export {
+  DOKKAI_PAGE_SIZES,
+  DEFAULT_DOKKAI_LIMIT,
+  normalizeDokkaiPage,
+  normalizeDokkaiLimit,
+  normalizeDokkaiStatus,
+};
+export type { DokkaiPaginatedResult, DokkaiStatusFilter };
 
 function parseStringRecord(value: Prisma.JsonValue | null | undefined): Record<string, string> | undefined {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
@@ -42,7 +60,7 @@ function parseVocabWrongMap(value: Prisma.JsonValue | null | undefined): VocabEx
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-export async function getDokkaiPassages(): Promise<DokkaiPassage[]> {
+async function loadDokkaiPassagesUncached(): Promise<DokkaiPassage[]> {
   try {
     const rows = await prisma.dokkaiPassage.findMany({
       include: { questions: { orderBy: { orderIdx: "asc" } } },
@@ -74,6 +92,106 @@ export async function getDokkaiPassages(): Promise<DokkaiPassage[]> {
 
   const data = await import("@/data/exercises/dokkai.json");
   return data.default as unknown as DokkaiPassage[];
+}
+
+// ponytail: caches full passage list (~263KB) in Next Data Cache; switch to SQL skip/take if passage count exceeds ~1,000
+export const getDokkaiPassages = unstable_cache(
+  loadDokkaiPassagesUncached,
+  ["dokkai-passages-all"],
+  { tags: ["dokkai"], revalidate: 3600 }
+);
+
+export interface DokkaiQueryOptions {
+  page?: number;
+  limit?: number;
+  kind?: string;
+  q?: string;
+  status?: DokkaiStatusFilter;
+  doneIds?: string[];
+}
+
+const KANJI_CHAR_REGEX = /[\u4e00-\u9faf\u3400-\u4dbf]/g;
+
+/**
+ * Filter a full kanji reference map down to only characters appearing in the given passages.
+ */
+export function pickKanjiMapForPassages(
+  passages: DokkaiPassage[],
+  allKanjiMap: Record<string, KanjiReferenceItem>
+): Record<string, KanjiReferenceItem> {
+  const sliced: Record<string, KanjiReferenceItem> = {};
+  for (const p of passages) {
+    const texts = [p.text, ...p.questions.flatMap((q) => [q.prompt, ...q.options])];
+    for (const chunk of texts) {
+      for (const match of chunk.matchAll(KANJI_CHAR_REGEX)) {
+        const ch = match[0];
+        if (!sliced[ch] && allKanjiMap[ch]) {
+          sliced[ch] = allKanjiMap[ch];
+        }
+      }
+    }
+  }
+  return sliced;
+}
+
+/**
+ * Filter and paginate Dokkai passages from cached data, returning only the active page
+ * and the kanji reference entries needed for those passages.
+ */
+export async function queryDokkaiPassages(
+  options: DokkaiQueryOptions,
+  allKanjiMap: Record<string, KanjiReferenceItem>
+): Promise<DokkaiPaginatedResult> {
+  const allPassages = await getDokkaiPassages();
+  const kind = (options.kind ?? "all").trim() || "all";
+  const q = (options.q ?? "").trim().toLowerCase();
+  const status = options.status ?? "all";
+  const doneSet = new Set(options.doneIds ?? []);
+  const limit = normalizeDokkaiLimit(options.limit);
+
+  // Compute category counts over passages matching search + status (so kind chips stay accurate)
+  const baseMatching = allPassages.filter((p) => {
+    const isDone = doneSet.has(p.id);
+    if (status === "done" && !isDone) return false;
+    if (status === "todo" && isDone) return false;
+    if (!q) return true;
+    return (
+      p.title.toLowerCase().includes(q) ||
+      p.text.toLowerCase().includes(q) ||
+      p.id.toLowerCase().includes(q)
+    );
+  });
+
+  const kindCounts: Record<string, number> = {
+    all: baseMatching.length,
+    short: 0,
+    medium: 0,
+    info: 0,
+    long: 0,
+  };
+  for (const p of baseMatching) {
+    kindCounts[p.kind] = (kindCounts[p.kind] ?? 0) + 1;
+  }
+
+  const filtered =
+    kind === "all" ? baseMatching : baseMatching.filter((p) => p.kind === kind);
+
+  const total = filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / limit));
+  const page = Math.min(normalizeDokkaiPage(options.page), totalPages);
+  const start = (page - 1) * limit;
+  const passages = filtered.slice(start, start + limit);
+
+  return {
+    passages,
+    kanjiMap: pickKanjiMapForPassages(passages, allKanjiMap),
+    total,
+    totalAll: allPassages.length,
+    page,
+    limit,
+    totalPages,
+    kindCounts,
+  };
 }
 
 export async function getVocabExamQuestions(): Promise<VocabExamQuestion[]> {

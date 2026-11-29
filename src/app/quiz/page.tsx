@@ -422,7 +422,7 @@ export default function GlobalQuizPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <Link
-            href="/quiz/dokkai"
+            href="/quiz/dokkai?page=1&limit=10"
             className="group rounded-2xl border-2 border-border-color bg-surface p-5 hover:border-primary hover:shadow-md transition-all flex items-center justify-between gap-3"
           >
             <div className="min-w-0">

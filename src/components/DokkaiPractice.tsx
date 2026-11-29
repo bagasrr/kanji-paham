@@ -1,23 +1,33 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   ExternalLink,
   Eye,
   EyeOff,
   Grid2x2,
+  Loader2,
   RotateCcw,
   Search,
   Type,
   Volume2,
   VolumeX,
 } from 'lucide-react'
-import type { DokkaiPassage, KanjiReferenceItem } from '@/lib/types'
+import {
+  DOKKAI_PAGE_SIZES,
+  normalizeDokkaiLimit,
+  normalizeDokkaiPage,
+  normalizeDokkaiStatus,
+  type DokkaiPaginatedResult,
+  type DokkaiPassage,
+  type DokkaiStatusFilter,
+} from '@/lib/types'
 import { useLanguage } from '@/components/LanguageProvider'
 import { useJapaneseSpeech } from '@/hooks/useJapaneseSpeech'
 import { MondaiInstruction } from '@/components/MondaiInstruction'
@@ -51,20 +61,59 @@ function extractUniqueKanji(passage: DokkaiPassage): string[] {
   return ordered
 }
 
-interface Props {
-  passages: DokkaiPassage[]
-  kanjiMap: Record<string, KanjiReferenceItem>
+function buildDokkaiUrl(params: {
+  page: number
+  limit: number
+  kind: string
+  q: string
+  status: DokkaiStatusFilter
+}): string {
+  const sp = new URLSearchParams()
+  sp.set('page', String(params.page))
+  sp.set('limit', String(params.limit))
+  if (params.kind && params.kind !== 'all') sp.set('kind', params.kind)
+  if (params.q.trim()) sp.set('q', params.q.trim())
+  if (params.status !== 'all') sp.set('status', params.status)
+  return `/quiz/dokkai?${sp.toString()}`
 }
 
-export function DokkaiPractice({ passages, kanjiMap }: Props) {
+function getPageWindow(current: number, totalPages: number): (number | 'ellipsis')[] {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1)
+  }
+  const pages: (number | 'ellipsis')[] = [1]
+  const start = Math.max(2, current - 1)
+  const end = Math.min(totalPages - 1, current + 1)
+  if (start > 2) pages.push('ellipsis')
+  for (let p = start; p <= end; p++) pages.push(p)
+  if (end < totalPages - 1) pages.push('ellipsis')
+  pages.push(totalPages)
+  return pages
+}
+
+interface Props {
+  initialData: DokkaiPaginatedResult
+  initialKind: string
+  initialQuery: string
+  initialStatus: DokkaiStatusFilter
+}
+
+export function DokkaiPractice({
+  initialData,
+  initialKind,
+  initialQuery,
+  initialStatus,
+}: Props) {
   const { lang } = useLanguage()
   const isId = lang === 'id'
   const { speak, stop, isPlaying, isSupported } = useJapaneseSpeech()
 
-  const [kindFilter, setKindFilter] = useState<string>('all')
-  const [statusFilter, setStatusFilter] = useState<'all' | 'todo' | 'done'>('all')
-  const [query, setQuery] = useState('')
+  const [data, setData] = useState<DokkaiPaginatedResult>(initialData)
+  const [kindFilter, setKindFilter] = useState<string>(initialKind)
+  const [statusFilter, setStatusFilter] = useState<DokkaiStatusFilter>(initialStatus)
+  const [query, setQuery] = useState(initialQuery)
   const [doneIds, setDoneIds] = useState<string[]>([])
+  const [loadingPage, setLoadingPage] = useState(false)
 
   const [activeId, setActiveId] = useState<string | null>(null)
   const [fontIdx, setFontIdx] = useState<number>(1)
@@ -73,46 +122,164 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
   const [showKanjiRef, setShowKanjiRef] = useState(false)
   const [answers, setAnswers] = useState<Record<number, number>>({})
 
-  useEffect(() => {
-    const id = window.requestAnimationFrame(() => {
+  const abortRef = useRef<AbortController | null>(null)
+  const doneIdsRef = useRef<string[]>([])
+  const statusDirtyRef = useRef(false)
+  const queryMountedRef = useRef(false)
+
+  const passages = data.passages
+  const kanjiMap = data.kanjiMap
+  const kindCounts = data.kindCounts
+
+  const fetchPage = useCallback(
+    async (
+      next: {
+        page: number
+        limit: number
+        kind: string
+        q: string
+        status: DokkaiStatusFilter
+      },
+      opts?: { historyMode?: 'push' | 'replace' | 'none'; doneIdsOverride?: string[] }
+    ) => {
+      abortRef.current?.abort()
+      const controller = new AbortController()
+      abortRef.current = controller
+
+      const historyMode = opts?.historyMode ?? 'push'
+      const nextUrl = buildDokkaiUrl(next)
+      if (historyMode === 'push') {
+        window.history.pushState(null, '', nextUrl)
+      } else if (historyMode === 'replace') {
+        window.history.replaceState(null, '', nextUrl)
+      }
+
+      const apiParams = new URLSearchParams()
+      apiParams.set('page', String(next.page))
+      apiParams.set('limit', String(next.limit))
+      if (next.kind !== 'all') apiParams.set('kind', next.kind)
+      if (next.q.trim()) apiParams.set('q', next.q.trim())
+      if (next.status !== 'all') {
+        apiParams.set('status', next.status)
+        const ids = opts?.doneIdsOverride ?? doneIdsRef.current
+        if (ids.length > 0) apiParams.set('doneIds', ids.join(','))
+      }
+
+      setLoadingPage(true)
       try {
-        const raw = localStorage.getItem(STORAGE_KEY)
-        if (raw) {
-          const parsed = JSON.parse(raw) as unknown
-          if (Array.isArray(parsed)) {
-            setDoneIds(parsed.filter((x): x is string => typeof x === 'string'))
-          }
+        const res = await fetch(`/api/exercises/dokkai?${apiParams.toString()}`, {
+          signal: controller.signal,
+        })
+        if (!res.ok) return
+        const json = (await res.json()) as DokkaiPaginatedResult
+        setData(json)
+        if (json.page !== next.page && historyMode !== 'none') {
+          window.history.replaceState(
+            null,
+            '',
+            buildDokkaiUrl({ ...next, page: json.page, limit: json.limit })
+          )
         }
-      } catch {
-        // ignore storage errors
+      } catch (err) {
+        if ((err as { name?: string })?.name !== 'AbortError') {
+          console.error('[DokkaiPractice] Failed to fetch page:', err)
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingPage(false)
+        }
+      }
+    },
+    []
+  )
+
+  useEffect(() => {
+    let parsedDone: string[] = []
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY)
+      if (raw) {
+        const parsed = JSON.parse(raw) as unknown
+        if (Array.isArray(parsed)) {
+          parsedDone = parsed.filter((x): x is string => typeof x === 'string')
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    doneIdsRef.current = parsedDone
+
+    // Ensure URL immediately reflects page & limit on initial open so it can be bookmarked/saved
+    const sp = new URLSearchParams(window.location.search)
+    if (!sp.has('page') || !sp.has('limit')) {
+      window.history.replaceState(
+        null,
+        '',
+        buildDokkaiUrl({
+          page: initialData.page,
+          limit: initialData.limit,
+          kind: initialKind,
+          q: initialQuery,
+          status: initialStatus,
+        })
+      )
+    }
+
+    const rafId = window.requestAnimationFrame(() => {
+      setDoneIds(parsedDone)
+      // If URL had status=todo|done on reload, fetch accurately across full cached dataset
+      if (initialStatus !== 'all') {
+        void fetchPage(
+          {
+            page: initialData.page,
+            limit: initialData.limit,
+            kind: initialKind,
+            q: initialQuery,
+            status: initialStatus,
+          },
+          { historyMode: 'none', doneIdsOverride: parsedDone }
+        )
       }
     })
-    return () => window.cancelAnimationFrame(id)
-  }, [])
 
-  const kindCounts = useMemo(() => {
-    const counts: Record<string, number> = { all: passages.length, short: 0, medium: 0, info: 0, long: 0 }
-    for (const p of passages) {
-      counts[p.kind] = (counts[p.kind] ?? 0) + 1
+    return () => window.cancelAnimationFrame(rafId)
+  }, [fetchPage, initialData.limit, initialData.page, initialKind, initialQuery, initialStatus])
+
+  useEffect(() => {
+    function handlePopState() {
+      const sp = new URLSearchParams(window.location.search)
+      const nextState = {
+        page: normalizeDokkaiPage(sp.get('page')),
+        limit: normalizeDokkaiLimit(sp.get('limit')),
+        kind: (sp.get('kind') ?? 'all').trim() || 'all',
+        q: (sp.get('q') ?? '').trim(),
+        status: normalizeDokkaiStatus(sp.get('status')),
+      }
+      setKindFilter(nextState.kind)
+      setQuery(nextState.q)
+      setStatusFilter(nextState.status)
+      void fetchPage(nextState, { historyMode: 'none' })
     }
-    return counts
-  }, [passages])
 
-  const filteredPassages = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return passages.filter((p) => {
-      if (kindFilter !== 'all' && p.kind !== kindFilter) return false
-      const isDone = doneIds.includes(p.id)
-      if (statusFilter === 'done' && !isDone) return false
-      if (statusFilter === 'todo' && isDone) return false
-      if (!q) return true
-      return (
-        p.title.toLowerCase().includes(q) ||
-        p.text.toLowerCase().includes(q) ||
-        p.id.toLowerCase().includes(q)
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [fetchPage])
+
+  useEffect(() => {
+    if (!queryMountedRef.current) {
+      queryMountedRef.current = true
+      return
+    }
+    const timer = window.setTimeout(() => {
+      void fetchPage(
+        { page: 1, limit: data.limit, kind: kindFilter, q: query, status: statusFilter },
+        { historyMode: 'replace' }
       )
-    })
-  }, [passages, kindFilter, statusFilter, query, doneIds])
+    }, 250)
+    return () => window.clearTimeout(timer)
+    // Only trigger debounced fetch when query text itself changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query])
 
   const activePassage = useMemo(
     () => passages.find((p) => p.id === activeId) ?? null,
@@ -136,11 +303,20 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
   function closePassage() {
     stop()
     setActiveId(null)
+    if (statusDirtyRef.current && statusFilter !== 'all') {
+      statusDirtyRef.current = false
+      void fetchPage(
+        { page: data.page, limit: data.limit, kind: kindFilter, q: query, status: statusFilter },
+        { historyMode: 'none' }
+      )
+    }
   }
 
   function markDone(id: string) {
-    if (doneIds.includes(id)) return
-    const next = [...doneIds, id]
+    if (doneIdsRef.current.includes(id)) return
+    const next = [...doneIdsRef.current, id]
+    doneIdsRef.current = next
+    statusDirtyRef.current = true
     setDoneIds(next)
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
@@ -158,6 +334,40 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
     }
   }
 
+  function handleKindChange(nextKind: string) {
+    setKindFilter(nextKind)
+    void fetchPage(
+      { page: 1, limit: data.limit, kind: nextKind, q: query, status: statusFilter },
+      { historyMode: 'push' }
+    )
+  }
+
+  function handleStatusChange(nextStatus: DokkaiStatusFilter) {
+    setStatusFilter(nextStatus)
+    void fetchPage(
+      { page: 1, limit: data.limit, kind: kindFilter, q: query, status: nextStatus },
+      { historyMode: 'push' }
+    )
+  }
+
+  function handleLimitChange(nextLimit: number) {
+    if (nextLimit === data.limit) return
+    void fetchPage(
+      { page: 1, limit: nextLimit, kind: kindFilter, q: query, status: statusFilter },
+      { historyMode: 'push' }
+    )
+  }
+
+  function handlePageChange(nextPage: number) {
+    const clamped = Math.max(1, Math.min(data.totalPages, nextPage))
+    if (clamped === data.page) return
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    void fetchPage(
+      { page: clamped, limit: data.limit, kind: kindFilter, q: query, status: statusFilter },
+      { historyMode: 'push' }
+    )
+  }
+
   // ── Active Reader View ──────────────────────────────────────────────────────
   if (activePassage) {
     const kindMeta = KIND_LABELS[activePassage.kind] ?? {
@@ -172,10 +382,10 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
       0
     )
 
-    const currentIdx = filteredPassages.findIndex((p) => p.id === activePassage.id)
+    const currentIdx = passages.findIndex((p) => p.id === activePassage.id)
     const nextPassage =
-      currentIdx >= 0 && currentIdx + 1 < filteredPassages.length
-        ? filteredPassages[currentIdx + 1]
+      currentIdx >= 0 && currentIdx + 1 < passages.length
+        ? passages[currentIdx + 1]
         : null
 
     return (
@@ -525,6 +735,10 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
   }
 
   // ── Passage List / Hub ──────────────────────────────────────────────────────
+  const rangeStart = data.total === 0 ? 0 : (data.page - 1) * data.limit + 1
+  const rangeEnd = Math.min(data.page * data.limit, data.total)
+  const pageWindow = getPageWindow(data.page, data.totalPages)
+
   return (
     <div className="max-w-3xl mx-auto pb-28">
       <div className="mb-5">
@@ -546,8 +760,8 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
             </h1>
             <p className="text-xs sm:text-sm text-text-muted">
               {isId
-                ? `${passages.length} wacana bacaan Jepang · ${doneIds.length} selesai`
-                : `${passages.length} Japanese reading passages · ${doneIds.length} completed`}
+                ? `${data.totalAll} wacana bacaan Jepang · ${doneIds.length} selesai`
+                : `${data.totalAll} Japanese reading passages · ${doneIds.length} completed`}
             </p>
           </div>
         </div>
@@ -569,7 +783,7 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
           {(['all', 'todo', 'done'] as const).map((s) => (
             <button
               key={s}
-              onClick={() => setStatusFilter(s)}
+              onClick={() => handleStatusChange(s)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                 statusFilter === s
                   ? 'bg-primary text-white'
@@ -587,7 +801,7 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
       </div>
 
       {/* Category Chips */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-5 scrollbar-thin">
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 mb-3 scrollbar-thin">
         {(['all', 'short', 'medium', 'info', 'long'] as const).map((k) => {
           const label =
             k === 'all'
@@ -597,7 +811,7 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
           return (
             <button
               key={k}
-              onClick={() => setKindFilter(k)}
+              onClick={() => handleKindChange(k)}
               className={`flex-shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer ${
                 active
                   ? 'bg-primary text-white border-primary'
@@ -610,14 +824,62 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
         })}
       </div>
 
+      {/* Summary & Per-Page Limit Buttons */}
+      <div className="flex items-center justify-between gap-2 flex-wrap mb-4">
+        <div className="flex items-center gap-2 text-xs text-text-muted">
+          {loadingPage && <Loader2 size={14} className="animate-spin text-primary" />}
+          <span>
+            {data.total === 0
+              ? isId ? '0 wacana ditemukan' : '0 passages found'
+              : isId
+              ? `Menampilkan ${rangeStart}–${rangeEnd} dari ${data.total} wacana`
+              : `Showing ${rangeStart}–${rangeEnd} of ${data.total} passages`}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-text-muted">
+            {isId ? 'Per halaman:' : 'Per page:'}
+          </span>
+          <div
+            role="group"
+            aria-label={isId ? 'Jumlah konten per halaman' : 'Items per page'}
+            className="inline-flex items-center gap-1 bg-surface border border-border-color rounded-xl p-1"
+          >
+            {DOKKAI_PAGE_SIZES.map((size) => {
+              const active = data.limit === size
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => handleLimitChange(size)}
+                  aria-pressed={active}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                    active
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-text-muted hover:text-text-main'
+                  }`}
+                >
+                  {size}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </div>
+
       {/* Passages Grid */}
-      {filteredPassages.length === 0 ? (
+      {passages.length === 0 ? (
         <div className="bg-surface rounded-3xl border border-dashed border-border-color p-8 text-center text-sm text-text-muted">
           {isId ? 'Tidak ada wacana yang cocok dengan filter.' : 'No passages match your filter.'}
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {filteredPassages.map((p) => {
+        <div
+          className={`grid grid-cols-1 sm:grid-cols-2 gap-3.5 transition-opacity ${
+            loadingPage ? 'opacity-60 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          {passages.map((p) => {
             const isDone = doneIds.includes(p.id)
             const kindMeta = KIND_LABELS[p.kind] ?? {
               id: p.kind,
@@ -662,6 +924,59 @@ export function DokkaiPractice({ passages, kanjiMap }: Props) {
             )
           })}
         </div>
+      )}
+
+      {/* Pagination Controls */}
+      {data.totalPages > 1 && (
+        <nav
+          aria-label={isId ? 'Navigasi halaman dokkai' : 'Dokkai pagination'}
+          className="mt-6 flex items-center justify-between gap-2 flex-wrap bg-surface border border-border-color rounded-2xl p-2.5 shadow-sm"
+        >
+          <button
+            type="button"
+            onClick={() => handlePageChange(data.page - 1)}
+            disabled={data.page <= 1 || loadingPage}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border border-border-color bg-surface text-text-main hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <ChevronLeft size={15} />
+            <span>{isId ? 'Sebelumnya' : 'Prev'}</span>
+          </button>
+
+          <div className="flex items-center gap-1 flex-wrap justify-center">
+            {pageWindow.map((item, idx) =>
+              item === 'ellipsis' ? (
+                <span key={`e-${idx}`} className="px-1.5 text-xs text-text-subtle select-none">
+                  …
+                </span>
+              ) : (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => handlePageChange(item)}
+                  disabled={loadingPage}
+                  aria-current={item === data.page ? 'page' : undefined}
+                  className={`min-w-8 h-8 px-2 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                    item === data.page
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-text-muted hover:text-text-main hover:bg-card-muted'
+                  }`}
+                >
+                  {item}
+                </button>
+              )
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handlePageChange(data.page + 1)}
+            disabled={data.page >= data.totalPages || loadingPage}
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold border border-border-color bg-surface text-text-main hover:border-primary disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <span>{isId ? 'Berikutnya' : 'Next'}</span>
+            <ChevronRight size={15} />
+          </button>
+        </nav>
       )}
     </div>
   )

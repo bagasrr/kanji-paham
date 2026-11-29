@@ -298,6 +298,56 @@
   - `getAudioIntegrationStatus()` returned `supabaseConfigured: true`, `elevenLabsConfigured: true`, `bucket: "audio"`, `defaultModel: "eleven_multilingual_v2"`.
   - Round-trip upload via `uploadAudioToSupabase()` -> public URL `GET` (`200`) -> cleanup `DELETE` (`200`) succeeded.
 
+---
+
+## 2026-11-29 — Proposed Plan: `/quiz/dokkai` Caching, Lean Kanji Query, DB Indexes, & URL-Synced Fetch Pagination
+
+### Root-Cause Analysis
+- `src/app/quiz/dokkai/page.tsx` used `export const dynamic = 'force-dynamic'` with zero Next.js cache (`unstable_cache` / `revalidateTag`) and no `loading.tsx`.
+- `getAllKanjiReferenceMap()` (`src/lib/kanji.ts`) called `getKanjiByLevel()` across all 5 JLPT levels (`include: { vocab: true }`), fetching 2,211 `Kanji` + 2,741 `Vocab` rows (~3.85 MB) over the network on every request only to discard `vocab` and extra fields.
+- Live benchmark against Supabase pooler (`aws-0-ap-southeast-1.pooler.supabase.com:6543`): cold ping `901–1183 ms`, warm ping `170 ms`, `getDokkaiPassages()` `8,103 ms` cold / `3,546 ms` warm, `getAllKanjiReferenceMap()` `17,464 ms` cold / `1,672 ms` warm, whereas Postgres `EXPLAIN ANALYZE` execution inside DB was `< 2 ms`.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Lean Kanji Reference + Caching (`src/lib/kanji.ts` & `src/lib/exercises.ts`):**
+   - Refactor `getAllKanjiReferenceMap()` to execute 1 lean `prisma.kanji.findMany({ select: { character, jlpt, subLevel, meanings, meanings_id, readings_on, readings_kun } })` wrapped in `unstable_cache` (tag `'kanji'`, `revalidate: 3600`).
+   - Add cached paginated loader `getDokkaiPassagesPage({ page, limit, kind, q })` in `src/lib/exercises.ts` (using `unstable_cache`, tag `'dokkai'`, `revalidate: 3600`) returning `{ passages, total, totalPages, page, limit, kindCounts }` via Prisma `skip`/`take`, `count`, and `groupBy({ by: ['kind'] })`, plus JSON fallback when DB is empty/unavailable.
+   - In `src/app/quiz/dokkai/page.tsx`, read `searchParams` (`page`, `limit`, `kind`, `q`), remove `force-dynamic`, fetch only the requested page (`default limit = 10`, allowed presets `10 | 20 | 50`), and slice `kanjiMap` to only the unique kanji characters appearing in the fetched page's passages.
+2. **Cache Invalidation (`src/app/api/admin/...`):**
+   - Call `revalidateTag('dokkai', { expire: 0 })` on `POST /api/admin/dokkai` and `PATCH`/`DELETE /api/admin/dokkai/[id]`.
+   - Call `revalidateTag('kanji', { expire: 0 })` on `POST /api/admin/kanji` and `PATCH`/`DELETE /api/admin/kanji/[character]`.
+3. **Database Indexes & Loading UI:**
+   - Add `@@index([jlpt, freq])` on `model Kanji` and `@@index([kind, id])` on `model DokkaiPassage` in `prisma/schema.prisma`, synced via `npx prisma db push`.
+   - Create `src/app/quiz/dokkai/loading.tsx` mobile-first skeleton.
+4. **URL-Synced Pagination & Page-Size Buttons (`src/components/DokkaiPractice.tsx`):**
+   - Sync `page`, `limit` (`10` default, buttons `10 | 20 | 50`), `kind`, and `q` (debounced) to URL query params (`/quiz/dokkai?page=...&limit=...`) via `router.push` so state is bookmarkable/shareable and triggers server-paginated fetch.
+   - Add mobile-first pagination bar (Prev, page numbers, Next, range summary) and per-page limit toggle buttons (`10` / `20` / `50`).
+   - Question asked to user: confirm page-size presets (`10 | 20 | 50`) and whether `statusFilter` (`Semua / Belum / Selesai` stored in `localStorage`) should remain a filter over the currently fetched page.
+
+### User Approval
+- User approved `10 | 20 | 50` presets (default `10`).
+- User requested that `statusFilter` (`Semua / Belum / Selesai`) re-fetches across the full cached dataset (not filtering only the 10 items on the current page).
+- User requested that `page` and `limit` appear immediately in the URL upon opening `/quiz/dokkai` (so the URL is always bookmarkable/saveable).
+
+### Implementation & Completion Report
+- **Database Indexes (`prisma/schema.prisma` + Supabase MCP migration `add_kanji_and_dokkai_indexes`):**
+  - Added `@@index([jlpt, freq])` on `model Kanji` (`"Kanji_jlpt_freq_idx"`) and `@@index([kind, id])` on `model DokkaiPassage` (`"DokkaiPassage_kind_id_idx"`).
+- **Caching & Lean Queries (`src/lib/kanji.ts`, `src/lib/exercises.ts`, `src/lib/types.ts`):**
+  - Refactored `getAllKanjiReferenceMap()` (`src/lib/kanji.ts`) to run a single lean `prisma.kanji.findMany` (`select` 7 fields, no `vocab` join) wrapped in `unstable_cache` (`tags: ['kanji']`, `revalidate: 3600`).
+  - Cached `getDokkaiPassages()` in `src/lib/exercises.ts` with `unstable_cache` (`tags: ['dokkai']`, `revalidate: 3600`) and added `queryDokkaiPassages()` + `pickKanjiMapForPassages()` to filter/paginate passages and slice `kanjiMap` only to characters appearing in the active page's passages.
+  - Added client-safe pagination types/normalizers (`DOKKAI_PAGE_SIZES = [10, 20, 50]`, `DEFAULT_DOKKAI_LIMIT = 10`) in `src/lib/types.ts`.
+- **API & Cache Invalidation:**
+  - Created `GET /api/exercises/dokkai` (`src/app/api/exercises/dokkai/route.ts`) supporting `page`, `limit`, `kind`, `q`, `status` (`all | todo | done`), and `doneIds` so status filtering re-fetches across the full cached dataset instead of only the current page.
+  - Added `revalidateTag('dokkai', { expire: 0 })` in `src/app/api/admin/dokkai/route.ts` and `src/app/api/admin/dokkai/[id]/route.ts`, and `revalidateTag('kanji', { expire: 0 })` in `src/app/api/admin/kanji/route.ts` and `src/app/api/admin/kanji/[character]/route.ts`.
+- **Route & Frontend Pagination UI:**
+  - Removed `force-dynamic` from `src/app/quiz/dokkai/page.tsx`, parsed `searchParams`, and passed paginated `initialData`; updated `src/app/quiz/page.tsx` link to `/quiz/dokkai?page=1&limit=10`; added `src/app/quiz/dokkai/loading.tsx`.
+  - Updated `src/components/DokkaiPractice.tsx`: immediately ensures `?page=1&limit=10` appears in URL on initial mount via `window.history.replaceState`, syncs `page`, `limit`, `kind`, `q`, `status` to URL (`pushState`/`replaceState` + `popstate`), adds **`10 | 20 | 50`** per-page selector buttons, and renders mobile-first pagination controls.
+- **Verification Results:**
+  - `npx eslint` across all touched files + `npx tsc --noEmit`: **PASS** (0 errors).
+  - `npx next build --webpack`: **PASS** (exit 0).
+  - Production server (`next start -p 3100`) latency: `GET /quiz/dokkai?page=1&limit=10` cold `1,226 ms`, warm `18 ms`, page 2 warm `11 ms`, `GET /api/exercises/dokkai?page=2&limit=10` `14 ms`.
+  - Playwright E2E (`msedge`, `390x844` mobile & `1280x800` desktop): **PASS** (`?page=1&limit=10` immediately in URL, `10`/`20`/`50` buttons, page 2 navigation + direct reload, `status=done` re-fetch across full dataset returning 10/12 on page 1, `Referensi Kanji` links rendering, `0` console/page errors, `0` horizontal overflow).
+
+
 
 
 

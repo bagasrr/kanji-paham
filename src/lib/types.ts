@@ -101,6 +101,36 @@ export interface DokkaiPassage {
   questions: DokkaiQuestion[];
 }
 
+export const DOKKAI_PAGE_SIZES = [10, 20, 50] as const;
+export const DEFAULT_DOKKAI_LIMIT = 10;
+
+export type DokkaiStatusFilter = "all" | "todo" | "done";
+
+export interface DokkaiPaginatedResult {
+  passages: DokkaiPassage[];
+  kanjiMap: Record<string, KanjiReferenceItem>;
+  total: number;
+  totalAll: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  kindCounts: Record<string, number>;
+}
+
+export function normalizeDokkaiPage(raw: string | number | null | undefined): number {
+  const n = typeof raw === "number" ? raw : parseInt(raw ?? "", 10);
+  return Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1;
+}
+
+export function normalizeDokkaiLimit(raw: string | number | null | undefined): number {
+  const n = typeof raw === "number" ? raw : parseInt(raw ?? "", 10);
+  return (DOKKAI_PAGE_SIZES as readonly number[]).includes(n) ? n : DEFAULT_DOKKAI_LIMIT;
+}
+
+export function normalizeDokkaiStatus(raw: string | null | undefined): DokkaiStatusFilter {
+  return raw === "todo" || raw === "done" ? raw : "all";
+}
+
 export interface VocabExamUsageWrongDetail {
   why: string;
   fix?: string;

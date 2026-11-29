@@ -109,6 +109,8 @@ model Kanji {
   soundHooks   Json?
   vocab        Vocab[]
   weakBy       WeakKanji[]
+
+  @@index([jlpt, freq])
 }
 
 model Radical {
@@ -143,6 +145,8 @@ model DokkaiPassage {
   audioUrl  String?
   questions DokkaiQuestion[]
   createdAt DateTime         @default(now())
+
+  @@index([kind, id])
 }
 
 model DokkaiQuestion {

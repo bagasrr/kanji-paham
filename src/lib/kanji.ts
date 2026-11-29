@@ -6,6 +6,7 @@
  * - Data loading helpers for JSON assets
  */
 
+import { unstable_cache } from "next/cache";
 import type { KanjiEntry, KanjiReferenceItem, KanjiSoundHook, VocabExample } from "@/lib/types";
 import type { Prisma } from "@prisma/client";
 
@@ -154,15 +155,44 @@ export async function getSubLevels(level: 1 | 2 | 3 | 4 | 5): Promise<number[]> 
   return levels;
 }
 
-/**
- * Load lightweight lookup map of all N5–N1 kanji keyed by character
- * for cross-referencing inside Dokkai reading passages.
- */
-export async function getAllKanjiReferenceMap(): Promise<Record<string, KanjiReferenceItem>> {
-  const levels = await Promise.all(
-    ([5, 4, 3, 2, 1] as const).map((lvl) => getKanjiByLevel(lvl))
-  );
+async function loadKanjiReferenceMapUncached(): Promise<Record<string, KanjiReferenceItem>> {
   const map: Record<string, KanjiReferenceItem> = {};
+  try {
+    const rows = await prisma.kanji.findMany({
+      select: {
+        character: true,
+        jlpt: true,
+        subLevel: true,
+        meanings: true,
+        meanings_id: true,
+        readings_on: true,
+        readings_kun: true,
+      },
+    });
+    if (rows.length > 0) {
+      for (const k of rows) {
+        map[k.character] = {
+          character: k.character,
+          jlpt: k.jlpt,
+          subLevel: k.subLevel,
+          meanings: k.meanings,
+          meanings_id: k.meanings_id,
+          readings_on: k.readings_on,
+          readings_kun: k.readings_kun,
+        };
+      }
+      return map;
+    }
+  } catch (error) {
+    console.warn("[kanji.ts] Database query failed for kanji reference map, falling back to JSON.", error);
+  }
+
+  const levels = await Promise.all(
+    ([5, 4, 3, 2, 1] as const).map(async (lvl) => {
+      const data = await import(`@/data/kanji/n${lvl}.json`);
+      return data.default as KanjiEntry[];
+    })
+  );
   for (const list of levels) {
     for (const k of list) {
       map[k.character] = {
@@ -178,3 +208,13 @@ export async function getAllKanjiReferenceMap(): Promise<Record<string, KanjiRef
   }
   return map;
 }
+
+/**
+ * Load lightweight lookup map of all N5–N1 kanji keyed by character
+ * for cross-referencing inside Dokkai reading passages (cached with 'kanji' tag).
+ */
+export const getAllKanjiReferenceMap = unstable_cache(
+  loadKanjiReferenceMapUncached,
+  ["kanji-reference-map"],
+  { tags: ["kanji"], revalidate: 3600 }
+);

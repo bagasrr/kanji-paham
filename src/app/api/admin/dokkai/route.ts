@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { Prisma } from '@prisma/client'
 import { requireStaff } from '@/lib/admin'
 import { prisma } from '@/lib/prisma'
@@ -106,5 +107,6 @@ export async function POST(request: NextRequest) {
     include: { questions: { orderBy: { orderIdx: 'asc' } } },
   })
 
+  revalidateTag('dokkai', { expire: 0 })
   return NextResponse.json({ passage }, { status: 201 })
 }
