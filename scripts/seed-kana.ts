@@ -36,7 +36,12 @@ function toSvgFilename(char: string): string {
 }
 
 function generate() {
-  const entries: any[] = [];
+  const entries: Array<{
+    character: string;
+    romaji: string;
+    type: "hiragana" | "katakana";
+    svgFile: string;
+  }> = [];
   
   hiraganaMap.forEach((item) => {
     if (item.c) {

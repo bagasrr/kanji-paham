@@ -23,7 +23,6 @@ export async function proxy(request: NextRequest) {
 
   // Role-based protection for /dashboard
   if (pathname.startsWith('/dashboard')) {
-    // @ts-ignore
     const role = session?.user?.role
     if (role !== 'ADMIN' && role !== 'SENSEI') {
       return NextResponse.redirect(new URL('/profile', request.url))

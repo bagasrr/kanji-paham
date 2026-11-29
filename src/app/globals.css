@@ -44,7 +44,7 @@
 }
 
 @theme inline {
-  --font-sans: "Plus Jakarta Sans", "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --font-sans: var(--font-plus-jakarta), var(--font-biz-udp), "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
   --color-background: var(--bg-main);
   --color-surface: var(--bg-surface);
   --color-card-muted: var(--bg-card-muted);
@@ -105,7 +105,7 @@ body {
 
 /* Japanese readable font (BIZ UDPGothic) */
 .font-jp {
-  font-family: "BIZ UDPGothic", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  font-family: var(--font-biz-udp), "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
 }
 
 /* Consistent pointer / disabled cursors for interactive controls */

@@ -565,6 +565,62 @@
   - `npx prisma validate`, `npx eslint`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0), and `graphify update .`: **PASS**.
   - Playwright (`msedge`, `390×844`): verified all 6 `/dashboard*` routes enforce auth redirects cleanly (`0` console/page errors) and all 5 `/api/admin/*` paginated endpoints return `401`/`403` when unauthenticated; verified Prisma paginated `skip`/`take` queries (`10` rows) directly against DB. *(Interactive rendering inside `/dashboard/*` requires Admin/Sensei login.)*
 
+---
+
+## 2026-11-29 — Proposed Plan: Batch `short` Dokkai Audio (50% Credits), Running Server & ESLint Fixes, & Sticky Admin Table Headers
+
+### Diagnostic Findings
+1. **ElevenLabs 50% Budget:** Current subscription has `8,647` remaining characters (`31,353 / 40,000` used); 50% budget = `4,323` characters (~22–23 `short` passages `rd002`..`rd024` with `eleven_v3` tags and `speed: 0.85`).
+2. **Running Dev Server Log (`.next/dev/logs/next-development.log`):**
+   - `AdminPagination.tsx:189`: `"Cannot update a component (Router) while rendering a different component (AdminKanjiPage)"` caused by calling `window.history.pushState`/`replaceState` inside React's `setState` updater function.
+   - Prisma pool timeouts (`connection limit: 17`) / closed idle connections (`DATABASE_URL` had `pgbouncer=true` on port `6543`, missing `connection_limit=5&pool_timeout=20`).
+3. **ESLint / Problems Tab (`npm run lint` → 14 problems: 9 errors, 5 warnings):**
+   - Errors: `scripts/download-svg.ts` (`no-require-imports`), `scripts/seed-kana.ts` (`no-explicit-any`), `src/app/api/admin/questions/parse/route.ts` (`no-require-imports`), `src/app/learn/[level]/page.tsx` (`prefer-const`), `src/components/LanguageProvider.tsx` & `src/components/ThemeProvider.tsx` (`set-state-in-effect`), `src/lib/auth.ts` & `src/proxy.ts` (`@ts-ignore` → `@ts-expect-error` or typed session).
+   - Warnings: unused vars (`api/quiz/jlpt/route.ts`, `[subLevel]/quiz/page.tsx`, `BottomNav.tsx`, `lib/auth.ts`), `@next/next/no-page-custom-font` in `src/app/layout.tsx` (migrate to `next/font/google` for `Plus Jakarta Sans` + `BIZ UDPGothic` or clean `layout.tsx`).
+4. **Admin Tables:** Currently `overflow-x-auto` without `max-h` container or `sticky top-0` `<thead>`.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Generate Batch `short` Dokkai Audio (cap `<= 4,323` chars = 50% remaining credits):**
+   - Generate MP3s for `rd002`..`~rd024` sequentially with `eleven_v3`, `speed: 0.85`, and context-matched emotion/pause tags (`[warmly]`, `[informative]`, `[gentle]`, `[serious]`, `[pause]`), upload to Supabase Storage, update `DokkaiPassage.audioUrl`, and clear `.next/cache/fetch-cache`.
+2. **Fix Running Server Errors & Pool Config:**
+   - Refactor `useAdminUrlPagination` in `src/components/AdminPagination.tsx` so `window.history.pushState`/`replaceState` runs in `useEffect` / outside `setState` updater (eliminating the `Router` render-phase error).
+   - Add `connection_limit=5&pool_timeout=20` to `DATABASE_URL` in `.env` / `.env.local` (if approved) to prevent Prisma pool exhaustion against Supavisor.
+3. **Clean Up All 14 ESLint Errors & Warnings (`npm run lint` → 0 problems):**
+   - Fix all 9 errors + 5 warnings across `src/` and `scripts/` (including switching Google Fonts in `src/app/layout.tsx` to `next/font/google` or clean config, fixing `LanguageProvider` / `ThemeProvider` effects, removing unused imports/vars, and fixing `@ts-ignore`).
+4. **Sticky Table Headers in Admin Panel (`dashboard/kanji`, `dokkai`, `vocab-exam`, `questions`, `applications`):**
+   - Add `max-h-[65vh] overflow-auto` on table container + `sticky top-0 z-10 bg-card-muted` on `<thead>` so header stays fixed while only `<tbody>` scrolls.
+- Question asked to user: confirm executing all 4 items (including spending `<= 4,323` ElevenLabs chars for `short` Dokkai batch and adding `connection_limit=5&pool_timeout=20` to `.env`).
+
+### User Approval
+- User confirmed ("gas").
+
+### Implementation & Completion Report
+- **Batch `short` Dokkai Audio Generation (`eleven_v3`, <= 50% credit budget):**
+  - Generated 34 new `short` Dokkai MP3 clips (`rd002`–`rd035`, supplementing existing `rd001` = 35/40 `short` passages with audio) via ElevenLabs `eleven_v3` (`speed: 0.85`, `stability: 0.5`, `similarityBoost: 0.75`, context-matched emotion/pause tags such as `[polite]`, `[warmly]`, `[informative]`, `[apologetic]`, `[serious]`, `[calm]`, `[pause]`, `[gentle]`), uploaded to Supabase Storage (`audio/dokkai/...`), and updated `DokkaiPassage.audioUrl` in PostgreSQL.
+  - Run 1 generated `rd002`–`rd019` (18 passages); Run 2 resumed with strict reserve `>= 4,324` chars and generated `rd020`–`rd035` (16 passages), stopping cleanly before `rd036` (`script 167 > remainingBudget 60`).
+  - ElevenLabs usage check after batch: started at `31,353` used (`8,647` remaining of `40,000`), ended at `33,501` used (`6,499` remaining) — `2,148` billed characters spent (within the 50% budget cap).
+  - Cleared `.next/cache/fetch-cache` so SSR/API queries serve the updated `audioUrl` values cleanly.
+- **Dev Server & Database Pooler Fixes:**
+  - `src/components/AdminPagination.tsx`: Moved `window.history.pushState` / `replaceState` out of the `setState((prev) => ...)` updater into a post-commit `useEffect` via `pendingHistoryRef`, eliminating React's `"Cannot update a component (Router) while rendering a different component"` error.
+  - `.env` & `.env.local` (gitignored): Appended `connection_limit=5&pool_timeout=20` to `DATABASE_URL` (`:6543` PgBouncer pooler) to reduce Prisma connection pool timeouts.
+- **ESLint Errors & Warnings Resolved (`14` -> `0`):**
+  - `src/app/layout.tsx` & `src/app/globals.css`: Migrated `Plus_Jakarta_Sans` and `BIZ_UDPGothic` from `<head>` Google Fonts `<link>` tags to `next/font/google` CSS variables (`--font-plus-jakarta`, `--font-biz-udp`).
+  - `src/app/api/admin/questions/parse/route.ts`: Replaced `require('pdf-parse')` with ESM `import { PDFParse } from 'pdf-parse'` (`new PDFParse({ data: buffer }).getText()` + `await parser.destroy()`).
+  - `src/components/LanguageProvider.tsx` & `src/components/ThemeProvider.tsx`: Deferred hydration state sync via `window.requestAnimationFrame` with cleanup to satisfy `react-hooks/set-state-in-effect`.
+  - `src/lib/auth.ts` & `src/proxy.ts`: Removed `@ts-ignore` comments (using `src/types/next-auth.d.ts`) and unused `account` parameter.
+  - `src/app/learn/[level]/[subLevel]/quiz/page.tsx`, `src/app/learn/[level]/page.tsx`, `src/app/api/quiz/jlpt/route.ts`, `src/components/BottomNav.tsx`, `scripts/download-svg.ts`, `scripts/seed-kana.ts`: Cleaned up unused props/imports/catch bindings, `let` -> `const`, `require()` JSON import, and `any[]` typing.
+- **Sticky Admin Table Headers:**
+  - Wrapped admin tables in `max-h-[65vh] overflow-auto` and styled `<thead>` with `sticky top-0 z-10 bg-card-muted shadow-[0_1px_0_0_var(--border)]` across `src/app/dashboard/kanji/page.tsx`, `src/app/dashboard/dokkai/page.tsx`, `src/app/dashboard/vocab-exam/page.tsx`, `src/app/dashboard/questions/page.tsx`, and `src/app/dashboard/applications/page.tsx`.
+- **Verification Results:**
+  - `npm run lint` & `npx tsc --noEmit`: Passed with 0 errors and 0 warnings (`task-809`).
+  - `npx next build --webpack`: Passed cleanly, compiling & generating all 21 static/dynamic pages (`task-819`).
+  - `graphify update .`: Updated `graphify-out/` AST graph (`758 nodes, 1501 edges, 65 communities`, re-run after final `log.md` edit).
+  - Live Playwright (`msedge`, `1280x800` desktop & `390x844` mobile) against production server (`next start -p 3100`):
+    - Verified `rd002` and `rd020` play via Supabase Storage `.mp3` (`HEAD 200`, `audio/mpeg`) with `speechSynthesis.speak` calls = `0`.
+    - Verified `rd036` (no `audioUrl`) falls back cleanly to `speechSynthesis.speak` (`speakCalls: 1`).
+    - Verified `/quiz?level=5`, `/learn/1`, `/auth/login`, `/quiz/dokkai?kind=short&page=1&limit=10`, and `/dashboard/dokkai` (redirect to `/auth/login?callbackUrl=%2Fdashboard%2Fdokkai`) with `0` console/page errors and `0` horizontal overflow on desktop (`1280px`) and mobile (`390px`). Authenticated sticky `<thead>` scroll on `/dashboard/*` was not live-tested in Playwright because no admin login was exercised.
+
+
 
 
 

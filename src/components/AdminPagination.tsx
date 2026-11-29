@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { DOKKAI_PAGE_SIZES, normalizeDokkaiLimit, normalizeDokkaiPage } from "@/lib/types";
 
@@ -119,11 +119,14 @@ export function useAdminUrlPagination<T extends Record<string, string>>(defaultF
     filters: defaultFilters,
   });
 
+  const defaultsRef = useRef(defaultFilters);
+  const pendingHistoryRef = useRef<"push" | "replace" | null>(null);
+
   useEffect(() => {
     const readFromLocation = () => {
       const sp = new URLSearchParams(window.location.search);
-      const nextFilters = { ...defaultFilters };
-      for (const key of Object.keys(defaultFilters) as (keyof T)[]) {
+      const nextFilters = { ...defaultsRef.current };
+      for (const key of Object.keys(defaultsRef.current) as (keyof T)[]) {
         const raw = sp.get(String(key));
         if (raw !== null) {
           nextFilters[key] = raw as T[keyof T];
@@ -142,15 +145,17 @@ export function useAdminUrlPagination<T extends Record<string, string>>(defaultF
       window.history.replaceState(
         null,
         "",
-        buildAdminUrl(window.location.pathname, initial, defaultFilters)
+        buildAdminUrl(window.location.pathname, initial, defaultsRef.current)
       );
     }
 
     const rafId = window.requestAnimationFrame(() => {
+      pendingHistoryRef.current = null;
       setState(initial);
     });
 
     const handlePopState = () => {
+      pendingHistoryRef.current = null;
       setState(readFromLocation());
     };
     window.addEventListener("popstate", handlePopState);
@@ -158,42 +163,35 @@ export function useAdminUrlPagination<T extends Record<string, string>>(defaultF
       window.cancelAnimationFrame(rafId);
       window.removeEventListener("popstate", handlePopState);
     };
-    // defaultFilters keys are static per page
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Sync URL after commit so Next.js Router never updates during another component's render
+  useEffect(() => {
+    const mode = pendingHistoryRef.current;
+    if (!mode) return;
+    pendingHistoryRef.current = null;
+    const url = buildAdminUrl(window.location.pathname, state, defaultsRef.current);
+    if (mode === "push") {
+      window.history.pushState(null, "", url);
+    } else {
+      window.history.replaceState(null, "", url);
+    }
+  }, [state]);
 
   const updateQuery = useCallback(
     (
-      updater:
-        | Partial<{ page: number; limit: number; filters: Partial<T> }>
-        | ((prev: { page: number; limit: number; filters: T }) => {
-            page: number;
-            limit: number;
-            filters: T;
-          }),
+      updater: Partial<{ page: number; limit: number; filters: Partial<T> }>,
       historyMode: "push" | "replace" = "push"
     ) => {
-      setState((prev) => {
-        const next =
-          typeof updater === "function"
-            ? updater(prev)
-            : {
-                page: updater.page ?? prev.page,
-                limit: updater.limit ?? prev.limit,
-                filters: updater.filters
-                  ? ({ ...prev.filters, ...updater.filters } as T)
-                  : prev.filters,
-              };
-        const url = buildAdminUrl(window.location.pathname, next, defaultFilters);
-        if (historyMode === "push") {
-          window.history.pushState(null, "", url);
-        } else {
-          window.history.replaceState(null, "", url);
-        }
-        return next;
-      });
+      pendingHistoryRef.current = historyMode;
+      setState((prev) => ({
+        page: updater.page ?? prev.page,
+        limit: updater.limit ?? prev.limit,
+        filters: updater.filters
+          ? ({ ...prev.filters, ...updater.filters } as T)
+          : prev.filters,
+      }));
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     []
   );
 
@@ -204,9 +202,6 @@ export function useAdminUrlPagination<T extends Record<string, string>>(defaultF
     setPage: (nextPage: number) => updateQuery({ page: Math.max(1, nextPage) }, "push"),
     setLimit: (nextLimit: number) => updateQuery({ page: 1, limit: nextLimit }, "push"),
     setFilter: (key: keyof T, val: string, mode: "push" | "replace" = "push") =>
-      updateQuery(
-        { page: 1, filters: { [key]: val } as Partial<T> },
-        mode
-      ),
+      updateQuery({ page: 1, filters: { [key]: val } as Partial<T> }, mode),
   };
 }

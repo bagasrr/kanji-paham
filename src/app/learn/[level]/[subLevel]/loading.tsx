@@ -13,13 +13,10 @@ export default function SubLevelLoading() {
       {/* Kanji cards grid / list */}
       <div className="space-y-6 max-w-2xl mx-auto">
         {[1, 2, 3].map((i) => (
-          <div
-            key={i}
-            className="rounded-3xl border border-border-color bg-surface p-6 shadow-sm flex flex-col md:flex-row items-center gap-6"
-          >
+          <div key={i} className="rounded-3xl border border-border-color bg-surface p-6 shadow-sm flex flex-col md:flex-row items-center gap-6">
             {/* Big Kanji square skeleton */}
-            <div className="w-28 h-28 md:w-36 md:h-36 rounded-2xl bg-card-muted/60 flex-shrink-0" />
-            
+            <div className="w-28 h-28 md:w-36 md:h-36 rounded-2xl bg-card-muted/60 shrink-0" />
+
             {/* Details skeleton */}
             <div className="flex-1 w-full space-y-3">
               <div className="h-6 w-32 rounded-lg bg-card-muted/70" />
@@ -36,5 +33,5 @@ export default function SubLevelLoading() {
         ))}
       </div>
     </div>
-  )
+  );
 }

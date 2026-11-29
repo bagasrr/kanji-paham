@@ -120,7 +120,7 @@ export async function GET(request: NextRequest) {
     })
 
     return NextResponse.json({ questions })
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: 'Failed to load kanji data' }, { status: 500 })
   }
 }

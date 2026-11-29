@@ -13,7 +13,7 @@
  *   npx tsx scripts/download-svg.ts --all        # every kanji in all available n*.json files
  */
 
-import { writeFileSync, existsSync, mkdirSync } from "fs";
+import { writeFileSync, readFileSync, existsSync, mkdirSync } from "fs";
 import { join } from "path";
 
 // ── Config ───────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ function loadEntries(level: number): KanjiEntry[] {
     console.warn(`  ⚠  ${path} not found — run 'npm run seed:kanji' first.`);
     return [];
   }
-  return require(path) as KanjiEntry[];
+  return JSON.parse(readFileSync(path, "utf8")) as KanjiEntry[];
 }
 
 // ── Main ─────────────────────────────────────────────────────────────────────

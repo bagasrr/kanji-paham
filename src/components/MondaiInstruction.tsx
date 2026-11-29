@@ -1,12 +1,12 @@
-'use client'
+"use client";
 
-import { HelpCircle } from 'lucide-react'
+import { HelpCircle } from "lucide-react";
 
 interface Props {
-  jp: string
-  guideId: string
-  guideEn: string
-  lang: 'id' | 'en'
+  jp: string;
+  guideId: string;
+  guideEn: string;
+  lang: "id" | "en";
 }
 
 /**
@@ -17,18 +17,12 @@ export function MondaiInstruction({ jp, guideId, guideEn, lang }: Props) {
   return (
     <div className="mb-4 rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-left">
       <div className="flex items-start gap-2.5">
-        <HelpCircle size={16} className="text-primary flex-shrink-0 mt-0.5" />
+        <HelpCircle size={16} className="text-primary shrink-0 mt-0.5" />
         <div className="min-w-0 space-y-1">
-          <p
-            className="text-xs sm:text-sm font-bold text-text-main leading-relaxed font-jp"
-          >
-            {jp}
-          </p>
-          <p className="text-xs text-text-muted leading-snug">
-            {lang === 'id' ? guideId : guideEn}
-          </p>
+          <p className="text-xs sm:text-sm font-bold text-text-main leading-relaxed font-jp">{jp}</p>
+          <p className="text-xs text-text-muted leading-snug">{lang === "id" ? guideId : guideEn}</p>
         </div>
       </div>
     </div>
-  )
+  );
 }

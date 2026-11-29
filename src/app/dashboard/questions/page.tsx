@@ -160,10 +160,10 @@ export default function QuestionsDashboard() {
         </button>
       </div>
 
-      <div className="bg-surface rounded-2xl border border-border-color overflow-x-auto shadow-sm">
+      <div className="bg-surface rounded-2xl border border-border-color max-h-[65vh] overflow-auto shadow-sm">
         <table className="w-full text-left border-collapse min-w-[600px]">
-          <thead>
-            <tr className="bg-card-muted/40 text-text-muted text-xs uppercase tracking-wider">
+          <thead className="sticky top-0 z-10 bg-card-muted shadow-[0_1px_0_0_var(--border)]">
+            <tr className="text-text-muted text-xs uppercase tracking-wider">
               <th className="p-4 font-bold border-b border-border-color">Judul Paket</th>
               <th className="p-4 font-bold border-b border-border-color">Target Level</th>
               <th className="p-4 font-bold border-b border-border-color">Jumlah Soal</th>

@@ -1,10 +1,26 @@
 import type { Metadata } from 'next'
+import { BIZ_UDPGothic, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import NextTopLoader from 'nextjs-toploader'
 import { ThemeProvider } from '@/components/ThemeProvider'
 import { LanguageProvider } from '@/components/LanguageProvider'
 import { ToastProvider } from '@/components/Toast'
 import { AppShell } from '@/components/AppShell'
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+})
+
+const bizUdpGothic = BIZ_UDPGothic({
+  subsets: ['latin'],
+  weight: ['400', '700'],
+  preload: false,
+  variable: '--font-biz-udp',
+  display: 'swap',
+})
 
 export const metadata: Metadata = {
   title: 'KanjiPaham',
@@ -27,15 +43,7 @@ export const viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-        />
-      </head>
+    <html lang="id" className={`${plusJakartaSans.variable} ${bizUdpGothic.variable}`} suppressHydrationWarning>
       <body className="bg-background min-h-screen antialiased relative">
         <NextTopLoader
           color="#800020"

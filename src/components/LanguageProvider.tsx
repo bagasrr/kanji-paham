@@ -19,9 +19,11 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = localStorage.getItem('kanjipaham-lang') as Language
-    if (saved === 'id' || saved === 'en') {
+    if (saved !== 'id' && saved !== 'en') return
+    const rafId = window.requestAnimationFrame(() => {
       setLang(saved)
-    }
+    })
+    return () => window.cancelAnimationFrame(rafId)
   }, [])
 
   const toggleLang = () => {

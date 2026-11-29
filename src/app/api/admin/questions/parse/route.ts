@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import * as mammoth from 'mammoth'
-const pdfParse = require('pdf-parse')
+import { PDFParse } from 'pdf-parse'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,8 +23,10 @@ export async function POST(request: NextRequest) {
     let extractedText = ''
 
     if (file.type === 'application/pdf' || file.name.endsWith('.pdf')) {
-      const data = await pdfParse(buffer)
+      const parser = new PDFParse({ data: buffer })
+      const data = await parser.getText()
       extractedText = data.text
+      await parser.destroy()
     } else if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.name.endsWith('.docx')) {
       const result = await mammoth.extractRawText({ buffer })
       extractedText = result.value

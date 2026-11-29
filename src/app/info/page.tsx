@@ -94,7 +94,7 @@ export default function InfoPage() {
       {/* ── FEEDBACK & IMPROVING CALLOUT BANNER ───────────────────────────────── */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/10 via-card-muted/40 to-sakura/10 border-2 border-primary/20 p-6 md:p-8 mb-8 shadow-sm">
         <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center flex-shrink-0 shadow-md">
+          <div className="w-12 h-12 rounded-2xl bg-primary text-white flex items-center justify-center shrink-0 shadow-md">
             <MessageSquareHeart size={24} />
           </div>
           <div className="flex-1 min-w-0">
@@ -132,7 +132,7 @@ export default function InfoPage() {
             className="group flex items-center justify-between p-5 rounded-2xl border-2 border-border-color bg-surface hover:border-[#0A66C2] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#0A66C2]/10 text-[#0A66C2] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#0A66C2]/10 text-[#0A66C2] flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <LinkedInIcon className="w-6 h-6" />
               </div>
               <div>
@@ -141,7 +141,7 @@ export default function InfoPage() {
                 <p className="text-xs text-text-subtle">linkedin.com/in/bagasrr17</p>
               </div>
             </div>
-            <ExternalLink size={18} className="text-text-subtle group-hover:text-[#0A66C2] transition-colors flex-shrink-0" />
+            <ExternalLink size={18} className="text-text-subtle group-hover:text-[#0A66C2] transition-colors shrink-0" />
           </a>
 
           {/* GitHub */}
@@ -152,7 +152,7 @@ export default function InfoPage() {
             className="group flex items-center justify-between p-5 rounded-2xl border-2 border-border-color bg-surface hover:border-text-main hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-text-main/10 text-text-main flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-text-main/10 text-text-main flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <GitHubIcon className="w-6 h-6" />
               </div>
               <div>
@@ -161,7 +161,7 @@ export default function InfoPage() {
                 <p className="text-xs text-text-subtle">github.com/bagasrr</p>
               </div>
             </div>
-            <ExternalLink size={18} className="text-text-subtle group-hover:text-text-main transition-colors flex-shrink-0" />
+            <ExternalLink size={18} className="text-text-subtle group-hover:text-text-main transition-colors shrink-0" />
           </a>
 
           {/* Instagram */}
@@ -172,7 +172,7 @@ export default function InfoPage() {
             className="group flex items-center justify-between p-5 rounded-2xl border-2 border-border-color bg-surface hover:border-[#E1306C] hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
           >
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#E1306C]/10 text-[#E1306C] flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform">
+              <div className="w-12 h-12 rounded-2xl bg-[#E1306C]/10 text-[#E1306C] flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
                 <InstagramIcon className="w-6 h-6" />
               </div>
               <div>
@@ -181,14 +181,14 @@ export default function InfoPage() {
                 <p className="text-xs text-text-subtle">instagram.com/barra.adhan</p>
               </div>
             </div>
-            <ExternalLink size={18} className="text-text-subtle group-hover:text-[#E1306C] transition-colors flex-shrink-0" />
+            <ExternalLink size={18} className="text-text-subtle group-hover:text-[#E1306C] transition-colors shrink-0" />
           </a>
 
           {/* Email */}
           <div className="flex flex-col justify-between p-5 rounded-2xl border-2 border-border-color bg-surface hover:border-primary hover:shadow-md transition-all duration-200">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                   <Mail className="w-6 h-6" />
                 </div>
                 <div>
@@ -217,7 +217,7 @@ export default function InfoPage() {
       {/* ── CREATOR PROFILE CARD ─────────────────────────────────────────────── */}
       <div className="rounded-3xl border border-border-color bg-surface p-6 md:p-8 shadow-sm mb-8">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5 text-center sm:text-left">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary text-white font-serif text-3xl font-extrabold flex items-center justify-center flex-shrink-0 shadow-md">B</div>
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-secondary text-white font-serif text-3xl font-extrabold flex items-center justify-center shrink-0 shadow-md">B</div>
           <div className="flex-1">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
               <div>

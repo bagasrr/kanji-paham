@@ -48,7 +48,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     error: '/auth/error',
   },
   callbacks: {
-    async jwt({ token, user, account }) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id
         // When first logging in, check if user has a password in DB
@@ -61,10 +61,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (token?.id) {
         session.user.id = token.id as string
-        // @ts-ignore
-        session.user.hasPassword = token.hasPassword
-        // @ts-ignore
-        session.user.role = token.role
+        session.user.hasPassword = Boolean(token.hasPassword)
+        session.user.role = typeof token.role === 'string' ? token.role : 'GAKUSEI'
       }
       return session
     },

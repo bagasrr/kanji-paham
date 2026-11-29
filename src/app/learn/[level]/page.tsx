@@ -20,7 +20,7 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
   }
 
   const session = await auth()
-  let passedSubLevels = new Set<number>()
+  const passedSubLevels = new Set<number>()
 
   if (session?.user?.id && !error) {
     const results = await prisma.quizResult.findMany({

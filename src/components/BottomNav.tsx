@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
-import { Home, BookOpen, Brain, User, AlignJustify, Info } from 'lucide-react'
+import { Home, Brain, User, AlignJustify, Info } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
 
 export function BottomNav() {

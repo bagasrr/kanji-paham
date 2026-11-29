@@ -4,7 +4,7 @@ export default function RadicalsLoading() {
       <div className="mb-6">
         <div className="h-9 w-44 rounded-full bg-card-muted/60 border border-border-color/50 mb-4" />
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-card-muted/70 flex-shrink-0" />
+          <div className="w-11 h-11 rounded-2xl bg-card-muted/70 shrink-0" />
           <div className="space-y-2">
             <div className="h-7 w-52 rounded-xl bg-card-muted/70" />
             <div className="h-4 w-64 rounded-lg bg-card-muted/40" />
@@ -18,5 +18,5 @@ export default function RadicalsLoading() {
         ))}
       </div>
     </div>
-  )
+  );
 }
