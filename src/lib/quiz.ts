@@ -1,5 +1,76 @@
 import type { KanjiEntry } from '@/lib/types'
 
+export const JLPT_QUIZ_LEVELS = [
+  {
+    level: 5,
+    label: 'N5',
+    title: 'Pemula',
+    titleEn: 'Beginner',
+    subtitle: '79 kanji dasar',
+    subtitleEn: '79 basic kanji',
+    emoji: '🌱',
+    color: 'text-success',
+    badge: 'bg-success/15 text-success',
+    accentBg: 'bg-success',
+  },
+  {
+    level: 4,
+    label: 'N4',
+    title: 'Dasar',
+    titleEn: 'Elementary',
+    subtitle: '166 kanji sehari-hari',
+    subtitleEn: '166 everyday kanji',
+    emoji: '🌿',
+    color: 'text-secondary',
+    badge: 'bg-secondary/15 text-secondary',
+    accentBg: 'bg-secondary',
+  },
+  {
+    level: 3,
+    label: 'N3',
+    title: 'Menengah',
+    titleEn: 'Intermediate',
+    subtitle: '367 kanji teks umum',
+    subtitleEn: '367 general kanji',
+    emoji: '🌸',
+    color: 'text-warning',
+    badge: 'bg-warning/15 text-warning',
+    accentBg: 'bg-warning',
+  },
+  {
+    level: 2,
+    label: 'N2',
+    title: 'Lanjutan',
+    titleEn: 'Advanced',
+    subtitle: '367 kanji bacaan luas',
+    subtitleEn: '367 broad reading kanji',
+    emoji: '🏯',
+    color: 'text-sakura',
+    badge: 'bg-sakura/15 text-sakura',
+    accentBg: 'bg-sakura',
+  },
+  {
+    level: 1,
+    label: 'N1',
+    title: 'Mahir',
+    titleEn: 'Expert',
+    subtitle: '1232 kanji tingkat lanjut',
+    subtitleEn: '1232 advanced kanji',
+    emoji: '⛩️',
+    color: 'text-primary',
+    badge: 'bg-primary/15 text-primary',
+    accentBg: 'bg-primary',
+  },
+] as const
+
+/** Parse `"n5"`..`"n1"` or `"5"`..`"1"` into integer JLPT level (1..5), or null if invalid. */
+export function parseJlptQuizLevel(raw: string | undefined): number | null {
+  if (!raw) return null
+  const normalized = raw.trim().toLowerCase().replace(/^n/, '')
+  if (!/^[1-5]$/.test(normalized)) return null
+  return parseInt(normalized, 10)
+}
+
 /**
  * Return a Fisher-Yates shuffled shallow copy without mutating the input array.
  */

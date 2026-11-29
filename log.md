@@ -662,4 +662,48 @@
   - Live Playwright (`msedge`, `1280×800` & `390×844` on port `3100`): Verified unauthenticated `GET`/`POST /api/admin/audio` return `401`, `/dashboard/dokkai` redirects cleanly to `/auth/login?callbackUrl=%2Fdashboard%2Fdokkai`, and `/quiz/dokkai` + `/auth/login` render with `0` console/page errors and `0` horizontal overflow. Authenticated staff DOM rendering of `AdminAudioField` inside `/dashboard/*` was not exercised directly in Playwright because no admin login bypass was performed.
   - `graphify update .`: Updated `graphify-out/` after final edits.
 
+---
+
+## 2026-11-29 — Proposed Plan: Dedicated Nested URLs for Every Exam & Quiz Page
+
+### Findings
+- Currently only `/learn/[level]/[subLevel]/quiz` uses a dedicated path URL; the 3 exam flows under `/quiz` keep the parent URL while active:
+  - Dokkai (`src/components/DokkaiPractice.tsx`): clicking a passage toggles local `activeId` state so the URL stays on `/quiz/dokkai?page=1&limit=10`.
+  - Vocab Exam (`src/components/VocabExamPractice.tsx`): clicking a mode (`all`, `para`, `usage`) toggles local `mode` state so the URL stays on `/quiz/vocab`.
+  - JLPT Quiz (`src/app/quiz/page.tsx`): clicking a level opens `/quiz?level=5` query param on the hub page.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Dokkai Detail Page (`/quiz/dokkai/[slug]`):**
+   - Add `buildDokkaiSlug(id, title)` (e.g., `"Walking into a station"` + `rd004` -> `"walking-into-a-station-rd004"`) and cached `getDokkaiPassageBySlug(slug)` in `src/lib/exercises.ts` (accepting either full `judul-id` slug or bare `id`, returning `passage`, `nextPassage`, and sliced `kanjiMap`).
+   - Create `src/app/quiz/dokkai/[slug]/page.tsx` + `src/components/DokkaiReader.tsx` for reading/audio/kanji reference/answering at `/quiz/dokkai/walking-into-a-station-rd004`, with `<Link>` navigation for `"Berikutnya"` and back to `/quiz/dokkai` (saving last list query cleanly via `sessionStorage` so back preserves active page/filters without dirtying the detail URL).
+   - Update `DokkaiPractice.tsx` cards to `<Link href="/quiz/dokkai/...">` and remove inline reader state.
+2. **Contextual Vocab Detail Page (`/quiz/vocab/[mode]`):**
+   - Create `src/app/quiz/vocab/[mode]/page.tsx` (`all` | `para` | `usage`, `notFound()` otherwise) + `VocabExamSession` view so `/quiz/vocab` cards link directly to `/quiz/vocab/all`, `/quiz/vocab/para`, or `/quiz/vocab/usage`.
+3. **JLPT Simulation Detail Page (`/quiz/jlpt/[level]`):**
+   - Create `src/app/quiz/jlpt/[level]/page.tsx` (`n5`–`n1`, also accepting `5`–`1`) + `JlptQuizSession` client component, update `/quiz` level cards to `<Link href="/quiz/jlpt/n5">...`, and redirect legacy `/quiz?level=5` cleanly to `/quiz/jlpt/n5`.
+- Question asked to user: confirm implementing dedicated nested routes across all 3 exam flows (`/quiz/dokkai/[slug]`, `/quiz/vocab/[mode]`, `/quiz/jlpt/[level]`) with slug format `judul-id` (e.g. `/quiz/dokkai/walking-into-a-station-rd004`).
+
+### User Approval
+- User confirmed ("gas").
+
+### Implementation & Completion Report
+- **Dokkai Detail Route (`/quiz/dokkai/[slug]`):**
+  - Added `buildDokkaiSlug(id, title)`, `DOKKAI_KIND_LABELS`, `DOKKAI_DONE_STORAGE_KEY`, and `DOKKAI_LAST_LIST_SESSION_KEY` to `src/lib/types.ts`, and `getDokkaiPassageBySlug()` to `src/lib/exercises.ts` (supports both `judul-id` slugs like `walking-to-the-station-rd004` and bare `id` like `rd001`, returning `null` -> `notFound()` when missing).
+  - Extracted the passage reader UI into `src/components/DokkaiReader.tsx` and added `src/app/quiz/dokkai/[slug]/page.tsx` (`<Link>` for `"Berikutnya"` and Back link restoring saved list filters/page from `sessionStorage`).
+  - Simplified `src/components/DokkaiPractice.tsx` into the paginated list hub with `<Link href="/quiz/dokkai/...">` cards.
+- **Vocab Exam Detail Route (`/quiz/vocab/[mode]`):**
+  - Added `src/app/quiz/vocab/[mode]/page.tsx` (`all` | `para` | `usage`, `notFound()` otherwise) and `src/components/VocabExamSession.tsx`.
+  - Simplified `src/components/VocabExamPractice.tsx` into the mode hub using `<Link href="/quiz/vocab/all|para|usage">`.
+- **JLPT Simulation Detail Route (`/quiz/jlpt/[level]`):**
+  - Shared `JLPT_QUIZ_LEVELS` and `parseJlptQuizLevel()` in `src/lib/quiz.ts`.
+  - Added `src/app/quiz/jlpt/[level]/page.tsx` (`n5`–`n1` and `5`–`1`, `notFound()` otherwise) and extracted `src/components/JlptQuizSession.tsx` & `src/components/JlptQuizHub.tsx`.
+  - Updated `src/app/quiz/page.tsx` to redirect legacy `/quiz?level=5` to `/quiz/jlpt/n5` cleanly and render `<JlptQuizHub />`.
+- **Verification Results:**
+  - `npm run lint` & `npx tsc --noEmit`: Passed (`0` errors, `0` warnings).
+  - `npx next build --webpack`: Passed (`21/21` static pages generated and `/quiz/dokkai/[slug]`, `/quiz/vocab/[mode]`, `/quiz/jlpt/[level]` dynamic routes compiled).
+  - Live Playwright (`msedge`, port `3100`, `1280×800` desktop & `390×844` mobile):
+    - Verified clicking `"Walking to the station"` navigates to `/quiz/dokkai/walking-to-the-station-rd004`, survives direct reload, plays Supabase Storage `.mp3` (`speakCalls: 0`), returns cleanly to `/quiz/dokkai?page=1&limit=10`, and resolves bare ID `/quiz/dokkai/rd001`.
+    - Verified `/quiz/vocab/para`, `/quiz/jlpt/n5`, legacy `/quiz?level=4` -> `/quiz/jlpt/n4` redirect, 404 UI on `/quiz/dokkai/nonexistent-zz999`, `/quiz/vocab/invalidmode`, `/quiz/jlpt/n9`, and `0` console/page errors & `0` horizontal overflow on mobile (`390px`).
+  - `graphify update .`: Updated `graphify-out/` after final edits.
+
 

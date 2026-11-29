@@ -103,8 +103,27 @@ export interface DokkaiPassage {
 
 export const DOKKAI_PAGE_SIZES = [10, 20, 50] as const;
 export const DEFAULT_DOKKAI_LIMIT = 10;
+export const DOKKAI_DONE_STORAGE_KEY = "kanjipaham-dokkai-done";
+export const DOKKAI_LAST_LIST_SESSION_KEY = "kanjipaham-dokkai-last-list";
+
+export const DOKKAI_KIND_LABELS: Record<string, { id: string; en: string; badge: string }> = {
+  short: { id: "Pendek", en: "Short", badge: "bg-success/15 text-success" },
+  medium: { id: "Sedang", en: "Medium", badge: "bg-secondary/15 text-secondary" },
+  info: { id: "Info / Jadwal", en: "Notice / Info", badge: "bg-warning/15 text-warning" },
+  long: { id: "Panjang", en: "Long", badge: "bg-primary/15 text-primary" },
+};
 
 export type DokkaiStatusFilter = "all" | "todo" | "done";
+
+/** Build a readable URL slug containing both passage title and stable ID (e.g. `walking-into-a-station-rd004`). */
+export function buildDokkaiSlug(id: string, title: string): string {
+  const cleanId = id.trim();
+  const slug = title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  return slug ? `${slug}-${cleanId}` : encodeURIComponent(cleanId);
+}
 
 export interface DokkaiPaginatedResult {
   passages: DokkaiPassage[];

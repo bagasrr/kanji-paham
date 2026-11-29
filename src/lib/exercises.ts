@@ -8,6 +8,7 @@
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import {
+  buildDokkaiSlug,
   normalizeDokkaiLimit,
   normalizeDokkaiPage,
   normalizeDokkaiStatus,
@@ -23,6 +24,7 @@ import {
 import type { Prisma } from "@prisma/client";
 
 export {
+  buildDokkaiSlug,
   DOKKAI_PAGE_SIZES,
   DEFAULT_DOKKAI_LIMIT,
   normalizeDokkaiPage,
@@ -191,6 +193,45 @@ export async function queryDokkaiPassages(
     limit,
     totalPages,
     kindCounts,
+  };
+}
+
+/**
+ * Look up a single Dokkai passage from cached passages by either full `judul-id` slug,
+ * trailing `-${id}` slug suffix, or raw `id`, along with its next passage and kanji reference map.
+ */
+export async function getDokkaiPassageBySlug(
+  rawSlug: string,
+  allKanjiMap: Record<string, KanjiReferenceItem>
+): Promise<{
+  passage: DokkaiPassage;
+  nextPassage: { slug: string; title: string } | null;
+  kanjiMap: Record<string, KanjiReferenceItem>;
+} | null> {
+  const decoded = decodeURIComponent(rawSlug).trim();
+  if (!decoded) return null;
+
+  const allPassages = await getDokkaiPassages();
+  const idx = allPassages.findIndex(
+    (p) =>
+      p.id === decoded ||
+      buildDokkaiSlug(p.id, p.title) === decoded ||
+      decoded.endsWith(`-${p.id}`)
+  );
+  if (idx === -1) return null;
+
+  const passage = allPassages[idx];
+  const next =
+    allPassages.slice(idx + 1).find((p) => p.kind === passage.kind) ??
+    allPassages[idx + 1] ??
+    null;
+
+  return {
+    passage,
+    nextPassage: next
+      ? { slug: buildDokkaiSlug(next.id, next.title), title: next.title }
+      : null,
+    kanjiMap: pickKanjiMapForPassages([passage], allKanjiMap),
   };
 }
 
