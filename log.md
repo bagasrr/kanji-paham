@@ -970,3 +970,26 @@
   - `npm run lint` & `npx tsc --noEmit` — exit 0 (0 errors/warnings).
   - `npx tsx .../verify-kanji-csv.ts` — `KANJI_CSV_UNIT_TESTS_PASSED`.
   - `npx next build --webpack` — exit 0.
+
+## 2026-11-30 — Proposed Plan 18.3: Tag-Only Vercel Production Deployment Pipeline
+
+### Findings
+- Repository previously had no `vercel.json` and no `.github/workflows/` pipeline; pushes to `main` triggered Vercel's native Git auto-deployment.
+
+### Proposed Plan & Questions Asked
+- Disable Vercel native Git deployments via `vercel.json` (`git.deploymentEnabled`), and deploy to Vercel Production via GitHub Actions when pushing `v*` Git tags (plus `workflow_dispatch`).
+- Asked user: (1) disable auto-deploy on all branches (`false`) vs `main` only; (2) run `lint` + `tsc` CI gate before deploying.
+
+### User Approval (18.3)
+- User selected:
+  1. **Disable all branches (`deploymentEnabled: false`)** — deploy only via `v*` tags.
+  2. **Yes** — run `lint` + TypeScript typecheck gate before deploying.
+
+### Implementation & Completion Report (18.3)
+- **What was implemented:**
+  - Created `vercel.json` with `"git": { "deploymentEnabled": false }` to stop automatic Vercel deployments on branch pushes/PRs.
+  - Created `.github/workflows/deploy-production.yml` triggered on `push.tags: ["v*"]` and `workflow_dispatch`: runs `npm ci`, `npm run lint`, `npx next typegen`, `npx tsc --noEmit`, verifies `VERCEL_TOKEN`/`VERCEL_ORG_ID`/`VERCEL_PROJECT_ID` secrets, installs `vercel@latest`, and runs `vercel deploy --prod --yes --token="$VERCEL_TOKEN"`.
+- **Verification & Checks Executed (all passing):**
+  - `python3 -m json.tool vercel.json` — exit 0.
+  - `yaml.safe_load('.github/workflows/deploy-production.yml')` — `YAML_OK`.
+  - `npm run lint`, `npx next typegen`, `npx tsc --noEmit` — exit 0 (0 errors/warnings).

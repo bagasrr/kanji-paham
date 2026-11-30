@@ -128,3 +128,4 @@
 
 - [x] 18.1 Admin CSV Export (per JLPT level / incomplete filter, UTF-8 BOM, 1-row-per-kanji with nested `vocabJson` + `missingReadings` + AI enrichment prompt helper targeting >=10 vocab/kanji, >=1 vocab per `on'yomi`/`kun'yomi` reading, & <=2 examples/vocab) & Non-Destructive Merge/Upsert Import with Dry-Run Preview Modal (preserving existing fields & `audioUrl`).
 - [x] 18.2 Add paired EN + ID columns across all content tables (`Kanji.keyword_id`/`mnemonic_id`, `Vocab.mnemonic_id` + `examples[].id`, `Radical.meanings_id`, `DokkaiPassage`, `DokkaiQuestion`, `VocabExamQuestion`), update bilingual fallback rendering, admin forms, and Kanji CSV Export/Merge Import + AI prompt.
+- [x] 18.3 Configure tag-only Vercel Production CI/CD pipeline (`vercel.json` disabling Git auto-deploy on all branches + `.github/workflows/deploy-production.yml` triggering on `v*` tags / manual dispatch with `lint`, `next typegen`, `tsc`, and `vercel deploy --prod`).
