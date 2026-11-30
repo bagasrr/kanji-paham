@@ -39,15 +39,36 @@ async function parseJsonSafe(res: Response): Promise<ImportApiResponse> {
   }
 }
 
+function buildExportQuery(
+  level: string,
+  onlyIncomplete: boolean,
+  subFrom: string,
+  subTo: string,
+  extra?: Record<string, string>
+): URLSearchParams {
+  const sp = new URLSearchParams({ level, onlyIncomplete: String(onlyIncomplete), ...extra });
+  if (level !== "all") {
+    if (subFrom) sp.set("subLevelFrom", subFrom);
+    if (subTo) sp.set("subLevelTo", subTo);
+  }
+  return sp;
+}
+
 export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }: Props) {
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [tab, setTab] = useState<"export" | "import">(initialTab);
   const [level, setLevel] = useState<string>(initialLevel || "all");
-  const [subLevel, setSubLevel] = useState<string>("");
+  const [subFrom, setSubFrom] = useState<string>("");
+  const [subTo, setSubTo] = useState<string>("");
   const [onlyIncomplete, setOnlyIncomplete] = useState<boolean>(true);
-  const [countInfo, setCountInfo] = useState<{ totalMatched: number; totalInScope: number } | null>(null);
+  const [countInfo, setCountInfo] = useState<{
+    totalMatched: number;
+    totalInScope: number;
+    availableSubLevels?: number[];
+  } | null>(null);
+  const [countError, setCountError] = useState<string>("");
   const [loadingCount, setLoadingCount] = useState(false);
 
   const [fileName, setFileName] = useState<string>("");
@@ -55,19 +76,28 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
   const [preview, setPreview] = useState<ImportApiResponse | null>(null);
   const [busy, setBusy] = useState<"preview" | "commit" | null>(null);
 
+  const availableSubLevels = countInfo?.availableSubLevels ?? [];
+
   useEffect(() => {
     if (tab !== "export") return;
     const controller = new AbortController();
-    const sp = new URLSearchParams({ level, onlyIncomplete: String(onlyIncomplete), countOnly: "1" });
-    if (subLevel.trim()) sp.set("subLevel", subLevel.trim());
+    const sp = buildExportQuery(level, onlyIncomplete, subFrom, subTo, { countOnly: "1" });
 
-    const rafId = window.requestAnimationFrame(() => setLoadingCount(true));
+    const rafId = window.requestAnimationFrame(() => {
+      setLoadingCount(true);
+      setCountError("");
+    });
     fetch(`/api/admin/kanji/export?${sp.toString()}`, { signal: controller.signal })
-      .then((res) => (res.ok ? (res.json() as Promise<{ totalMatched: number; totalInScope: number }>) : null))
-      .then((data) => {
-        if (data) setCountInfo(data);
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return (await res.json()) as { totalMatched: number; totalInScope: number; availableSubLevels?: number[] };
       })
-      .catch(() => {})
+      .then((data) => setCountInfo(data))
+      .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
+        setCountInfo(null);
+        setCountError(err instanceof Error ? err.message : "Gagal");
+      })
       .finally(() => {
         if (!controller.signal.aborted) setLoadingCount(false);
       });
@@ -76,16 +106,20 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
       window.cancelAnimationFrame(rafId);
       controller.abort();
     };
-  }, [tab, level, subLevel, onlyIncomplete]);
+  }, [tab, level, subFrom, subTo, onlyIncomplete]);
 
   function buildExportHref() {
-    const sp = new URLSearchParams({ level, onlyIncomplete: String(onlyIncomplete) });
-    if (subLevel.trim()) sp.set("subLevel", subLevel.trim());
-    return `/api/admin/kanji/export?${sp.toString()}`;
+    return `/api/admin/kanji/export?${buildExportQuery(level, onlyIncomplete, subFrom, subTo).toString()}`;
+  }
+
+  function subRangeLabel() {
+    if (level === "all" || (!subFrom && !subTo)) return "";
+    if (subFrom && subFrom === subTo) return ` Sub ${subFrom}`;
+    return ` Sub ${subFrom || "awal"}–${subTo || "akhir"}`;
   }
 
   async function handleCopyPrompt() {
-    const label = level === "all" ? "Semua Level" : `JLPT N${level}${subLevel.trim() ? ` Sub ${subLevel.trim()}` : ""}`;
+    const label = level === "all" ? "Semua Level" : `JLPT N${level}${subRangeLabel()}`;
     try {
       await navigator.clipboard.writeText(buildKanjiEnrichmentPrompt(label));
       showToast("Prompt AI untuk CSV disalin!", "success");
@@ -199,12 +233,16 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
                 <code className="px-1 py-0.5 rounded bg-card-muted text-[11px]">vocabJson</code>. Link audio lama sengaja tidak diekspor agar aman saat diedit AI.
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-text-muted mb-1">Level JLPT</label>
                   <select
                     value={level}
-                    onChange={(e) => setLevel(e.target.value)}
+                    onChange={(e) => {
+                      setLevel(e.target.value);
+                      setSubFrom("");
+                      setSubTo("");
+                    }}
                     className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm"
                   >
                     <option value="all">Semua Level (N5–N1)</option>
@@ -217,15 +255,47 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-text-muted mb-1">Sub-Level (Opsional)</label>
-                  <input
-                    type="number"
-                    min={1}
-                    placeholder="Semua sub-level"
-                    value={subLevel}
-                    onChange={(e) => setSubLevel(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm"
-                  />
+                  <label htmlFor="csv-sub-from" className="block text-xs font-bold text-text-muted mb-1">Dari Sub-Level</label>
+                  <select
+                    id="csv-sub-from"
+                    value={subFrom}
+                    disabled={level === "all"}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setSubFrom(v);
+                      if (v && subTo && Number(subTo) < Number(v)) setSubTo(v);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm disabled:opacity-50"
+                  >
+                    <option value="">{level === "all" ? "Pilih level dulu" : "Awal"}</option>
+                    {availableSubLevels.map((s) => (
+                      <option key={s} value={String(s)}>
+                        Sub {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label htmlFor="csv-sub-to" className="block text-xs font-bold text-text-muted mb-1">Sampai Sub-Level</label>
+                  <select
+                    id="csv-sub-to"
+                    value={subTo}
+                    disabled={level === "all"}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      setSubTo(v);
+                      if (v && subFrom && Number(subFrom) > Number(v)) setSubFrom(v);
+                    }}
+                    className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface text-sm disabled:opacity-50"
+                  >
+                    <option value="">{level === "all" ? "Pilih level dulu" : "Akhir"}</option>
+                    {availableSubLevels.map((s) => (
+                      <option key={s} value={String(s)}>
+                        Sub {s}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
 
@@ -245,10 +315,16 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
               </label>
 
               <div className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-card-muted/30 border border-border-color text-xs">
-                <span className="text-text-muted">Kanji siap diekspor:</span>
+                <span className="text-text-muted">Kanji siap diekspor{subRangeLabel() ? ` (N${level}${subRangeLabel()})` : ""}:</span>
                 <span className="font-bold text-text-main flex items-center gap-1.5">
                   {loadingCount && <Loader2 size={13} className="animate-spin text-[#800020]" />}
-                  {countInfo ? `${countInfo.totalMatched} dari ${countInfo.totalInScope} kanji` : "Menghitung..."}
+                  {countError ? (
+                    <span className="text-error">Gagal memuat ({countError})</span>
+                  ) : countInfo ? (
+                    `${countInfo.totalMatched} dari ${countInfo.totalInScope} kanji`
+                  ) : (
+                    "Menghitung..."
+                  )}
                 </span>
               </div>
 
