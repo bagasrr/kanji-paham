@@ -993,3 +993,22 @@
   - `python3 -m json.tool vercel.json` — exit 0.
   - `yaml.safe_load('.github/workflows/deploy-production.yml')` — `YAML_OK`.
   - `npm run lint`, `npx next typegen`, `npx tsc --noEmit` — exit 0 (0 errors/warnings).
+
+## 2026-11-30 — Proposed Plan: Switch Supabase & ElevenLabs MCP to Official Terminal CLIs
+
+### Findings
+- `/Users/bagasrr/.gemini/config/mcp_config.json` had `supabase` MCP configured (`project_ref=wgjjzjdudrlszbeqsift`), while ElevenLabs MCP was not configured. Neither `supabase` CLI nor `elevenlabs` CLI was installed on macOS yet.
+
+### Proposed Plan & User Approval
+- Remove `supabase` from `~/.gemini/config/mcp_config.json`, install official `supabase/tap/supabase` and `elevenlabs/tap/elevenlabs` CLIs via Homebrew, update `AGENTS.md` Rule 14 + add Rule 15 (CLI-first), and add a global CLI-first rule in `~/.gemini/GEMINI.md`.
+- User confirmed: `"oke gas jalankan, dna juga jadikan global"`.
+
+### Implementation & Completion Report
+- **What was implemented:**
+  - Removed `supabase` MCP server from `~/.gemini/config/mcp_config.json` (`{ "mcpServers": {} }`).
+  - Installed `/opt/homebrew/bin/supabase` (`3.4.0`) and `/opt/homebrew/bin/elevenlabs` (`1.14.2`) via Homebrew.
+  - Added global rule to `~/.gemini/GEMINI.md` and updated `AGENTS.md` (Rule 14 & Rule 15) to prefer official `supabase` and `elevenlabs` terminal CLIs instead of MCP servers.
+- **Checks Executed & Results:**
+  - `python3 -m json.tool ~/.gemini/config/mcp_config.json` — `MCP_JSON_OK` (exit 0).
+  - `which supabase && supabase --version` — `/opt/homebrew/bin/supabase` (`3.4.0`, exit 0).
+  - `which elevenlabs && elevenlabs --version` — `/opt/homebrew/bin/elevenlabs` (`elevenlabs 1.14.2`, exit 0).
