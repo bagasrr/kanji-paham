@@ -456,9 +456,9 @@
     "semantic_hash": "fe0315865b775138528adc546ae91a25"
   },
   "docs/task.md": {
-    "mtime": 1795996852.018974,
-    "seen": 1795996863.286655,
-    "ast_hash": "861e4868cb938c03260897864c98142c",
+    "mtime": 1796044929.946083,
+    "seen": 1796044939.911659,
+    "ast_hash": "8b9fece79ea510f350499eb26e0646cc",
     "semantic_hash": ""
   },
   "src/app/icon.png": {
@@ -492,15 +492,15 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795995513.6159225,
-    "seen": 1795996863.2864158,
-    "ast_hash": "90e3f0c1941c947aaf40efbe726829df",
+    "mtime": 1796042362.6181304,
+    "seen": 1796043534.0869372,
+    "ast_hash": "5c784287ac5f0dc39075d3cb1e4d0b78",
     "semantic_hash": ""
   },
   "log.md": {
-    "mtime": 1795996853.4640548,
-    "seen": 1795996863.286656,
-    "ast_hash": "a76c745e8318c469c0e1816b7e82d824",
+    "mtime": 1796044932.4862146,
+    "seen": 1796044939.91166,
+    "ast_hash": "5a8df7c2b3458b0044a5500dbe74eba7",
     "semantic_hash": ""
   },
   "src/data/ATTRIBUTION.md": {
@@ -828,9 +828,9 @@
     "semantic_hash": ""
   },
   "src/app/api/admin/kanji/export/route.ts": {
-    "mtime": 1795995513.7120936,
-    "seen": 1795996863.2852778,
-    "ast_hash": "cef57ac2070b864a5ae8362e71627d50",
+    "mtime": 1796044289.0902889,
+    "seen": 1796044939.9045,
+    "ast_hash": "709e22cac6158faa8e562004ace81e41",
     "semantic_hash": ""
   },
   "src/app/api/admin/kanji/import/route.ts": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "src/components/KanjiCsvModal.tsx": {
-    "mtime": 1795995513.760758,
-    "seen": 1795996863.286023,
-    "ast_hash": "2fb98b591ec2df9274645f2a9a8e0084",
+    "mtime": 1796044340.7292078,
+    "seen": 1796044939.909298,
+    "ast_hash": "24857699fc9b86362d63818c696a359e",
     "semantic_hash": ""
   },
   "src/lib/kanji-csv.ts": {
@@ -852,14 +852,14 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy-production.yml": {
-    "mtime": 1795996827.7900414,
-    "seen": 1795996863.285074,
+    "mtime": 1795997047.1512089,
+    "seen": 1796043534.0806751,
     "ast_hash": "0e4cd30bb114e53353fec5537c66f397",
     "semantic_hash": ""
   },
   "vercel.json": {
-    "mtime": 1795996770.6521158,
-    "seen": 1795996863.2864141,
+    "mtime": 1795997047.1904876,
+    "seen": 1796043534.086936,
     "ast_hash": "fc42c300c471819f445928b1dc4972b0",
     "semantic_hash": ""
   },

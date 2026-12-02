@@ -993,3 +993,46 @@
   - `python3 -m json.tool vercel.json` — exit 0.
   - `yaml.safe_load('.github/workflows/deploy-production.yml')` — `YAML_OK`.
   - `npm run lint`, `npx next typegen`, `npx tsc --noEmit` — exit 0 (0 errors/warnings).
+
+## 2026-11-30 — Proposed Plan: Switch Supabase & ElevenLabs MCP to Official Terminal CLIs
+
+### Findings
+- `/Users/bagasrr/.gemini/config/mcp_config.json` had `supabase` MCP configured (`project_ref=wgjjzjdudrlszbeqsift`), while ElevenLabs MCP was not configured. Neither `supabase` CLI nor `elevenlabs` CLI was installed on macOS yet.
+
+### Proposed Plan & User Approval
+- Remove `supabase` from `~/.gemini/config/mcp_config.json`, install official `supabase/tap/supabase` and `elevenlabs/tap/elevenlabs` CLIs via Homebrew, update `AGENTS.md` Rule 14 + add Rule 15 (CLI-first), and add a global CLI-first rule in `~/.gemini/GEMINI.md`.
+- User confirmed: `"oke gas jalankan, dna juga jadikan global"`.
+
+### Implementation & Completion Report
+- **What was implemented:**
+  - Removed `supabase` MCP server from `~/.gemini/config/mcp_config.json` (`{ "mcpServers": {} }`).
+  - Installed `/opt/homebrew/bin/supabase` (`3.4.0`) and `/opt/homebrew/bin/elevenlabs` (`1.14.2`) via Homebrew.
+  - Added global rule to `~/.gemini/GEMINI.md` and updated `AGENTS.md` (Rule 14 & Rule 15) to prefer official `supabase` and `elevenlabs` terminal CLIs instead of MCP servers.
+- **Checks Executed & Results:**
+  - `python3 -m json.tool ~/.gemini/config/mcp_config.json` — `MCP_JSON_OK` (exit 0).
+  - `which supabase && supabase --version` — `/opt/homebrew/bin/supabase` (`3.4.0`, exit 0).
+  - `which elevenlabs && elevenlabs --version` — `/opt/homebrew/bin/elevenlabs` (`elevenlabs 1.14.2`, exit 0).
+
+---
+
+## 2026-11-30 — Task 18.4: Sub-Level Range Export (`subLevelFrom`–`subLevelTo`), Fix Dev Server 404, & Verification
+
+### Findings & Continuation Context
+- Continued unfinished task from previous session (`18de33da-89f4-46ff-94ca-dba88be92fbe`):
+  - Root cause of `404` on `GET /api/admin/kanji/export?...` at `localhost:3001`: stale Turbopack cache in the long-running `next dev` process after `next build` and branch changes.
+  - Partial CSV import (`POST /api/admin/kanji/import`) already scopes updates strictly to characters present in the uploaded CSV (`where: { character: { in: chars } }`) using non-destructive merge rules.
+  - Previous session committed pending rule docs (`180d1d8`) and implemented sub-level range filtering in `src/app/api/admin/kanji/export/route.ts` and `src/components/KanjiCsvModal.tsx`, then stopped the stale dev server before completing build, dev restart, Playwright verification, and doc/graph updates.
+
+### Implementation & Completion Report (18.4)
+- **What was implemented:**
+  - `src/app/api/admin/kanji/export/route.ts`: Added `subLevelFrom` / `subLevelTo` query parameter support (keeping `subLevel` backward compatibility, swapping inverted ranges, ignoring range when `level=all`), added `availableSubLevels` to `countOnly=1` JSON response, and formatted range filename slugs (e.g., `kanji-n4-sub1-5-incomplete.csv`).
+  - `src/components/KanjiCsvModal.tsx`: Replaced single sub-level numeric input with paired **Dari Sub-Level** (`#csv-sub-from`) and **Sampai Sub-Level** (`#csv-sub-to`) `<select>` dropdowns populated dynamically from `availableSubLevels`, plus `countError` state display and shared `buildExportQuery()` helper.
+  - Restarted `next dev -p 3001` cleanly after clearing `.next/dev`.
+- **Verification & Checks Executed (all passing):**
+  - `npm run lint`, `npx next typegen`, `npx tsc --noEmit`, `npx next build --webpack` — exit 0 (`0` errors/warnings).
+  - Unauthenticated HTTP check (`http://localhost:3001/api/admin/kanji/export?level=4&onlyIncomplete=true&countOnly=1&subLevel=8` and `subLevelFrom=1&subLevelTo=5`): `401 Unauthorized` JSON (no longer `404`).
+  - Playwright E2E (`msedge`, `1280×800` & `390×844` on `http://localhost:3001` with temporary `ADMIN` user cleaned up afterwards):
+    - Authenticated `subLevel=8` backward-compat check returned `200` (`totalMatched: 10`, `totalInScope: 10`, `availableSubLevels: [1..17]`).
+    - Selected `JLPT N4` + `Sub 1` to `Sub 5` in `KanjiCsvModal`: returned `200` (`totalMatched: 50`, `totalInScope: 50`), downloaded `kanji-n4-sub1-5-incomplete.csv` (`hasBom: true`, `51` lines = 1 header + 50 rows, `117,918` bytes).
+    - Mobile (`390×844`): `0` horizontal overflow, `0` console errors, `0` page errors (`PLAYWRIGHT_CSV_RANGE_PASSED`).
+  - Updated `docs/task.md` (`18.4` checked) and `graphify-out/` via `graphify update .`.
