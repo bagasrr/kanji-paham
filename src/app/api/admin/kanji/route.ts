@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { revalidateTag } from 'next/cache'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { kanjiToSvgFilename } from '@/lib/kanji'
+import { kanjiToSvgFilename, resolveLevelAndSubLevel } from '@/lib/kanji'
 import { normalizeDokkaiLimit, normalizeDokkaiPage } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -19,19 +19,23 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url)
   const levelParam = searchParams.get('level')
+  const subLevelIdParam = searchParams.get('subLevelId')
   const q = (searchParams.get('q') ?? '').trim()
   const page = normalizeDokkaiPage(searchParams.get('page'))
   const limit = normalizeDokkaiLimit(searchParams.get('limit'))
 
   const jlpt = levelParam && levelParam !== 'all' ? parseInt(levelParam, 10) : undefined
+  const subLevelId = subLevelIdParam && subLevelIdParam !== 'all' ? parseInt(subLevelIdParam, 10) : undefined
 
   const where = {
     ...(jlpt && jlpt >= 1 && jlpt <= 5 ? { jlpt } : {}),
+    ...(subLevelId && subLevelId > 0 ? { subLevelId } : {}),
     ...(q
       ? {
           OR: [
             { character: { contains: q } },
             { keyword: { contains: q, mode: 'insensitive' as const } },
+            { keyword_id: { contains: q, mode: 'insensitive' as const } },
             { meanings: { has: q } },
             { meanings_id: { has: q } },
           ],
@@ -42,6 +46,9 @@ export async function GET(request: NextRequest) {
   const [kanjis, total] = await Promise.all([
     prisma.kanji.findMany({
       where,
+      include: {
+        subLevelRef: { select: { id: true, number: true, title: true, title_id: true } },
+      },
       orderBy: [{ jlpt: 'desc' }, { subLevel: 'asc' }, { freq: 'asc' }],
       skip: (page - 1) * limit,
       take: limit,
@@ -69,6 +76,8 @@ export async function POST(request: NextRequest) {
     strokes?: number
     jlpt?: number
     subLevel?: number
+    levelId?: number
+    subLevelId?: number
     meanings?: string[]
     meanings_id?: string[]
     readings_on?: string[]
@@ -89,12 +98,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Kanji sudah terdaftar di database' }, { status: 409 })
   }
 
+  const resolved = await resolveLevelAndSubLevel({
+    levelId: body.levelId,
+    subLevelId: body.subLevelId,
+    jlpt: body.jlpt,
+    subLevel: body.subLevel,
+  })
+
   const created = await prisma.kanji.create({
     data: {
       character,
       strokes: Number(body.strokes) || 1,
-      jlpt: Math.min(5, Math.max(1, Number(body.jlpt) || 5)),
-      subLevel: Math.max(1, Number(body.subLevel) || 1),
+      jlpt: resolved.jlpt,
+      subLevel: resolved.subLevel,
+      levelId: resolved.levelId,
+      subLevelId: resolved.subLevelId,
       meanings: body.meanings ?? [],
       meanings_id: body.meanings_id ?? [],
       readings_on: body.readings_on ?? [],
@@ -108,5 +126,6 @@ export async function POST(request: NextRequest) {
   })
 
   revalidateTag('kanji', { expire: 0 })
+  revalidateTag('levels', { expire: 0 })
   return NextResponse.json({ kanji: created }, { status: 201 })
 }

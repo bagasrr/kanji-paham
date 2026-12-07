@@ -23,6 +23,7 @@ export interface VocabExample {
 }
 
 export interface KanjiVocab {
+  id?: string;
   word: string;
   reading: string;
   meanings: string[];
@@ -31,6 +32,54 @@ export interface KanjiVocab {
   mnemonic_id?: string;
   audioUrl?: string;
   examples?: VocabExample[];
+  /** Lightweight metadata for lazy-loading examples & mnemonic in KanjiCard */
+  hasExtras?: boolean;
+  exampleCount?: number;
+}
+
+export interface VocabExtrasPayload {
+  id: string;
+  mnemonic?: string;
+  mnemonic_id?: string;
+  examples?: VocabExample[];
+}
+
+export interface LevelItem {
+  id: number;
+  label: string;
+  title: string;
+  title_id?: string;
+  description?: string;
+  description_id?: string;
+  sortOrder: number;
+  kanjiCount?: number;
+  subLevelCount?: number;
+}
+
+export interface SubLevelItem {
+  id: number;
+  levelId: number;
+  number: number;
+  title: string;
+  title_id?: string;
+  description?: string;
+  description_id?: string;
+  sortOrder: number;
+  kanjiCount?: number;
+}
+
+export interface KanjiGridItem {
+  character: string;
+  strokes: number;
+  jlpt: number;
+  subLevel: number;
+  levelId?: number;
+  subLevelId?: number;
+  freq: number | null;
+  meanings: string[];
+  meanings_id?: string[];
+  readings_on: string[];
+  readings_kun: string[];
 }
 
 export interface KanjiEntry {
@@ -136,9 +185,18 @@ export function buildDokkaiSlug(id: string, title: string): string {
   return slug ? `${slug}-${cleanId}` : encodeURIComponent(cleanId);
 }
 
+export interface DokkaiListItem {
+  id: string;
+  kind: "short" | "medium" | "info" | "long" | string;
+  title: string;
+  title_id?: string;
+  snippet: string;
+  questionCount: number;
+  audioUrl?: string;
+}
+
 export interface DokkaiPaginatedResult {
-  passages: DokkaiPassage[];
-  kanjiMap: Record<string, KanjiReferenceItem>;
+  passages: DokkaiListItem[];
   total: number;
   totalAll: number;
   page: number;

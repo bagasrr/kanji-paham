@@ -3,7 +3,7 @@ import { revalidateTag } from 'next/cache'
 import { Prisma } from '@prisma/client'
 import { requireStaff } from '@/lib/admin'
 import { prisma } from '@/lib/prisma'
-import { kanjiToSvgFilename, toKanjiCsvRecord } from '@/lib/kanji'
+import { kanjiToSvgFilename, resolveLevelAndSubLevel, toKanjiCsvRecord } from '@/lib/kanji'
 import { parseKanjiCsv, planKanjiCsvMerge, type KanjiCsvRecord } from '@/lib/kanji-csv'
 
 export const dynamic = 'force-dynamic'
@@ -109,13 +109,26 @@ export async function POST(request: NextRequest) {
   const createVocabs: Prisma.VocabCreateManyInput[] = []
   const vocabUpdates: Array<(typeof plan.operations)[number]['updateVocabs'][number]> = []
 
+  const subLevelCache = new Map<string, { levelId: number; subLevelId: number; jlpt: number; subLevel: number }>()
+
   for (const op of plan.operations) {
     if (op.action === 'create' && op.createKanji) {
+      const cacheKey = `${op.createKanji.jlpt}:${op.createKanji.subLevel}`
+      let resolved = subLevelCache.get(cacheKey)
+      if (!resolved) {
+        resolved = await resolveLevelAndSubLevel({
+          jlpt: op.createKanji.jlpt,
+          subLevel: op.createKanji.subLevel,
+        })
+        subLevelCache.set(cacheKey, resolved)
+      }
       createKanjis.push({
         character: op.createKanji.character,
         strokes: op.createKanji.strokes,
-        jlpt: op.createKanji.jlpt,
-        subLevel: op.createKanji.subLevel,
+        jlpt: resolved.jlpt,
+        subLevel: resolved.subLevel,
+        levelId: resolved.levelId,
+        subLevelId: resolved.subLevelId,
         meanings: op.createKanji.meanings,
         meanings_id: op.createKanji.meanings_id,
         readings_on: op.createKanji.readings_on,

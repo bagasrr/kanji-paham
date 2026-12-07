@@ -1,11 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Download, Edit3, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ArrowRightLeft, Download, Edit3, Plus, Search, Trash2, Upload, X } from "lucide-react";
 import { AdminKanjiVocabTab, type AdminVocabRow } from "@/components/AdminKanjiVocabTab";
 import { AdminPagination, useAdminUrlPagination } from "@/components/AdminPagination";
 import { KanjiCsvModal } from "@/components/KanjiCsvModal";
 import { useToast } from "@/components/Toast";
+
+interface SubLevelOption {
+  id: number;
+  levelId: number;
+  number: number;
+  title: string;
+  title_id: string | null;
+}
+
+interface LevelOption {
+  id: number;
+  label: string;
+  title: string;
+  title_id: string | null;
+  subLevels: SubLevelOption[];
+}
 
 interface SoundHookItem {
   r: string;
@@ -19,6 +35,9 @@ interface AdminKanjiRow {
   strokes: number;
   jlpt: number;
   subLevel: number;
+  levelId: number;
+  subLevelId: number;
+  subLevelRef?: { id: number; number: number; title: string; title_id: string | null } | null;
   meanings: string[];
   meanings_id: string[];
   readings_on: string[];
@@ -36,6 +55,8 @@ interface KanjiFormState {
   character: string;
   jlpt: number;
   subLevel: number;
+  levelId: number;
+  subLevelId: number;
   strokes: number;
   meanings: string;
   meanings_id: string;
@@ -54,6 +75,8 @@ const EMPTY_FORM: KanjiFormState = {
   character: "",
   jlpt: 5,
   subLevel: 1,
+  levelId: 5,
+  subLevelId: 0,
   strokes: 1,
   meanings: "",
   meanings_id: "",
@@ -79,6 +102,7 @@ export default function AdminKanjiPage() {
   const { showToast } = useToast();
 
   const [kanjis, setKanjis] = useState<AdminKanjiRow[]>([]);
+  const [levels, setLevels] = useState<LevelOption[]>([]);
   const [loading, setLoading] = useState(true);
   const {
     page,
@@ -87,11 +111,17 @@ export default function AdminKanjiPage() {
     setPage,
     setLimit,
     setFilter,
-  } = useAdminUrlPagination({ level: "all", q: "" });
+  } = useAdminUrlPagination({ level: "all", subLevelId: "all", q: "" });
   const levelFilter = filters.level;
+  const subLevelFilter = filters.subLevelId;
   const query = filters.q;
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
+
+  const [selectedChars, setSelectedChars] = useState<string[]>([]);
+  const [bulkLevelId, setBulkLevelId] = useState<number>(5);
+  const [bulkSubLevelId, setBulkSubLevelId] = useState<number>(0);
+  const [bulkMoving, setBulkMoving] = useState(false);
 
   const [modalMode, setModalMode] = useState<"create" | "edit" | null>(null);
   const [modalTab, setModalTab] = useState<"info" | "vocab">("info");
@@ -101,10 +131,42 @@ export default function AdminKanjiPage() {
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [csvModalTab, setCsvModalTab] = useState<"export" | "import" | null>(null);
 
+  useEffect(() => {
+    async function loadLevels() {
+      const res = await fetch("/api/admin/levels");
+      if (!res.ok) return;
+      const data = (await res.json()) as { levels: LevelOption[] };
+      setLevels(data.levels);
+      const defLv = data.levels[0];
+      if (defLv) {
+        setBulkLevelId(defLv.id);
+        setBulkSubLevelId(defLv.subLevels[0]?.id ?? 0);
+      }
+    }
+    void loadLevels();
+  }, []);
+
+  const filterSubOptions = useMemo(() => {
+    if (levelFilter === "all") return [];
+    const id = Number(levelFilter);
+    return levels.find((l) => l.id === id)?.subLevels ?? [];
+  }, [levels, levelFilter]);
+
+  const formSubOptions = useMemo(
+    () => levels.find((l) => l.id === form.levelId)?.subLevels ?? [],
+    [levels, form.levelId]
+  );
+
+  const bulkSubOptions = useMemo(
+    () => levels.find((l) => l.id === bulkLevelId)?.subLevels ?? [],
+    [levels, bulkLevelId]
+  );
+
   const fetchKanjis = useCallback(async () => {
     setLoading(true);
     const params = new URLSearchParams({
       level: levelFilter,
+      subLevelId: levelFilter === "all" ? "all" : subLevelFilter,
       q: query,
       page: String(page),
       limit: String(limit),
@@ -119,9 +181,10 @@ export default function AdminKanjiPage() {
       setKanjis(data.kanjis);
       setTotal(data.total);
       setTotalPages(data.totalPages);
+      setSelectedChars([]);
     }
     setLoading(false);
-  }, [levelFilter, query, page, limit]);
+  }, [levelFilter, subLevelFilter, query, page, limit]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -141,6 +204,8 @@ export default function AdminKanjiPage() {
       character: k.character,
       jlpt: k.jlpt,
       subLevel: k.subLevel,
+      levelId: k.levelId ?? k.jlpt,
+      subLevelId: k.subLevelId ?? 0,
       strokes: k.strokes,
       meanings: k.meanings.join(", "),
       meanings_id: k.meanings_id.join(", "),
@@ -158,7 +223,15 @@ export default function AdminKanjiPage() {
   }, []);
 
   function openCreate() {
-    setForm(EMPTY_FORM);
+    const defLevelId = levelFilter !== "all" ? Number(levelFilter) : 5;
+    const subs = levels.find((l) => l.id === defLevelId)?.subLevels ?? [];
+    setForm({
+      ...EMPTY_FORM,
+      jlpt: defLevelId,
+      levelId: defLevelId,
+      subLevel: subs[0]?.number ?? 1,
+      subLevelId: subs[0]?.id ?? 0,
+    });
     setVocabs([]);
     setModalTab("info");
     setModalMode("create");
@@ -169,6 +242,8 @@ export default function AdminKanjiPage() {
       character: row.character,
       jlpt: row.jlpt,
       subLevel: row.subLevel,
+      levelId: row.levelId ?? row.jlpt,
+      subLevelId: row.subLevelId ?? 0,
       strokes: row.strokes,
       meanings: row.meanings.join(", "),
       meanings_id: row.meanings_id.join(", "),
@@ -195,8 +270,10 @@ export default function AdminKanjiPage() {
 
     const payload = {
       character: form.character.trim(),
-      jlpt: form.jlpt,
+      jlpt: form.levelId,
       subLevel: form.subLevel,
+      levelId: form.levelId,
+      subLevelId: form.subLevelId > 0 ? form.subLevelId : undefined,
       strokes: form.strokes,
       meanings: splitCsv(form.meanings),
       meanings_id: splitCsv(form.meanings_id),
@@ -250,6 +327,29 @@ export default function AdminKanjiPage() {
     }
   }
 
+  async function handleBulkMove() {
+    if (selectedChars.length === 0 || !bulkSubLevelId || bulkMoving) return;
+    setBulkMoving(true);
+    const res = await fetch("/api/admin/sublevels/assign", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        characters: selectedChars,
+        targetSubLevelId: bulkSubLevelId,
+      }),
+    });
+    setBulkMoving(false);
+    if (res.ok) {
+      const data = (await res.json()) as { updatedCount: number };
+      showToast(`${data.updatedCount} kanji dipindahkan ke Sub-Level baru.`, "success");
+      setSelectedChars([]);
+      void fetchKanjis();
+    } else {
+      const err = (await res.json()) as { error?: string };
+      showToast(err.error || "Gagal memindahkan kanji.", "error");
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -279,37 +379,119 @@ export default function AdminKanjiPage() {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setFilter("q", e.target.value, "replace")}
-            placeholder="Cari karakter, arti, atau keyword..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-color bg-surface text-sm text-text-main focus:outline-none focus:border-[#800020]"
-          />
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setFilter("q", e.target.value, "replace")}
+              placeholder="Cari karakter, arti, atau keyword..."
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border-color bg-surface text-sm text-text-main focus:outline-none focus:border-[#800020]"
+            />
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+            {(["all", "5", "4", "3", "2", "1"] as const).map((lvl) => (
+              <button
+                key={lvl}
+                onClick={() => {
+                  setFilter("level", lvl, "push");
+                  setFilter("subLevelId", "all", "replace");
+                }}
+                className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors shrink-0 ${levelFilter === lvl ? "bg-[#800020] text-white border-[#800020]" : "bg-surface border-border-color text-text-muted hover:text-text-main"}`}
+              >
+                {lvl === "all" ? "Semua" : `N${lvl}`}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          {(["all", "5", "4", "3", "2", "1"] as const).map((lvl) => (
-            <button
-              key={lvl}
-              onClick={() => setFilter("level", lvl, "push")}
-              className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors shrink-0 ${levelFilter === lvl ? "bg-[#800020] text-white border-[#800020]" : "bg-surface border-border-color text-text-muted hover:text-text-main"}`}
+
+        {levelFilter !== "all" && filterSubOptions.length > 0 && (
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-bold text-text-muted">Filter Sub-Level:</span>
+            <select
+              value={subLevelFilter}
+              onChange={(e) => setFilter("subLevelId", e.target.value, "push")}
+              className="px-3 py-1.5 rounded-xl border border-border-color bg-surface text-xs font-semibold text-text-main"
             >
-              {lvl === "all" ? "Semua" : `N${lvl}`}
-            </button>
-          ))}
-        </div>
+              <option value="all">Semua Sub-Level N{levelFilter}</option>
+              {filterSubOptions.map((s) => (
+                <option key={s.id} value={String(s.id)}>
+                  Sub {s.number} — {s.title_id || s.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
+
+      {/* Bulk Move Bar */}
+      {selectedChars.length > 0 && (
+        <div className="bg-[#800020]/5 border border-[#800020]/25 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span className="text-xs font-bold text-[#800020] dark:text-[#F28482] flex items-center gap-1.5">
+            <ArrowRightLeft size={14} /> {selectedChars.length} kanji dipilih — Pindah ke:
+          </span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <select
+              value={bulkLevelId}
+              onChange={(e) => {
+                const nextLv = Number(e.target.value);
+                setBulkLevelId(nextLv);
+                const subs = levels.find((l) => l.id === nextLv)?.subLevels ?? [];
+                setBulkSubLevelId(subs[0]?.id ?? 0);
+              }}
+              className="px-2.5 py-1.5 rounded-xl border border-border-color bg-surface text-xs font-semibold"
+            >
+              {levels.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label} — {l.title_id || l.title}
+                </option>
+              ))}
+            </select>
+            <select
+              value={bulkSubLevelId}
+              onChange={(e) => setBulkSubLevelId(Number(e.target.value))}
+              className="px-2.5 py-1.5 rounded-xl border border-border-color bg-surface text-xs font-semibold max-w-[220px]"
+            >
+              {bulkSubOptions.map((s) => (
+                <option key={s.id} value={s.id}>
+                  Sub {s.number} — {s.title_id || s.title}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              disabled={bulkMoving || !bulkSubLevelId}
+              onClick={() => void handleBulkMove()}
+              className="px-3.5 py-1.5 rounded-xl bg-[#800020] hover:bg-[#660019] text-white text-xs font-bold disabled:opacity-40 cursor-pointer"
+            >
+              {bulkMoving ? "Memindahkan..." : "Pindahkan"}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Table */}
       <div className="bg-surface rounded-2xl border border-border-color max-h-[65vh] overflow-auto shadow-sm">
-        <table className="w-full text-left border-collapse min-w-[640px]">
+        <table className="w-full text-left border-collapse min-w-[680px]">
           <thead className="sticky top-0 z-10 bg-card-muted shadow-[0_1px_0_0_var(--border)]">
             <tr className="text-text-muted text-xs uppercase tracking-wider">
+              <th className="p-4 font-bold border-b border-border-color w-10">
+                <input
+                  type="checkbox"
+                  aria-label="Pilih semua kanji di halaman"
+                  checked={kanjis.length > 0 && selectedChars.length === kanjis.length}
+                  onChange={() =>
+                    setSelectedChars(
+                      selectedChars.length === kanjis.length ? [] : kanjis.map((k) => k.character)
+                    )
+                  }
+                  className="accent-[#800020]"
+                />
+              </th>
               <th className="p-4 font-bold border-b border-border-color">Kanji</th>
-              <th className="p-4 font-bold border-b border-border-color">Level</th>
+              <th className="p-4 font-bold border-b border-border-color">Level &amp; Sub</th>
               <th className="p-4 font-bold border-b border-border-color">Arti (ID / EN)</th>
               <th className="p-4 font-bold border-b border-border-color">Bacaan</th>
               <th className="p-4 font-bold border-b border-border-color text-right">Aksi</th>
@@ -318,46 +500,66 @@ export default function AdminKanjiPage() {
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-text-muted text-sm">
+                <td colSpan={6} className="p-8 text-center text-text-muted text-sm">
                   Memuat data kanji...
                 </td>
               </tr>
             ) : kanjis.length === 0 ? (
               <tr>
-                <td colSpan={5} className="p-8 text-center text-text-muted text-sm">
+                <td colSpan={6} className="p-8 text-center text-text-muted text-sm">
                   Tidak ada kanji ditemukan.
                 </td>
               </tr>
             ) : (
-              kanjis.map((k) => (
-                <tr key={k.character} className="hover:bg-card-muted/25 transition-colors">
-                  <td className="p-4 border-b border-border-color">
-                    <span className="text-3xl font-bold text-text-main font-jp">{k.character}</span>
-                  </td>
-                  <td className="p-4 border-b border-border-color text-xs">
-                    <span className="px-2 py-0.5 rounded-md bg-[#800020]/10 text-[#800020] dark:text-[#F28482] font-bold">N{k.jlpt}</span>
-                    <span className="block text-text-subtle mt-1">
-                      Sub {k.subLevel} · {k.strokes} str
-                    </span>
-                  </td>
-                  <td className="p-4 border-b border-border-color text-sm">
-                    <p className="font-semibold text-text-main capitalize">{k.meanings_id.length > 0 ? k.meanings_id.join(", ") : k.meanings.join(", ")}</p>
-                    {k.keyword && <span className="text-xs text-text-muted">Keyword: {k.keyword}</span>}
-                  </td>
-                  <td className="p-4 border-b border-border-color text-xs text-text-muted font-jp">
-                    <div>On: {k.readings_on.join("、") || "-"}</div>
-                    <div>Kun: {k.readings_kun.join("、") || "-"}</div>
-                  </td>
-                  <td className="p-4 border-b border-border-color text-right whitespace-nowrap">
-                    <button onClick={() => openEdit(k)} className="p-2 text-[#800020] dark:text-[#F28482] hover:bg-[#800020]/10 rounded-lg transition-colors inline-flex mr-1" aria-label={`Edit ${k.character}`}>
-                      <Edit3 size={17} />
-                    </button>
-                    <button onClick={() => setDeleteTarget(k.character)} className="p-2 text-error hover:bg-error/10 rounded-lg transition-colors inline-flex" aria-label={`Hapus ${k.character}`}>
-                      <Trash2 size={17} />
-                    </button>
-                  </td>
-                </tr>
-              ))
+              kanjis.map((k) => {
+                const isSelected = selectedChars.includes(k.character);
+                const subTitle = k.subLevelRef?.title_id || k.subLevelRef?.title;
+                return (
+                  <tr key={k.character} className={`hover:bg-card-muted/25 transition-colors ${isSelected ? "bg-primary/5" : ""}`}>
+                    <td className="p-4 border-b border-border-color">
+                      <input
+                        type="checkbox"
+                        aria-label={`Pilih ${k.character}`}
+                        checked={isSelected}
+                        onChange={() =>
+                          setSelectedChars((prev) =>
+                            prev.includes(k.character)
+                              ? prev.filter((c) => c !== k.character)
+                              : [...prev, k.character]
+                          )
+                        }
+                        className="accent-[#800020]"
+                      />
+                    </td>
+                    <td className="p-4 border-b border-border-color">
+                      <span className="text-3xl font-bold text-text-main font-jp">{k.character}</span>
+                    </td>
+                    <td className="p-4 border-b border-border-color text-xs">
+                      <span className="px-2 py-0.5 rounded-md bg-[#800020]/10 text-[#800020] dark:text-[#F28482] font-bold">N{k.jlpt}</span>
+                      <span className="block text-text-subtle mt-1">
+                        Sub {k.subLevel} · {k.strokes} str
+                      </span>
+                      {subTitle && <span className="block text-[11px] text-text-muted truncate max-w-[140px]">{subTitle}</span>}
+                    </td>
+                    <td className="p-4 border-b border-border-color text-sm">
+                      <p className="font-semibold text-text-main capitalize">{k.meanings_id.length > 0 ? k.meanings_id.join(", ") : k.meanings.join(", ")}</p>
+                      {k.keyword && <span className="text-xs text-text-muted">Keyword: {k.keyword}</span>}
+                    </td>
+                    <td className="p-4 border-b border-border-color text-xs text-text-muted font-jp">
+                      <div>On: {k.readings_on.join("、") || "-"}</div>
+                      <div>Kun: {k.readings_kun.join("、") || "-"}</div>
+                    </td>
+                    <td className="p-4 border-b border-border-color text-right whitespace-nowrap">
+                      <button onClick={() => openEdit(k)} className="p-2 text-[#800020] dark:text-[#F28482] hover:bg-[#800020]/10 rounded-lg transition-colors inline-flex mr-1" aria-label={`Edit ${k.character}`}>
+                        <Edit3 size={17} />
+                      </button>
+                      <button onClick={() => setDeleteTarget(k.character)} className="p-2 text-error hover:bg-error/10 rounded-lg transition-colors inline-flex" aria-label={`Hapus ${k.character}`}>
+                        <Trash2 size={17} />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -421,18 +623,66 @@ export default function AdminKanjiPage() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-text-muted mb-1">JLPT</label>
-                      <select value={form.jlpt} onChange={(e) => setForm({ ...form, jlpt: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface">
-                        {[5, 4, 3, 2, 1].map((l) => (
-                          <option key={l} value={l}>
-                            N{l}
-                          </option>
-                        ))}
+                      <label className="block text-xs font-bold text-text-muted mb-1">Level (JLPT)</label>
+                      <select
+                        value={form.levelId}
+                        onChange={(e) => {
+                          const nextLv = Number(e.target.value);
+                          const subs = levels.find((l) => l.id === nextLv)?.subLevels ?? [];
+                          setForm({
+                            ...form,
+                            jlpt: nextLv,
+                            levelId: nextLv,
+                            subLevelId: subs[0]?.id ?? 0,
+                            subLevel: subs[0]?.number ?? 1,
+                          });
+                        }}
+                        className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface"
+                      >
+                        {levels.length > 0
+                          ? levels.map((l) => (
+                              <option key={l.id} value={l.id}>
+                                {l.label} — {l.title_id || l.title}
+                              </option>
+                            ))
+                          : [5, 4, 3, 2, 1].map((l) => (
+                              <option key={l} value={l}>
+                                N{l}
+                              </option>
+                            ))}
                       </select>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-text-muted mb-1">SubLevel</label>
-                      <input type="number" min={1} value={form.subLevel} onChange={(e) => setForm({ ...form, subLevel: Number(e.target.value) })} className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface" />
+                      <label className="block text-xs font-bold text-text-muted mb-1">Sub-Level</label>
+                      {formSubOptions.length > 0 ? (
+                        <select
+                          value={form.subLevelId}
+                          onChange={(e) => {
+                            const nextId = Number(e.target.value);
+                            const matched = formSubOptions.find((s) => s.id === nextId);
+                            setForm({
+                              ...form,
+                              subLevelId: nextId,
+                              subLevel: matched?.number ?? form.subLevel,
+                            });
+                          }}
+                          className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface"
+                        >
+                          {formSubOptions.map((s) => (
+                            <option key={s.id} value={s.id}>
+                              Sub {s.number} — {s.title_id || s.title}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          type="number"
+                          min={1}
+                          value={form.subLevel}
+                          onChange={(e) => setForm({ ...form, subLevel: Number(e.target.value), subLevelId: 0 })}
+                          className="w-full px-3 py-2 rounded-xl border border-border-color bg-surface"
+                        />
+                      )}
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-text-muted mb-1">Strokes</label>

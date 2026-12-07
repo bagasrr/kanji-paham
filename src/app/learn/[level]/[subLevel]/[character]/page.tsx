@@ -1,10 +1,9 @@
 import { notFound } from 'next/navigation'
-import { getKanjiBySubLevel } from '@/lib/kanji'
+import { getKanjiDetailLight, getKanjiNavInSubLevel, getSubLevelMeta } from '@/lib/kanji'
 import { KanjiCard } from '@/components/KanjiCard'
 import { KanjiNavigation } from '@/components/KanjiNavigation'
 import Link from 'next/link'
 import { ArrowLeft } from 'lucide-react'
-import { getSubLevelTitle } from '@/lib/categories'
 
 export default async function KanjiDetailPage({
   params,
@@ -16,17 +15,20 @@ export default async function KanjiDetailPage({
   const subLevelNum = parseInt(subLevel, 10)
   const decoded = decodeURIComponent(character)
 
-  // Get kanji within the same subLevel to enable left/right navigation
-  const allInSubLevel = await getKanjiBySubLevel(levelNum, subLevelNum)
-  const index = allInSubLevel.findIndex((k) => k.character === decoded)
-  
-  if (index === -1) notFound()
-  const entry = allInSubLevel[index]
+  const [entry, navChars, subMeta] = await Promise.all([
+    getKanjiDetailLight(decoded),
+    getKanjiNavInSubLevel(levelNum, subLevelNum),
+    getSubLevelMeta(levelNum, subLevelNum),
+  ])
 
-  const prevKanji = index > 0 ? allInSubLevel[index - 1].character : null
-  const nextKanji = index < allInSubLevel.length - 1 ? allInSubLevel[index + 1].character : null
+  const index = navChars.findIndex((c) => c === decoded)
+  if (!entry || index === -1) notFound()
+
+  const prevKanji = index > 0 ? navChars[index - 1] : null
+  const nextKanji = index < navChars.length - 1 ? navChars[index + 1] : null
 
   const baseUrl = `/learn/${level}/${subLevel}`
+  const subTitle = subMeta?.title_id || subMeta?.title || `Bagian ${subLevelNum}`
 
   return (
     <div className="py-4 pb-20">
@@ -34,12 +36,12 @@ export default async function KanjiDetailPage({
         href={baseUrl}
         className="inline-flex items-center gap-2 text-sm text-text-muted mb-6 hover:text-primary transition-colors font-medium bg-surface px-4 py-2 rounded-full border border-border-color shadow-sm"
       >
-        <ArrowLeft size={16} /> Kembali ke {getSubLevelTitle(levelNum, subLevelNum)}
+        <ArrowLeft size={16} /> Kembali ke {subTitle}
       </Link>
-      
+
       <KanjiCard entry={entry} />
 
-      <KanjiNavigation 
+      <KanjiNavigation
         prevUrl={prevKanji ? `${baseUrl}/${encodeURIComponent(prevKanji)}` : undefined}
         nextUrl={nextKanji ? `${baseUrl}/${encodeURIComponent(nextKanji)}` : undefined}
       />

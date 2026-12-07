@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import { getSubLevels } from '@/lib/kanji'
+import { getSubLevelsForLevel } from '@/lib/kanji'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
-import { getSubLevelTitle } from '@/lib/categories'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 
@@ -9,41 +8,53 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
   const { level } = await params
   const levelNum = parseInt(level, 10) as 1 | 2 | 3 | 4 | 5
 
-  const titles: Record<number, string> = { 5: 'Pemula', 4: 'Dasar', 3: 'Menengah', 2: 'Lanjutan', 1: 'Mahir' }
-
-  let subLevels: number[] = []
-  let error = false
-  try {
-    subLevels = await getSubLevels(levelNum)
-  } catch {
-    error = true
+  const fallbackTitles: Record<number, string> = {
+    5: 'Pemula',
+    4: 'Dasar',
+    3: 'Menengah',
+    2: 'Lanjutan',
+    1: 'Mahir',
   }
 
-  const session = await auth()
-  const passedSubLevels = new Set<number>()
+  const [subResult, session] = await Promise.all([
+    getSubLevelsForLevel(levelNum)
+      .then((res) => ({ ...res, hasError: false }))
+      .catch(() => ({ level: null, subLevels: [], hasError: true })),
+    auth(),
+  ])
 
+  const levelMeta = subResult.level
+  const subLevels = subResult.subLevels
+  const error = subResult.hasError
+
+  const passedSubLevels = new Set<number>()
   if (session?.user?.id && !error) {
     const results = await prisma.quizResult.findMany({
       where: { userId: session.user.id, level: levelNum },
-      select: { subLevel: true, score: true, total: true }
+      select: { subLevel: true, score: true, total: true },
     })
-    results.forEach(r => {
-      if (r.total > 0 && (r.score / r.total) >= 0.8) {
+    results.forEach((r) => {
+      if (r.total > 0 && r.score / r.total >= 0.8) {
         passedSubLevels.add(r.subLevel)
       }
     })
   }
+
+  const levelTitle = levelMeta?.title_id || levelMeta?.title || fallbackTitles[levelNum] || `N${level}`
+  const levelLabel = levelMeta?.label || `N${level}`
 
   return (
     <div className="py-2 pb-10">
       <Link href="/learn" className="inline-flex items-center gap-2 text-sm text-text-muted mb-8 hover:text-primary transition-colors font-medium bg-surface px-4 py-2 rounded-full border border-border-color shadow-sm">
         <ArrowLeft size={16} /> Kembali
       </Link>
-      
+
       <div className="mb-10 flex flex-col items-center text-center">
         <span className="text-8xl font-jp text-primary opacity-20 mb-[-40px] select-none">漢字</span>
-        <h1 className="text-3xl md:text-4xl font-bold text-text-main relative z-10">N{level} — {titles[levelNum]}</h1>
-        <p className="text-text-muted mt-3 font-medium">Pilih kategori untuk mulai belajar</p>
+        <h1 className="text-3xl md:text-4xl font-bold text-text-main relative z-10">{levelLabel} — {levelTitle}</h1>
+        <p className="text-text-muted mt-3 font-medium">
+          {levelMeta?.description_id || levelMeta?.description || 'Pilih kategori untuk mulai belajar'}
+        </p>
       </div>
 
       {error ? (
@@ -55,34 +66,36 @@ export default async function LevelPage({ params }: { params: Promise<{ level: s
       ) : (
         <div className="space-y-4 max-w-2xl mx-auto">
           {subLevels.map((sl) => {
-            const isPassed = passedSubLevels.has(sl)
+            const isPassed = passedSubLevels.has(sl.number)
+            const subTitle = sl.title_id || sl.title
             return (
               <Link
-                key={sl}
-                href={`/learn/${level}/${sl}`}
+                key={sl.id}
+                href={`/learn/${level}/${sl.number}`}
                 className={`group flex items-center justify-between p-5 md:p-6 rounded-3xl border transition-all duration-300 ${
-                  isPassed 
-                    ? 'bg-success/5 border-success/30 hover:border-success/60' 
+                  isPassed
+                    ? 'bg-success/5 border-success/30 hover:border-success/60'
                     : 'bg-surface border-border-color hover:shadow-md hover:border-primary/50'
                 }`}
               >
-                <div className="flex items-center gap-5">
-                  <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-2 ${
+                <div className="flex items-center gap-5 min-w-0">
+                  <div className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-lg border-2 shrink-0 ${
                     isPassed ? 'border-success text-success bg-success/10' : 'border-border-color text-text-muted group-hover:border-primary group-hover:text-primary transition-colors'
                   }`}>
-                    {sl}
+                    {sl.number}
                   </div>
-                  <div>
-                    <h3 className="font-bold text-lg text-text-main mb-1 group-hover:text-primary transition-colors">
-                      {getSubLevelTitle(levelNum, sl)}
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-lg text-text-main mb-1 group-hover:text-primary transition-colors truncate">
+                      {subTitle}
                     </h3>
                     <p className={`text-sm font-medium ${isPassed ? 'text-success' : 'text-text-muted'}`}>
                       {isPassed ? 'Sudah Dikuasai' : 'Mulai Belajar'}
+                      {typeof sl.kanjiCount === 'number' ? ` · ${sl.kanjiCount} Kanji` : ''}
                     </p>
                   </div>
                 </div>
-                
-                <div className="pr-2">
+
+                <div className="pr-2 shrink-0">
                   {isPassed ? (
                     <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center text-success">
                       <CheckCircle2 size={24} />

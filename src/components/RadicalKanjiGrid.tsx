@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { pickLocalizedArray, type KanjiEntry, type RadicalEntry } from "@/lib/types";
+import { pickLocalizedArray, type KanjiGridItem, type RadicalEntry } from "@/lib/types";
 import { useLanguage } from "@/components/LanguageProvider";
 import { KanjiMeaning } from "@/components/KanjiMeaning";
 
@@ -17,7 +17,7 @@ const LEVEL_BADGE_COLORS: Record<number, string> = {
 
 interface Props {
   radical: RadicalEntry;
-  kanjis: KanjiEntry[];
+  kanjis: KanjiGridItem[];
 }
 
 export function RadicalKanjiGrid({ radical, kanjis }: Props) {

@@ -93,8 +93,38 @@ model QuizResult {
   @@index([userId, level])
 }
 
+model Level {
+  id             Int        @id // Matches JLPT N-level: 5, 4, 3, 2, 1
+  label          String     // "N5" .. "N1"
+  title          String     // e.g. "Beginner"
+  title_id       String?    // e.g. "Pemula"
+  description    String?
+  description_id String?
+  sortOrder      Int        @default(0)
+  subLevels      SubLevel[]
+  kanjis         Kanji[]
+
+  @@index([sortOrder, id])
+}
+
+model SubLevel {
+  id             Int      @id @default(autoincrement())
+  levelId        Int
+  number         Int
+  title          String
+  title_id       String?
+  description    String?
+  description_id String?
+  sortOrder      Int      @default(0)
+  level          Level    @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  kanjis         Kanji[]
+
+  @@unique([levelId, number])
+  @@index([levelId, sortOrder, number])
+}
+
 model Kanji {
-  character    String   @id
+  character    String    @id
   strokes      Int
   grade        Int?
   freq         Int?
@@ -105,18 +135,25 @@ model Kanji {
   readings_kun String[]
   svgFile      String
   subLevel     Int
+  levelId      Int
+  subLevelId   Int
+  levelRef     Level     @relation(fields: [levelId], references: [id], onDelete: Restrict)
+  subLevelRef  SubLevel  @relation(fields: [subLevelId], references: [id], onDelete: Restrict)
   keyword      String?
   keyword_id   String?
   mnemonic     String?
   mnemonic_id  String?
-  components   String[] @default([])
-  radicals     String[] @default([])
+  components   String[]  @default([])
+  radicals     String[]  @default([])
   soundHooks   Json?
   vocab        Vocab[]
   weakBy       WeakKanji[]
 
   @@index([jlpt, freq])
   @@index([jlpt, subLevel, freq])
+  @@index([levelId])
+  @@index([subLevelId])
+  @@index([levelId, subLevelId, freq])
 }
 
 model Radical {
