@@ -47,7 +47,25 @@ async function seedKanjis(): Promise<void> {
     const kanjis = JSON.parse(fs.readFileSync(jsonPath, "utf8")) as KanjiEntry[];
     console.log(`Processing N${level}: ${kanjis.length} kanji`);
 
+    await prisma.level.upsert({
+      where: { id: level },
+      update: {},
+      create: { id: level, label: `N${level}`, title: `N${level}`, sortOrder: 6 - level },
+    });
+
+    const uniqueSubLevels = Array.from(new Set(kanjis.map((k) => k.subLevel))).sort((a, b) => a - b);
+    const subLevelIdByNum = new Map<number, number>();
+    for (const num of uniqueSubLevels) {
+      const subRow = await prisma.subLevel.upsert({
+        where: { levelId_number: { levelId: level, number: num } },
+        update: {},
+        create: { levelId: level, number: num, title: `Part ${num}`, title_id: `Bagian ${num}`, sortOrder: num },
+      });
+      subLevelIdByNum.set(num, subRow.id);
+    }
+
     await runInBatches(kanjis, BATCH_SIZE, async (k) => {
+      const subLevelId = subLevelIdByNum.get(k.subLevel)!;
       const kanjiData = {
         strokes: k.strokes,
         grade: k.grade,
@@ -59,6 +77,8 @@ async function seedKanjis(): Promise<void> {
         readings_kun: k.readings_kun ?? [],
         svgFile: k.svgFile,
         subLevel: k.subLevel,
+        levelId: k.jlpt,
+        subLevelId,
         keyword: k.keyword ?? null,
         mnemonic: k.mnemonic ?? null,
         components: k.components ?? [],

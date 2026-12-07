@@ -8,7 +8,7 @@
 
 import { useState } from "react";
 import { ChevronDown, Lightbulb, MessageSquareQuote, Volume2, VolumeX } from "lucide-react";
-import type { KanjiEntry } from "@/lib/types";
+import type { KanjiEntry, KanjiVocab, VocabExtrasPayload } from "@/lib/types";
 import { pickLocalized, pickLocalizedArray } from "@/lib/types";
 import { useJapaneseSpeech } from "@/hooks/useJapaneseSpeech";
 import { kanjiSvgPath } from "@/lib/kanji";
@@ -23,9 +23,49 @@ export function KanjiCard({ entry }: Props) {
   const [showFurigana, setShowFurigana] = useState(true);
   const [showMnemonic, setShowMnemonic] = useState(false);
   const [expandedVocabIdx, setExpandedVocabIdx] = useState<number | null>(null);
+  const [loadedExtras, setLoadedExtras] = useState<Record<string, VocabExtrasPayload>>({});
+  const [loadingVocabId, setLoadingVocabId] = useState<string | null>(null);
+  const [extrasError, setExtrasError] = useState<string | null>(null);
   const { speak, stop, isPlaying, isSupported } = useJapaneseSpeech();
   const { lang } = useLanguage();
   const hasMnemonicData = Boolean(entry.mnemonic || (entry.components && entry.components.length > 0) || (entry.soundHooks && entry.soundHooks.length > 0));
+
+  async function handleToggleVocab(idx: number, v: KanjiVocab) {
+    if (expandedVocabIdx === idx) {
+      setExpandedVocabIdx(null);
+      return;
+    }
+
+    setExpandedVocabIdx(idx);
+    setExtrasError(null);
+
+    const needsLazyFetch =
+      Boolean(v.id) &&
+      !loadedExtras[v.id!] &&
+      v.examples === undefined &&
+      v.mnemonic === undefined &&
+      v.mnemonic_id === undefined;
+
+    if (!needsLazyFetch || !v.id) return;
+
+    const vocabId = v.id;
+    setLoadingVocabId(vocabId);
+    try {
+      const res = await fetch(
+        `/api/kanji/${encodeURIComponent(entry.character)}/examples?vocabId=${encodeURIComponent(vocabId)}`
+      );
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = (await res.json()) as { vocabs?: Record<string, VocabExtrasPayload> };
+      const payload = data.vocabs?.[vocabId] ?? { id: vocabId };
+      setLoadedExtras((prev) => ({ ...prev, [vocabId]: payload }));
+    } catch {
+      setExtrasError(vocabId);
+    } finally {
+      setLoadingVocabId((curr) => (curr === vocabId ? null : curr));
+    }
+  }
 
   function handleAudio() {
     if (isPlaying) {
@@ -209,10 +249,23 @@ export function KanjiCard({ entry }: Props) {
             <div className="space-y-3 max-h-[300px] md:max-h-[340px] overflow-y-auto pr-2 scrollbar-thin">
               {entry.vocab && entry.vocab.length > 0 ? (
                 entry.vocab.map((v, i) => {
-                  const hasExtras = Boolean((v.examples && v.examples.length > 0) || v.mnemonic || v.mnemonic_id);
+                  const cached = v.id ? loadedExtras[v.id] : undefined;
+                  const resolvedMnemonic = cached?.mnemonic ?? v.mnemonic;
+                  const resolvedMnemonicId = cached?.mnemonic_id ?? v.mnemonic_id;
+                  const resolvedExamples = cached?.examples ?? v.examples;
+                  const exCount = resolvedExamples?.length ?? v.exampleCount ?? 0;
+                  const hasExtras = Boolean(
+                    v.hasExtras ||
+                      exCount > 0 ||
+                      resolvedMnemonic ||
+                      resolvedMnemonicId
+                  );
                   const isExpanded = expandedVocabIdx === i;
+                  const isLoadingExtras = Boolean(v.id && loadingVocabId === v.id);
+                  const hasError = Boolean(v.id && extrasError === v.id);
+
                   return (
-                    <div key={i} className="rounded-2xl border border-border-color bg-card-muted/20 hover:bg-card-muted/60 transition-colors overflow-hidden">
+                    <div key={v.id ?? i} className="rounded-2xl border border-border-color bg-card-muted/20 hover:bg-card-muted/60 transition-colors overflow-hidden">
                       <div className="flex items-center justify-between p-3 sm:p-3.5 gap-2.5 sm:gap-3.5">
                         {/* 1. Kanji & Furigana */}
                         <div className="shrink-0 min-w-[65px] sm:min-w-[85px] flex items-center justify-start">
@@ -237,7 +290,7 @@ export function KanjiCard({ entry }: Props) {
                           {hasExtras && (
                             <button
                               type="button"
-                              onClick={() => setExpandedVocabIdx(isExpanded ? null : i)}
+                              onClick={() => void handleToggleVocab(i, v)}
                               aria-expanded={isExpanded}
                               title={lang === "id" ? "Contoh kalimat & catatan" : "Example sentences & tip"}
                               className={`px-2 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition-colors cursor-pointer ${
@@ -245,7 +298,7 @@ export function KanjiCard({ entry }: Props) {
                               }`}
                             >
                               <MessageSquareQuote size={12} />
-                              <span className="hidden sm:inline">{v.examples && v.examples.length > 0 ? `${v.examples.length}` : "Tip"}</span>
+                              <span className="hidden sm:inline">{exCount > 0 ? `${exCount}` : "Tip"}</span>
                             </button>
                           )}
 
@@ -268,34 +321,57 @@ export function KanjiCard({ entry }: Props) {
 
                       {hasExtras && isExpanded && (
                         <div className="px-3.5 pb-3.5 pt-2 border-t border-border-color/60 bg-surface/60 space-y-2">
-                          {(v.mnemonic_id || v.mnemonic) && (
-                            <p className="text-xs text-text-main bg-warning/10 border border-warning/20 rounded-xl px-3 py-2 leading-relaxed">
-                              <span className="font-bold text-warning mr-1">Tip:</span>
-                              {pickLocalized(lang, v.mnemonic_id, v.mnemonic)}
-                            </p>
-                          )}
-                          {v.examples?.map((ex, eIdx) => (
-                            <div key={eIdx} className="flex items-start justify-between gap-2 text-xs bg-card-muted/30 rounded-xl px-3 py-2 border border-border-color/50">
-                              <div className="min-w-0 flex-1">
-                                <p className="text-sm text-text-main font-medium leading-loose font-jp">{renderFuriganaText(ex.furigana ?? ex.ja, showFurigana)}</p>
-                                <p className="text-text-muted mt-0.5">{pickLocalized(lang, ex.id, ex.en)}</p>
-                              </div>
-                              {isSupported && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (isPlaying) stop();
-                                    speak(ex.ja, ex.audioUrl);
-                                  }}
-                                  className="w-7 h-7 rounded-full bg-surface border border-border-color hover:border-primary text-primary flex items-center justify-center shrink-0 mt-0.5 cursor-pointer"
-                                  title={lang === "id" ? "Putar kalimat" : "Play sentence"}
-                                  aria-label={lang === "id" ? "Putar kalimat" : "Play sentence"}
-                                >
-                                  <Volume2 size={13} />
-                                </button>
-                              )}
+                          {isLoadingExtras ? (
+                            <div data-testid="vocab-examples-skeleton" className="space-y-2 animate-pulse py-1">
+                              <div className="h-9 rounded-xl bg-card-muted/70 w-full" />
+                              <div className="h-14 rounded-xl bg-card-muted/60 w-full" />
                             </div>
-                          ))}
+                          ) : hasError ? (
+                            <div className="text-xs text-red-600 dark:text-red-400 flex items-center justify-between gap-2 bg-red-500/10 rounded-xl px-3 py-2">
+                              <span>{lang === "id" ? "Gagal memuat contoh kalimat." : "Failed to load examples."}</span>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setExpandedVocabIdx(null);
+                                  void handleToggleVocab(i, v);
+                                }}
+                                className="font-bold underline cursor-pointer"
+                              >
+                                {lang === "id" ? "Coba lagi" : "Retry"}
+                              </button>
+                            </div>
+                          ) : (
+                            <>
+                              {(resolvedMnemonicId || resolvedMnemonic) && (
+                                <p className="text-xs text-text-main bg-warning/10 border border-warning/20 rounded-xl px-3 py-2 leading-relaxed">
+                                  <span className="font-bold text-warning mr-1">Tip:</span>
+                                  {pickLocalized(lang, resolvedMnemonicId, resolvedMnemonic)}
+                                </p>
+                              )}
+                              {resolvedExamples?.map((ex, eIdx) => (
+                                <div key={eIdx} className="flex items-start justify-between gap-2 text-xs bg-card-muted/30 rounded-xl px-3 py-2 border border-border-color/50">
+                                  <div className="min-w-0 flex-1">
+                                    <p className="text-sm text-text-main font-medium leading-loose font-jp">{renderFuriganaText(ex.furigana ?? ex.ja, showFurigana)}</p>
+                                    <p className="text-text-muted mt-0.5">{pickLocalized(lang, ex.id, ex.en)}</p>
+                                  </div>
+                                  {isSupported && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        if (isPlaying) stop();
+                                        speak(ex.ja, ex.audioUrl);
+                                      }}
+                                      className="w-7 h-7 rounded-full bg-surface border border-border-color hover:border-primary text-primary flex items-center justify-center shrink-0 mt-0.5 cursor-pointer"
+                                      title={lang === "id" ? "Putar kalimat" : "Play sentence"}
+                                      aria-label={lang === "id" ? "Putar kalimat" : "Play sentence"}
+                                    >
+                                      <Volume2 size={13} />
+                                    </button>
+                                  )}
+                                </div>
+                              ))}
+                            </>
+                          )}
                         </div>
                       )}
                     </div>

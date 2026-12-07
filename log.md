@@ -1036,3 +1036,115 @@
     - Selected `JLPT N4` + `Sub 1` to `Sub 5` in `KanjiCsvModal`: returned `200` (`totalMatched: 50`, `totalInScope: 50`), downloaded `kanji-n4-sub1-5-incomplete.csv` (`hasBom: true`, `51` lines = 1 header + 50 rows, `117,918` bytes).
     - Mobile (`390×844`): `0` horizontal overflow, `0` console errors, `0` page errors (`PLAYWRIGHT_CSV_RANGE_PASSED`).
   - Updated `docs/task.md` (`18.4` checked) and `graphify-out/` via `graphify update .`.
+
+---
+
+## 2026-12-01 — Proposed Plan 18.5: Exhaust Remaining ElevenLabs Credits (`3,049` Chars) for N4 Audio (`0` Remaining)
+
+### Findings
+- Live ElevenLabs quota check (`elevenlabs user subscription get` & SDK `user.subscription.get()`): **`36,951 / 40,000` used (`3,049` characters remaining)**.
+- Database N4 inventory (`jlpt = 4`, `166` kanji across Sub `1–17`, after recent CSV enrichment):
+  - `1,640` `Vocab` rows total: **`1,425` missing `audioUrl`** (`5,319` reading chars / `3,102` word chars).
+  - `1,877` `Vocab.examples` sentences total: **`1,451` missing `audioUrl`** (`21,575` Japanese chars).
+- Because `3,049` credits cannot cover all `26,894` missing N4 characters (`5,319 + 21,575`), prioritization and Rule 14 emotion-tag trade-off must be confirmed before spending credits.
+
+### Proposed Plan (Awaiting User Approval)
+1. **Execution Scope & Ordering:**
+   - Process missing N4 items ordered by `subLevel ASC, freq ASC, id ASC` using `eleven_v3` (`speed: 0.85`) and preset voices (`female`: `iTqcz0mjbxzCZAfsqojU`, `male`: `XcNp8LNJEAywITl2JzUT`).
+   - Option A (Recommended): Prioritize missing N4 `Vocab` words (`Vocab.audioUrl`), then move to `Vocab.examples` if budget remains (~270 words with Rule 14 tags or ~820 words without tags).
+   - Option B: Complete both `Vocab` words + `Vocab.examples` sub-level by sub-level starting from `Sub 1` (~2–3 sub-levels).
+   - Option C: Prioritize missing N4 `Vocab.examples` sentences only (~130–200 sentences).
+2. **Exact Zero-Credit Finish (`40,000 / 40,000`):**
+   - Monitor live `character_limit - character_count` from ElevenLabs as remaining credits approach `< 40` chars, and select a remaining N4 item (plus contextual tag length) whose exact character count equals `remaining` so **`0` credits remain**.
+3. **Storage, Cache & Verification:**
+   - Upload each MP3 to Supabase Storage (`vocab/...` / `vocab-ex/...`), update PostgreSQL `Vocab` rows incrementally, clear `.next/cache/fetch-cache` / Next cache, verify playback via Playwright, and update `docs/task.md` (`18.5`), `log.md`, and `graphify-out/`.
+- Questions asked to user: (1) choice of priority scope (Option A / B / C); (2) whether to keep `AGENTS.md` Rule 14 contextual inline tags (`[calm]`/`[warmly]`/`[polite]`, fewer items covered) vs pure kana/sentence text (more N4 items covered); (3) final confirmation to spend all `3,049` remaining credits down to `0`.
+
+### User Approval (18.5)
+- User selected:
+  1. **Option A (`Kosakata N4 dulu`):** Prioritize missing N4 `Vocab.audioUrl` starting from `Sub 1` upwards (and continue to `Vocab.examples` if any credits remain).
+  2. **Rule 14 Inline Emotion Tags:** Keep contextual `eleven_v3` inline emotion/pause tags (`[calm]`, `[warmly]`, `[polite]`, `[gentle]`, `[informative]`, `[serious]`) at `speed: 0.85` while keeping stored DB text clean.
+  3. **Exhaust Credits to `0`:** Approved spending all `3,049` remaining characters until `0` credits remain (`40,000 / 40,000`).
+
+### Implementation & Completion Report (18.5)
+- **What was implemented:**
+  - Generated **`685`** new JLPT N4 `Vocab` MP3 clips (`会釈` in Sub 1 through `木工` in Sub 9) using `eleven_v3` (`speed: 0.85`, `stability: 0.5`, `similarityBoost: 0.75`), alternating preset voices `female` (`iTqcz0mjbxzCZAfsqojU`) and `male` (`XcNp8LNJEAywITl2JzUT`), with contextual Rule 14 inline emotion tags (`[calm]`, `[warmly]`, `[polite]`, `[gentle]`, `[informative]`, `[serious]`) while keeping stored DB text clean.
+  - Note on character quota accounting: ElevenLabs started the session at `36,964 / 40,000` (`3,036` remaining), processed 1 verification clip (`会釈` = `5` chars -> `36,969`), 2 header-calibration clips (`合わせる`, `会まる` = `8` chars -> `36,977`), and `682` bulk+endgame clips (`Sub 1`–`Sub 9`) until **`40,000 / 40,000` (`0` credits remaining)**.
+  - Uploaded all MP3 clips to Supabase Storage (`audio/vocab/...mp3`) and updated `Vocab.audioUrl` in PostgreSQL incrementally.
+  - Updated N4 `Vocab` coverage from `218 / 1,640` to **`903 / 1,640`** (**100% complete across Sub-levels 1–8**, plus `45 / 112` in Sub-level 9; `737` N4 `Vocab` rows remain for future quota).
+  - Cleared `.next/cache/fetch-cache`.
+- **Checks Executed & Results:**
+  - `elevenlabs user subscription get`: Confirmed `character_count: 40000`, `character_limit: 40000` (`0` remaining).
+  - `npm run lint` & `npx tsc --noEmit`: Passed (`0` errors, `0` warnings).
+  - Playwright (`msedge`, `http://localhost:3100`, mobile `390×844` & desktop `1280×800`): Verified `/api/kanji?level=4&subLevel=1` (`会釈`) and `/api/kanji?level=4&subLevel=9` (`木工`) return fresh Supabase `audioUrl` values, both MP3 URLs return `HEAD 200` (`audio/mpeg`), clicking play triggers `HTMLAudioElement.play()` with `speechSynthesis.speak = 0`, `0` horizontal overflow, `0` console errors, `0` page errors, and `0` 5xx responses (`PLAYWRIGHT_N4_AUDIO_EXHAUST_VERIFIED`).
+  - `graphify update .`: Updated `graphify-out/` cleanly.
+
+---
+
+## 2026-12-05 — Analisis & Rencana Optimasi Query / Lazy Fetch (`/learn`, `/quiz/dokkai`, `/learn/radicals`)
+
+### Findings (Audit Kode Saat Ini)
+1. **`/learn/[level]` (`src/app/learn/[level]/page.tsx`):**
+   - Belum ada tabel `SubLevel` terpisah (`subLevel` hanya kolom `Int` pada `Kanji` dengan `@@index([jlpt, subLevel, freq])`).
+   - `getSubLevels()` (`src/lib/kanji.ts`) sebenarnya **tidak** men-query `vocab` (hanya `select: { subLevel: true }, distinct: ['subLevel']`), namun `/learn/[level]` terasa lambat karena waterfall berurutan (`await getSubLevels` -> `await auth()` -> `await prisma.quizResult.findMany`) ke remote Supabase PostgreSQL (tanpa paralelisasi `Promise.all` dan `quizResult` uncached).
+2. **`/learn/[level]/[subLevel]` (`src/app/learn/[level]/[subLevel]/page.tsx`) & `/learn/[level]/[subLevel]/quiz`:**
+   - Memanggil `getKanjiBySubLevel()` yang menjalankan `include: { vocab: true }` (menarik semua `vocab`, `mnemonic`, `soundHooks`, `examples` JSON, dan `audioUrl`) padahal grid sub-level hanya merender `character`, `meanings`, `meanings_id`, dan quiz sub-level hanya memakai `character`, `meanings`, `meanings_id`, `readings_on`, `readings_kun`.
+3. **`/learn/[level]/[subLevel]/[character]` (`KanjiDetailPage` + `KanjiCard.tsx`):**
+   - Server Component memanggil `getKanjiBySubLevel()` (mengambil 10 kanji + semua `vocab` & `examples`), lalu mengirim seluruh `vocab[].examples` ke `KanjiCard` sejak awal meski accordion contoh kalimat tertutup (`expandedVocabIdx = null`). File `.mp3` sudah lazy on-click di `useJapaneseSpeech`.
+4. **`/quiz/dokkai` (`DokkaiPage`, `/api/exercises/dokkai`, `DokkaiPractice.tsx`) & `/quiz/dokkai/[slug]` (`DokkaiDetailPage`, `DokkaiReader.tsx`):**
+   - `/quiz/dokkai` memanggil `getAllKanjiReferenceMap()` (**query 2.211 Kanji**) + `getDokkaiPassages()` (**query semua `DokkaiPassage` beserta seluruh `DokkaiQuestion` & `why`/`wrong`/`en`/`translation_id`**), padahal `DokkaiPractice` hanya memakai `id`, `kind`, `title`, `title_id`, `snippet`, dan `questions.length` — `kanjiMap` tidak pernah dipakai di halaman list!
+   - `/quiz/dokkai/[slug]` juga memanggil `getAllKanjiReferenceMap()` (2.211 Kanji) + `getDokkaiPassages()` (semua passage) di SSR awal, padahal tombol **"Referensi Kanji"** masih tertutup (`showKanjiRef = false`).
+5. **`/learn/radicals` & `/learn/radicals/[radical]` (tidak ada rute `/quiz/radikal`, adanya `/learn/radicals`):**
+   - `/learn/radicals/[radical]` memanggil `getKanjiCircleByRadical()` -> `getKanjisByCharacters()` dengan `include: { vocab: true }` untuk semua kanji di radikal tersebut, padahal `RadicalKanjiGrid` hanya menampilkan `character`, `jlpt`, `subLevel`, `meanings`, `meanings_id`.
+   - `/learn/radicals/[radical]/[character]` juga menarik `vocab` seluruh kanji di radikal itu hanya untuk tombol `prev`/`next`.
+
+### Proposed Plan (Awaiting User Approval)
+1. **`/learn/[level]`:** Paralelkan `getSubLevels(levelNum)` + `auth()` dengan `Promise.all` (plus opsi apakah ingin membuat tabel/model `SubLevel` terpisah atau cukup `Promise.all` + cache ringan).
+2. **`/learn/[level]/[subLevel]` & `/quiz`:** Tambah query ringan `getKanjiGridBySubLevel()` (hanya `character`, `meanings`, `meanings_id`, `freq`, `readings_on`, `readings_kun` — **tanpa `include: { vocab: true }`**) untuk grid sub-level & quiz sub-level.
+3. **`/learn/[level]/[subLevel]/[character]` (Contoh Kalimat Lazy Fetch):**
+   - Render awal `KanjiDetailPage` hanya query 1 kanji aktif + `vocab` dasar (`id`, `word`, `reading`, `meanings`, `meanings_id`, `audioUrl`, flag/jumlah `examples` tanpa mengirim payload `examples` JSON).
+   - Buat endpoint ringan `GET /api/kanji/[character]/examples` dan muat `examples` + `examples[].audioUrl` + `Vocab.mnemonic` secara lazy (saat accordion contoh kalimat dibuka atau otomatis post-render sesuai pilihan user).
+4. **`/quiz/dokkai` & `/quiz/dokkai/[slug]`:**
+   - `/quiz/dokkai` & `/api/exercises/dokkai`: Query list ringan saja (SQL `skip`/`take` + `count` + `_count.questions` + `LEFT(text, 80)` atau proyeksi ringan), **hapus `getAllKanjiReferenceMap()` dan `kanjiMap` dari halaman list & API list**, serta tidak memuat `DokkaiQuestion` detail (`why`/`wrong`/`options`).
+   - `/quiz/dokkai/[slug]`: Query hanya 1 `DokkaiPassage` target + `prev/next` ringan (`select: { id, title }`), **hapus `getAllKanjiReferenceMap()` dari SSR**.
+   - Tambah endpoint ringan `GET /api/kanji/reference?chars=...` untuk **lazy fetch Referensi Kanji** di `DokkaiReader` (saat tombol "Referensi Kanji" diklik atau post-render `useEffect`).
+5. **`/learn/radicals` & `/learn/radicals/[radical]`:**
+   - Tambah query ringan `getKanjiGridByCharacters()` (tanpa `include: { vocab: true }`) untuk `/learn/radicals/[radical]` dan navigasi prev/next, serta `getKanjiByCharacter()` untuk detail 1 kanji aktif di `/learn/radicals/[radical]/[character]`.
+- Questions asked to user:
+  1. Untuk **Referensi Kanji** di `/quiz/dokkai/[slug]` dan **Contoh Kalimat** di `KanjiCard`: pilih **Lazy Fetch saat tombol/accordion diklik** (paling hemat, 0 request jika tidak dibuka) atau **Lazy Fetch otomatis setelah halaman selesai render (`useEffect`)**?
+  2. Untuk **`/learn/[level]`**: apakah cukup optimasi paralel `Promise.all` + query ringan pada index `(jlpt, subLevel)` yang sudah ada, atau ingin sekalian tambah tabel `SubLevel` terpisah di Prisma/Supabase?
+  3. Konfirmasi apakah daftar perubahan di atas sudah sesuai untuk langsung dieksekusi.
+
+### User Feedback & Clarification Round
+- User chose:
+  1. **Opsi A (On-click Lazy Fetch + Skeleton):** Lazy fetch saat tombol **Referensi Kanji** / accordion **Contoh Kalimat** diklik, dengan UI skeleton saat loading.
+  2. **Tabel Baru `Level` & `SubLevel` + Relasi FK `Int` pada `Kanji` + Index:** Buat tabel `Level` dan `SubLevel`, tambah kolom integer `levelId` dan `subLevelId` + index pada `Kanji`, serta update Admin Dashboard (form input Level & Sub-Level + fitur manajemen & pengelompokan kanji berdasarkan behaviour kanji).
+- Clarifying questions prepared for final sign-off before DB migration & implementation:
+  1. Sinkronisasi kolom lama `Kanji.jlpt` & `Kanji.subLevel` agar route/CSV/quiz existing tetap kompatibel bersama `levelId` & `subLevelId`.
+  2. Strategi PK `Level` (`id` auto-increment + `code` unik vs `id` langsung).
+  3. Penambahan menu admin `/dashboard/levels` (CRUD `Level`/`SubLevel` + bulk-assign kanji ke sub-level) di samping dropdown relasi pada modal `/dashboard/kanji`.
+
+### User Approval (18.6)
+- User confirmed:
+  1. **Sync legacy `Kanji.jlpt` & `Kanji.subLevel`:** Approved keeping `jlpt` & `subLevel` automatically synced from `Level` / `SubLevel` for full backward compatibility.
+  2. **`Level.id` directly matches JLPT level (`5, 4, 3, 2, 1`):** No auto-increment needed since levels remain N5–N1.
+  3. **Admin `/dashboard/levels` + dropdown in `/dashboard/kanji` + bulk kanji grouping:** Approved ("oke gw acc proposal lu, gas code").
+
+### Implementation & Completion Report (18.6)
+- **Database Schema, Backfill & RLS (`prisma/schema.prisma`, Supabase PostgreSQL):**
+  - Created `Level` (`id: 5..1`, `label`, `title`, `title_id`, `description`, `description_id`, `sortOrder`) and `SubLevel` (`id` serial, `levelId`, `number`, `title`, `title_id`, `description`, `description_id`, `sortOrder`, `@@unique([levelId, number])`, `@@index([levelId, sortOrder, number])`).
+  - Added required `Kanji.levelId` & `Kanji.subLevelId` integer foreign keys (`onDelete: Restrict`) + indexes (`@@index([levelId])`, `@@index([subLevelId])`, `@@index([levelId, subLevelId, freq])`) while keeping legacy `Kanji.jlpt` & `Kanji.subLevel` automatically synced.
+  - Seeded 5 `Level` rows (`N5`–`N1`), 223 `SubLevel` rows (preserving `N5_CATEGORIES` titles for N5 1–8), backfilled all `2,211` `Kanji` rows (`nullCount: 0`), and enabled RLS on `Level` & `SubLevel` (`rowsecurity: true`).
+- **Lean Queries & On-Click Lazy Fetch + Skeletons:**
+  - `src/lib/kanji.ts`, `src/lib/radicals.ts`, `src/app/learn/*`, `src/app/learn/radicals/*`, `src/app/api/kanji/route.ts`: Added `getLevels()`, `getSubLevelsForLevel()`, `getSubLevelMeta()`, `getKanjiGridBySubLevel()` (zero `vocab` join), `getKanjiNavInSubLevel()`, `getKanjiDetailLight()` (omits `examples` JSONB & `Vocab.mnemonic` via SQL `jsonb_array_length` summary), `getKanjiGridByCharacters()` (zero `vocab` join), `getKanjiVocabExtras()`, `getKanjiReferenceByChars()`, and `Promise.all` parallelization on `/learn/[level]`.
+  - `src/lib/exercises.ts`, `src/app/quiz/dokkai/page.tsx`, `src/app/api/exercises/dokkai/route.ts`, `src/app/quiz/dokkai/[slug]/page.tsx`: Replaced full-passage+2.211-kanji queries on `/quiz/dokkai` with lightweight `getDokkaiListIndex()` (`snippet`, `questionCount`, no `kanjiMap`, no `questions`), and updated `/quiz/dokkai/[slug]` to query only the single active passage + lightweight same-kind prev/next index.
+  - Added lazy-fetch endpoints `GET /api/kanji/[character]/examples` & `GET /api/kanji/reference` and wired on-click lazy fetch + `animate-pulse` skeletons + client state caching into `src/components/KanjiCard.tsx` (`vocab-examples-skeleton`) and `src/components/DokkaiReader.tsx` (`kanji-ref-skeleton`).
+- **Admin Dashboard (`/dashboard/levels`, `/dashboard/kanji`, CSV & Seed Sync):**
+  - Added `GET/POST /api/admin/levels`, `PATCH /api/admin/levels/[id]`, `POST /api/admin/sublevels`, `GET/PATCH/DELETE /api/admin/sublevels/[id]`, and `POST /api/admin/sublevels/assign` (bulk assign kanji & sync `levelId`, `subLevelId`, `jlpt`, `subLevel`), plus synced `levelId`/`subLevelId` in `/api/admin/kanji`, `/api/admin/kanji/[character]`, `/api/admin/kanji/import`, and `scripts/seed-db.ts`.
+  - Built `/dashboard/levels` (`src/app/dashboard/levels/page.tsx` + `DashboardSidebar.tsx` link) for Level/Sub-Level CRUD and Kanji grouping (pull kanji by search + multi-select bulk move), and updated `/dashboard/kanji` with dynamic `Level` & `Sub-Level` dropdowns, Sub-Level filter, and bulk-move checkboxes.
+- **Checks Executed & Results (all passing):**
+  - `npx prisma validate`, `npx prisma db push`, `npx prisma generate` (exit 0; `2,211` Kanji backfilled, `0` nulls, RLS enabled on `Level` & `SubLevel`).
+  - `npm run lint`, `npx next typegen`, `npx tsc --noEmit`, `npx next build --webpack` (exit 0, `0` errors/warnings).
+  - Playwright (`msedge`, `http://localhost:3100`, mobile `390×844` & desktop `1280×800`, temporary `ADMIN` cleaned up):
+    - `PLAYWRIGHT_TASK_18_6_PASSED`: verified `/learn`, `/learn/5`, `/learn/5/1`, `KanjiCard` 0 `/examples` calls on initial load -> 1 call on click -> cached on re-open, `/quiz/dokkai` JSON has `snippet`/`questionCount` and no `kanjiMap`/`questions`, `DokkaiReader` 0 `/api/kanji/reference` calls on load -> 1 call on click -> cached on re-open, `/learn/radicals/*`, `/dashboard/levels` SubLevel create+delete, and `/dashboard/kanji` Level/SubLevel dropdowns + bulk select bar.
+    - `SKELETON_MOBILE_RLS_VERIFIED`: verified animated skeletons (`vocab-examples-skeleton`, `kanji-ref-skeleton`) during delayed API responses, `0` mobile overflow on `/dashboard/levels` & `/dashboard/kanji`, and `rowsecurity: true` on `Level` & `SubLevel`.

@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import { getKanjiCircleByRadical } from '@/lib/radicals'
+import { getKanjiDetailLight } from '@/lib/kanji'
 import { KanjiCard } from '@/components/KanjiCard'
 import { KanjiNavigation } from '@/components/KanjiNavigation'
 
@@ -14,13 +15,15 @@ export default async function RadicalKanjiDetailPage({
   const decodedRadical = decodeURIComponent(rawRadical)
   const decodedChar = decodeURIComponent(rawChar)
 
-  const { radical, kanjis } = await getKanjiCircleByRadical(decodedRadical)
-  if (!radical) notFound()
+  const [{ radical, kanjis }, entry] = await Promise.all([
+    getKanjiCircleByRadical(decodedRadical),
+    getKanjiDetailLight(decodedChar),
+  ])
+  if (!radical || !entry) notFound()
 
   const index = kanjis.findIndex((k) => k.character === decodedChar)
   if (index === -1) notFound()
 
-  const entry = kanjis[index]
   const prevKanji = index > 0 ? kanjis[index - 1].character : null
   const nextKanji = index < kanjis.length - 1 ? kanjis[index + 1].character : null
 

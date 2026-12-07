@@ -2,13 +2,13 @@
  * src/lib/radicals.ts
  *
  * Hybrid DB-first / JSON-fallback loaders for Japanese radicals and
- * radical-grouped Kanji circles.
+ * lightweight radical-grouped Kanji circles.
  */
 
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/prisma";
-import { getKanjisByCharacters } from "@/lib/kanji";
-import type { KanjiEntry, RadicalEntry } from "@/lib/types";
+import { getKanjiGridByCharacters } from "@/lib/kanji";
+import type { KanjiGridItem, RadicalEntry } from "@/lib/types";
 
 export const getRadicals = unstable_cache(
   async (): Promise<RadicalEntry[]> => {
@@ -42,15 +42,15 @@ export const getKanjiCircleByRadical = unstable_cache(
     radicalChar: string
   ): Promise<{
     radical: RadicalEntry | null;
-    kanjis: KanjiEntry[];
+    kanjis: KanjiGridItem[];
   }> => {
     const radicals = await getRadicals();
     const radical = radicals.find((r) => r.radical === radicalChar) ?? null;
     if (!radical) return { radical: null, kanjis: [] };
 
-    const kanjis = await getKanjisByCharacters(radical.kanjiChars);
+    const kanjis = await getKanjiGridByCharacters(radical.kanjiChars);
     return { radical, kanjis };
   },
-  ["radical-kanji-circle"],
+  ["radical-kanji-circle-lite"],
   { tags: ["radicals", "kanji"], revalidate: 3600 }
 );

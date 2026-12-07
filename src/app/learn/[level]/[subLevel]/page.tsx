@@ -1,7 +1,6 @@
 import Link from 'next/link'
-import { getKanjiBySubLevel } from '@/lib/kanji'
+import { getKanjiGridBySubLevel, getSubLevelMeta } from '@/lib/kanji'
 import { ArrowLeft, Brain } from 'lucide-react'
-import { getSubLevelTitle } from '@/lib/categories'
 import { KanjiMeaning } from '@/components/KanjiMeaning'
 
 export default async function SubLevelPage({
@@ -13,7 +12,12 @@ export default async function SubLevelPage({
   const levelNum = parseInt(level, 10) as 1 | 2 | 3 | 4 | 5
   const subLevelNum = parseInt(subLevel, 10)
 
-  const kanjis = await getKanjiBySubLevel(levelNum, subLevelNum)
+  const [kanjis, subMeta] = await Promise.all([
+    getKanjiGridBySubLevel(levelNum, subLevelNum),
+    getSubLevelMeta(levelNum, subLevelNum),
+  ])
+
+  const subTitle = subMeta?.title_id || subMeta?.title || `Bagian ${subLevelNum}`
 
   return (
     <div className="py-2 pb-24 relative min-h-screen">
@@ -27,14 +31,11 @@ export default async function SubLevelPage({
         </Link>
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold text-text-main">
-              {getSubLevelTitle(levelNum, subLevelNum)}
-            </h1>
+            <h1 className="text-2xl font-bold text-text-main">{subTitle}</h1>
             <span className="px-3 py-1 rounded-full bg-card-muted text-xs font-bold text-text-muted">
               {kanjis.length} Kanji
             </span>
           </div>
-          {/* Progress bar placeholder */}
           <div className="w-full h-2 bg-card-muted rounded-full overflow-hidden mt-1">
             <div className="h-full bg-primary rounded-full transition-all duration-500" style={{ width: '0%' }} />
           </div>
@@ -50,9 +51,7 @@ export default async function SubLevelPage({
             className="group flex flex-col items-center gap-3 p-6 rounded-3xl border border-border-color bg-surface hover:shadow-lg hover:border-primary hover:-translate-y-1 transition-all duration-300 relative overflow-hidden"
           >
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/0 to-transparent group-hover:via-primary transition-all duration-500"></div>
-            <span
-              className="text-6xl md:text-7xl text-text-main group-hover:text-primary transition-colors font-jp"
-            >
+            <span className="text-6xl md:text-7xl text-text-main group-hover:text-primary transition-colors font-jp">
               {entry.character}
             </span>
             <p className="text-sm font-medium text-text-muted text-center truncate w-full mt-2">

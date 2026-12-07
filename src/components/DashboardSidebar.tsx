@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, BookOpen, FileQuestion, FileText, Languages, LayoutDashboard, Menu, Moon, ShieldCheck, Sun, UserCheck, X } from "lucide-react";
+import { ArrowLeft, BookOpen, FileQuestion, FileText, Languages, Layers, LayoutDashboard, Menu, Moon, ShieldCheck, Sun, UserCheck, X } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
 interface Props {
@@ -20,6 +20,7 @@ export function DashboardSidebar({ role, userName, children }: Props) {
   const navItems = [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
     { href: "/dashboard/kanji", label: "Kanji & Vocab", icon: BookOpen, exact: false },
+    { href: "/dashboard/levels", label: "Level & Sub-Level", icon: Layers, exact: false },
     { href: "/dashboard/dokkai", label: "Latihan Dokkai", icon: FileText, exact: false },
     { href: "/dashboard/vocab-exam", label: "Kosakata Kontekstual", icon: Languages, exact: false },
     { href: "/dashboard/questions", label: "Bank Soal Kustom", icon: FileQuestion, exact: false },

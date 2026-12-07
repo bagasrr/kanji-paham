@@ -359,7 +359,7 @@ export function DokkaiPractice({ initialData, initialKind, initialQuery, initial
               en: p.kind,
               badge: "bg-card-muted text-text-muted",
             };
-            const snippet = p.text.replace(/\s+/g, " ").slice(0, 56);
+            const snippet = p.snippet;
 
             return (
               <Link
@@ -374,7 +374,7 @@ export function DokkaiPractice({ initialData, initialKind, initialQuery, initial
                     <div className="flex items-center gap-1.5">
                       {isDone && <CheckCircle2 size={16} className="text-success" />}
                       <span className="text-[11px] font-semibold text-text-subtle">
-                        {p.questions.length} {isId ? "soal" : "Q"}
+                        {p.questionCount} {isId ? "soal" : "Q"}
                       </span>
                     </div>
                   </div>

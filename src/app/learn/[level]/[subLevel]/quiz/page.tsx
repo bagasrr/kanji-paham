@@ -69,7 +69,7 @@ export default function QuizPage() {
 
   useEffect(() => {
     async function load() {
-      const res = await fetch(`/api/kanji?level=${level}&subLevel=${subLevel}`);
+      const res = await fetch(`/api/kanji?level=${level}&subLevel=${subLevel}&lite=1`);
       if (res.ok) {
         const data = await res.json();
         setEntries(data.kanji);

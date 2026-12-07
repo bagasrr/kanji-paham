@@ -4,7 +4,6 @@ import {
   normalizeDokkaiStatus,
   queryDokkaiPassages,
 } from '@/lib/exercises'
-import { getAllKanjiReferenceMap } from '@/lib/kanji'
 import { DokkaiPractice } from '@/components/DokkaiPractice'
 
 interface Props {
@@ -25,12 +24,14 @@ export default async function DokkaiPage({ searchParams }: Props) {
   const q = (sp.q ?? '').trim()
   const status = normalizeDokkaiStatus(sp.status)
 
-  const allKanjiMap = await getAllKanjiReferenceMap()
   // On initial SSR when status=todo|done, client will re-query with localStorage doneIds
-  const initialData = await queryDokkaiPassages(
-    { page, limit, kind, q, status: 'all' },
-    allKanjiMap
-  )
+  const initialData = await queryDokkaiPassages({
+    page,
+    limit,
+    kind,
+    q,
+    status: 'all',
+  })
 
   return (
     <DokkaiPractice

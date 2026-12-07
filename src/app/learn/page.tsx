@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { ChevronRight, Layers } from "lucide-react";
+import { getLevels } from "@/lib/kanji";
 
-const LEVELS = [
-  { level: 5, label: "N5", title: "Pemula", description: "Mulai perjalanan Kanji-mu", count: 79, color: "#5C946E", emoji: "🌱", gradient: "from-emerald-50 to-green-100" },
-  { level: 4, label: "N4", title: "Dasar", description: "Kanji sehari-hari yang penting", count: 166, color: "#F4A261", emoji: "🌿", gradient: "from-orange-50 to-amber-100" },
-  { level: 3, label: "N3", title: "Menengah", description: "Teks umum & berita sederhana", count: 367, color: "#E9C46A", emoji: "🌸", gradient: "from-yellow-50 to-amber-100" },
-  { level: 2, label: "N2", title: "Lanjutan", description: "Hampir semua konteks bacaan", count: 367, color: "#F28482", emoji: "🌺", gradient: "from-rose-50 to-pink-100" },
-  { level: 1, label: "N1", title: "Mahir", description: "Menguasai Kanji selevel penutur asli", count: 1232, color: "#D62828", emoji: "⛩️", gradient: "from-red-50 to-rose-100" },
-];
+export const dynamic = "force-dynamic";
 
-export default function LearnPage() {
+const LEVEL_STYLES: Record<number, { color: string; emoji: string; gradient: string }> = {
+  5: { color: "#5C946E", emoji: "🌱", gradient: "from-emerald-50 to-green-100" },
+  4: { color: "#F4A261", emoji: "🌿", gradient: "from-orange-50 to-amber-100" },
+  3: { color: "#E9C46A", emoji: "🌸", gradient: "from-yellow-50 to-amber-100" },
+  2: { color: "#F28482", emoji: "🌺", gradient: "from-rose-50 to-pink-100" },
+  1: { color: "#D62828", emoji: "⛩️", gradient: "from-red-50 to-rose-100" },
+};
+
+export default async function LearnPage() {
+  const levels = await getLevels();
+
   return (
     <div className="py-2 pb-10">
       <div className="mb-10 text-center relative z-10">
@@ -39,36 +44,43 @@ export default function LearnPage() {
       </div>
 
       <div className="space-y-6 relative max-w-2xl mx-auto z-10">
-        {LEVELS.map(({ level, label, title, description, count, color, emoji, gradient }) => (
-          <div key={level} className="relative group">
-            <Link href={`/learn/${level}`} className="flex flex-col md:flex-row md:items-center bg-surface border border-border-color rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-              <div
-                className={`w-full md:w-36 py-6 md:py-10 flex flex-col items-center justify-center bg-gradient-to-br ${gradient} dark:bg-opacity-10 border-b md:border-b-0 md:border-r border-border-color/50 transition-colors group-hover:brightness-105`}
-                style={{ borderLeft: `5px solid ${color}` }}
-              >
-                <span className="text-4xl font-extrabold mb-2" style={{ color }}>
-                  {label}
-                </span>
-                <span className="text-xs font-bold uppercase tracking-widest opacity-80" style={{ color }}>
-                  {title}
-                </span>
-              </div>
-              <div className="flex-1 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
-                <div className="relative z-10">
-                  <h3 className="font-bold text-xl text-text-main mb-2 group-hover:text-primary transition-colors">{description}</h3>
-                  <p className="text-sm text-text-muted flex items-center gap-2 font-medium">
-                    <span>{count} Kanji</span>
-                    <span className="w-1 h-1 rounded-full bg-border"></span>
-                    <span className="text-lg" role="img" aria-label={title}>
-                      {emoji}
-                    </span>
-                  </p>
+        {levels.map((lvl) => {
+          const style = LEVEL_STYLES[lvl.id] ?? LEVEL_STYLES[5];
+          const titleText = lvl.title_id || lvl.title;
+          const descText = lvl.description_id || lvl.description || "";
+          const count = lvl.kanjiCount ?? 0;
+
+          return (
+            <div key={lvl.id} className="relative group">
+              <Link href={`/learn/${lvl.id}`} className="flex flex-col md:flex-row md:items-center bg-surface border border-border-color rounded-3xl overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
+                <div
+                  className={`w-full md:w-36 py-6 md:py-10 flex flex-col items-center justify-center bg-gradient-to-br ${style.gradient} dark:bg-opacity-10 border-b md:border-b-0 md:border-r border-border-color/50 transition-colors group-hover:brightness-105`}
+                  style={{ borderLeft: `5px solid ${style.color}` }}
+                >
+                  <span className="text-4xl font-extrabold mb-2" style={{ color: style.color }}>
+                    {lvl.label}
+                  </span>
+                  <span className="text-xs font-bold uppercase tracking-widest opacity-80" style={{ color: style.color }}>
+                    {titleText}
+                  </span>
                 </div>
-                <div className="self-start md:self-auto flex items-center text-primary font-bold text-sm tracking-wide bg-primary/5 hover:bg-primary/10 px-5 py-2.5 rounded-full transition-colors">Mulai Belajar &rarr;</div>
-              </div>
-            </Link>
-          </div>
-        ))}
+                <div className="flex-1 p-6 md:p-8 flex flex-col md:flex-row md:items-center justify-between gap-6 relative overflow-hidden">
+                  <div className="relative z-10">
+                    <h3 className="font-bold text-xl text-text-main mb-2 group-hover:text-primary transition-colors">{descText}</h3>
+                    <p className="text-sm text-text-muted flex items-center gap-2 font-medium">
+                      <span>{count} Kanji</span>
+                      <span className="w-1 h-1 rounded-full bg-border"></span>
+                      <span className="text-lg" role="img" aria-label={titleText}>
+                        {style.emoji}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="self-start md:self-auto flex items-center text-primary font-bold text-sm tracking-wide bg-primary/5 hover:bg-primary/10 px-5 py-2.5 rounded-full transition-colors">Mulai Belajar &rarr;</div>
+                </div>
+              </Link>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

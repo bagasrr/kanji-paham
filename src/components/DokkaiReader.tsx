@@ -38,10 +38,9 @@ interface Props {
   passage: DokkaiPassage;
   prevPassage: { slug: string; title: string } | null;
   nextPassage: { slug: string; title: string } | null;
-  kanjiMap: Record<string, KanjiReferenceItem>;
 }
 
-export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Props) {
+export function DokkaiReader({ passage, prevPassage, nextPassage }: Props) {
   const { lang } = useLanguage();
   const isId = lang === "id";
   const { speak, stop, isPlaying, isSupported } = useJapaneseSpeech();
@@ -50,6 +49,9 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
   const [showTranslation, setShowTranslation] = useState(false);
   const [showOptionEn, setShowOptionEn] = useState(false);
   const [showKanjiRef, setShowKanjiRef] = useState(false);
+  const [kanjiMap, setKanjiMap] = useState<Record<string, KanjiReferenceItem> | null>(null);
+  const [loadingKanjiRef, setLoadingKanjiRef] = useState(false);
+  const [kanjiRefError, setKanjiRefError] = useState(false);
   const [answers, setAnswers] = useState<Record<number, number>>({});
   const [backHref, setBackHref] = useState("/quiz/dokkai?page=1&limit=10");
 
@@ -71,6 +73,28 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
   }, [passage.id]);
 
   const passageKanjiChars = useMemo(() => extractUniqueKanji(passage), [passage]);
+
+  async function handleToggleKanjiRef() {
+    if (showKanjiRef) {
+      setShowKanjiRef(false);
+      return;
+    }
+    setShowKanjiRef(true);
+    if (kanjiMap !== null || passageKanjiChars.length === 0 || loadingKanjiRef) return;
+
+    setLoadingKanjiRef(true);
+    setKanjiRefError(false);
+    try {
+      const res = await fetch(`/api/kanji/reference?chars=${encodeURIComponent(passageKanjiChars.join(","))}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as { kanjiMap?: Record<string, KanjiReferenceItem> };
+      setKanjiMap(data.kanjiMap ?? {});
+    } catch {
+      setKanjiRefError(true);
+    } finally {
+      setLoadingKanjiRef(false);
+    }
+  }
 
   function markDone(id: string) {
     try {
@@ -203,7 +227,7 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
           </button>
 
           <button
-            onClick={() => setShowKanjiRef((v) => !v)}
+            onClick={() => void handleToggleKanjiRef()}
             aria-expanded={showKanjiRef}
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${
               showKanjiRef ? "bg-primary text-white border-primary" : "bg-surface border-border-color text-primary hover:bg-primary/5"
@@ -232,10 +256,30 @@ export function DokkaiReader({ passage, prevPassage, nextPassage, kanjiMap }: Pr
 
             {passageKanjiChars.length === 0 ? (
               <p className="text-xs text-text-subtle">{isId ? "Tidak ada kanji di bacaan ini." : "No kanji found in this passage."}</p>
+            ) : loadingKanjiRef ? (
+              <div data-testid="kanji-ref-skeleton" className="grid grid-cols-2 sm:grid-cols-3 gap-2 animate-pulse">
+                {Array.from({ length: Math.min(6, passageKanjiChars.length) }).map((_, idx) => (
+                  <div key={idx} className="h-14 rounded-xl bg-surface/80 border border-border-color/60" />
+                ))}
+              </div>
+            ) : kanjiRefError ? (
+              <div className="text-xs text-red-600 dark:text-red-400 flex items-center justify-between gap-2 bg-red-500/10 rounded-xl px-3 py-2">
+                <span>{isId ? "Gagal memuat referensi kanji." : "Failed to load kanji references."}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowKanjiRef(false);
+                    void handleToggleKanjiRef();
+                  }}
+                  className="font-bold underline cursor-pointer"
+                >
+                  {isId ? "Coba lagi" : "Retry"}
+                </button>
+              </div>
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-72 overflow-y-auto pr-1 scrollbar-thin">
                 {passageKanjiChars.map((ch) => {
-                  const info = kanjiMap[ch];
+                  const info = kanjiMap?.[ch];
                   if (!info) {
                     return (
                       <div key={ch} className="p-2.5 rounded-xl border border-dashed border-border-color bg-surface/60 flex items-center gap-2.5 opacity-75">

@@ -5,7 +5,6 @@ import {
   normalizeDokkaiStatus,
   queryDokkaiPassages,
 } from '@/lib/exercises'
-import { getAllKanjiReferenceMap } from '@/lib/kanji'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,11 +24,14 @@ export async function GET(request: NextRequest) {
           .filter(Boolean)
       : []
 
-    const allKanjiMap = await getAllKanjiReferenceMap()
-    const result = await queryDokkaiPassages(
-      { page, limit, kind, q, status, doneIds },
-      allKanjiMap
-    )
+    const result = await queryDokkaiPassages({
+      page,
+      limit,
+      kind,
+      q,
+      status,
+      doneIds,
+    })
 
     return NextResponse.json(result)
   } catch (error) {
