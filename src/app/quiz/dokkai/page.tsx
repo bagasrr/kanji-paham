@@ -1,9 +1,11 @@
 import {
+  getUserDoneDokkaiIds,
   normalizeDokkaiLimit,
   normalizeDokkaiPage,
   normalizeDokkaiStatus,
   queryDokkaiPassages,
 } from '@/lib/exercises'
+import { auth } from '@/lib/auth'
 import { DokkaiPractice } from '@/components/DokkaiPractice'
 
 interface Props {
@@ -17,20 +19,23 @@ interface Props {
 }
 
 export default async function DokkaiPage({ searchParams }: Props) {
-  const sp = await searchParams
+  const [sp, session] = await Promise.all([searchParams, auth()])
   const page = normalizeDokkaiPage(sp.page)
   const limit = normalizeDokkaiLimit(sp.limit)
   const kind = (sp.kind ?? 'all').trim() || 'all'
   const q = (sp.q ?? '').trim()
   const status = normalizeDokkaiStatus(sp.status)
 
-  // On initial SSR when status=todo|done, client will re-query with localStorage doneIds
+  const dbDoneIds = await getUserDoneDokkaiIds(session?.user?.id)
+
+  // On initial SSR when status=todo|done, client will also merge localStorage doneIds
   const initialData = await queryDokkaiPassages({
     page,
     limit,
     kind,
     q,
     status: 'all',
+    doneIds: dbDoneIds,
   })
 
   return (

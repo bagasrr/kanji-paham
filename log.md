@@ -1164,3 +1164,32 @@
   - `npx next build --webpack`: Passed (`21/21` static pages generated).
   - Playwright (`msedge`, `http://localhost:3100/learn/4/1/%E4%BC%9A`, mobile `390×844` & desktop `1280×800`): Confirmed `0` kanji-header audio buttons, per-vocab audio buttons intact, `Furigana` toggle updates `aria-pressed`, `0` horizontal overflow, `0` console/page errors (`PLAYWRIGHT_KANJICARD_AUDIO_CLEANUP_PASSED`).
   - `graphify update .` & committed on `development`.
+
+---
+
+## 2026-12-14 — Proposed Plan 18.7: Bilingual Dokkai (`title_id` & `translation_id`), Unfinished-First / `createdAt DESC` Ordering, & Sublevel Quiz UI Fix
+
+### Findings (Extended)
+- `DokkaiPassage` in DB has `0/97` rows with `title_id` and `0/97` rows with `translation_id` (both columns already exist in `prisma/schema.prisma`, `exercises.ts`, `DokkaiPractice.tsx`, `DokkaiReader.tsx`, and `/dashboard/dokkai`, plus `src/data/exercises/dokkai.json` needs the same backfill).
+- Sublevel quiz (`src/app/learn/[level]/[subLevel]/quiz/page.tsx`) renders the Results screen inside `fixed inset-0 bg-black/60 backdrop-blur-sm z-50`, which ignores `AppShell`'s `md:ml-60` sidebar offset (making the card off-center relative to the main content area on desktop) and casts a muddy dark overlay over the light cream theme background instead of rendering cleanly in-flow like `JlptQuizSession.tsx`.
+
+### User Approval (18.7)
+- User approved ("oke gas"):
+  1. Inject Indonesian **`title_id`** AND **`translation_id`** across all 97 Dokkai passages, and ensure wording on `/quiz/dokkai` & `/quiz/dokkai/[slug]` follows active language (`ID`/`EN`).
+  2. Merge logged-in DB `QuizAttempt` (`source = 'DOKKAI'`) with `localStorage` `doneIds`, and sort `/quiz/dokkai` with unfinished passages first (`createdAt DESC`) and completed passages last (`createdAt DESC`) — naturally falling back to `createdAt DESC` when all are done.
+  3. Fix card centering and background styling on `/learn/[level]/[subLevel]/quiz` (`src/app/learn/[level]/[subLevel]/quiz/page.tsx`).
+
+### Implementation & Completion Report (18.7)
+- **Bilingual Dokkai (`title_id` & `translation_id` across all 97 passages):**
+  - Translated and backfilled Indonesian `title_id` and `translation_id` for all **97** `DokkaiPassage` rows (`rd001`–`rd097`) in Supabase PostgreSQL and [dokkai.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/exercises/dokkai.json) (`0` missing `title_id`, `0` missing `translation_id`), and updated `scripts/seed-db.ts` to preserve `title_id` and `translation_id` on future upserts.
+  - Confirmed all `/quiz/dokkai` and `/quiz/dokkai/[slug]` titles, translations, and UI wording switch dynamically between `ID` and `EN`.
+- **Dokkai Unfinished-First Ordering, `createdAt DESC`, & Synced Completion Status:**
+  - Added `createdAt` to `DokkaiListItem` & `doneIds` to `DokkaiPaginatedResult` (`src/lib/types.ts`), and added `getUserDoneDokkaiIds()` (`src/lib/exercises.ts`) to read distinct `QuizAttempt (source = 'DOKKAI')` `refId`s for authenticated users.
+  - Updated `src/app/quiz/dokkai/page.tsx`, `src/app/api/exercises/dokkai/route.ts`, and `src/components/DokkaiPractice.tsx` to merge DB `doneIds` + `localStorage` `doneIds` across all tabs (including `Semua`) and sync on initial load.
+  - Updated `queryDokkaiPassages()` (`src/lib/exercises.ts`) to place unfinished passages first (`createdAt DESC`, `id DESC`) and completed passages last (`createdAt DESC`, `id DESC`) — naturally sorting by `createdAt DESC` when all passages are finished — and added a clear `✓ Selesai` / `✓ Done` badge on completed cards in `DokkaiPractice.tsx`.
+- **Sublevel Quiz Card Centering & Background Fix (`src/app/learn/[level]/[subLevel]/quiz/page.tsx`):**
+  - Removed the viewport-wide `fixed inset-0 bg-black/60 backdrop-blur-sm z-50` overlay on the Results screen (which caused off-center placement against `AppShell`'s `md:ml-60` sidebar and a dark muddy background) and centered Mode Select, Flashcard, MCQ, and Results cleanly in-flow (`min-h-[75vh] flex flex-col justify-center`) with consistent theme surfaces and `ID`/`EN` wording.
+- **Checks Executed & Results (all passing):**
+  - `npm run lint`, `npx next typegen`, `npx tsc --noEmit`, `npx next build --webpack`: Passed (`0` errors, `0` warnings; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`):
+    - `PLAYWRIGHT_TASK_18_7_PASSED`: Verified `ID`/`EN` switching on `/quiz/dokkai` (`Mengapa Mengucapkan Itadakimasu?` <-> `Why say itadakimasu?`) and `/quiz/dokkai/a-note-from-mom-rd001` (`Catatan dari Ibu` / `Terjemahan (ID)` <-> `A note from Mom` / `English Translation`), unfinished-first sorting moving completed `rd097` to the end of `Semua` (`page=10`) with `✓ Selesai` badge and into the `Selesai` tab, all-done `createdAt DESC` fallback (`rd097` back at #1), and exact `0px` center alignment (`elCenterX === 760`, `mainCenterX === 760`, `outerPosition: static`) on `/learn/5/1/quiz` Mode Select, Flashcard, and Results card with `0` console/page/5xx errors and `0` mobile overflow.

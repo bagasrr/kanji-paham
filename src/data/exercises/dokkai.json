@@ -29,7 +29,9 @@
           "2": "He doesn't need to wait; Dad will be late, so 先に食べていいよ."
         }
       }
-    ]
+    ],
+    "title_id": "Catatan dari Ibu",
+    "translation_id": "Untuk Takeshi: Hari ini Ibu pergi ke rumah Nenek, jadi baru pulang sekitar jam 9 malam. Ada kari di kulkas untuk makan malam, tolong panaskan dan makan ya. Selain itu, besok hari pembuangan sampah mudah terbakar, jadi taruh sampahnya di depan pintu sebelum kamu tidur. Ayah bilang hari ini juga akan pulang terlambat, jadi makan duluan saja ya. Dari Ibu"
   },
   {
     "id": "rd002",
@@ -61,7 +63,9 @@
           "3": "The room stays the same (場所は同じ3かいの会議室); no booking is mentioned."
         }
       }
-    ]
+    ],
+    "title_id": "Perubahan Waktu Rapat",
+    "translation_id": "Pak Yamada, terima kasih atas kerja kerasnya. Mengenai rapat besok: karena jadwal kepala departemen, waktunya dipindah dari pukul 10.00 menjadi pukul 14.00. Tempatnya tetap sama, di ruang rapat lantai 3. Saya akan membuat bahan rapat hari ini dan mengirimkannya lewat email. Bisakah Bapak memeriksanya sekali sebelum besok pagi untuk memastikan tidak ada kesalahan? Terima kasih. Tanaka"
   },
   {
     "id": "rd003",
@@ -93,7 +97,9 @@
           "2": "The hours stay the same: いつもどおり朝10時から夜8時まで."
         }
       }
-    ]
+    ],
+    "title_id": "Toko Tutup untuk Renovasi",
+    "translation_id": "Kepada pelanggan setia kami: Terima kasih selalu berbelanja di toko kami. Karena ada pekerjaan di dalam toko, kami akan tutup mulai Rabu, 5 November hingga Senin, 10 November. Mulai Selasa tanggal 11, kami buka seperti biasa pukul 10.00 hingga 20.00. Pesanan online tetap diterima selama toko tutup. Barang yang dipesan akan dikirim mulai tanggal 11. Mohon maaf atas ketidaknyamanannya."
   },
   {
     "id": "rd004",
@@ -125,7 +131,9 @@
           "3": "Enjoying the morning walk is the result now, not the reason they started."
         }
       }
-    ]
+    ],
+    "title_id": "Berjalan Kaki ke Stasiun",
+    "translation_id": "Saya membiasakan diri berjalan kaki ke stasiun setiap pagi. Dulu saya naik bus, tetapi tahun lalu dokter menyarankan agar saya lebih banyak menggerakkan tubuh. Saat baru mulai, saya sudah lelah setelah berjalan 20 menit saja. Namun karena terus dilakukan, lama-kelamaan terasa lebih ringan. Sambil berjalan, saya mulai memperhatikan bunga dan pepohonan yang berubah sesuai musim. Sekarang jalan pagi menjadi waktu favorit saya dalam sehari."
   },
   {
     "id": "rd005",
@@ -157,7 +165,9 @@
           "3": "The limit is five per person: 一人5さつまで."
         }
       }
-    ]
+    ],
+    "title_id": "Aturan Peminjaman Perpustakaan",
+    "translation_id": "Pemberitahuan dari perpustakaan: Anda memerlukan kartu perpustakaan untuk meminjam buku. Setiap orang dapat meminjam maksimal 5 buku sekaligus selama dua minggu. Jika terlambat mengembalikan buku, Anda tidak dapat meminjam buku baru selama satu minggu sejak tanggal pengembalian. Majalah edisi terbaru tidak boleh dipinjam; silakan baca di dalam perpustakaan."
   },
   {
     "id": "rd006",
@@ -189,7 +199,9 @@
           "2": "Saki says no money is needed: お金はいらないよ."
         }
       }
-    ]
+    ],
+    "title_id": "Tidak Bisa Menonton Film",
+    "translation_id": "Yumi, maaf! Aku tidak bisa pergi menonton film besok. Tiba-tiba aku dipanggil masuk kerja paruh waktu... Tiketnya sudah kubeli, jadi bisakah kamu mengajak orang lain untuk pergi bersama? Kamu tidak perlu mengganti uangnya. Sebagai gantinya, traktir aku makan lain kali ya. Sabtu depan aku bebas seharian. Maaf sekali ya. Saki"
   },
   {
     "id": "rd007",
@@ -221,7 +233,9 @@
           "3": "The opposite: taking it on an empty stomach can cause stomach pain."
         }
       }
-    ]
+    ],
+    "title_id": "Cara Minum Obat",
+    "translation_id": "Cara meminum obat ini: Minum tiga kali sehari, setelah sarapan, makan siang, dan makan malam. Meskipun tidak makan besar, makanlah sedikit sesuatu sebelum meminumnya. Meminumnya saat perut kosong dapat menyebabkan sakit perut. Ini untuk lima hari. Harap habiskan seluruhnya meskipun demam Anda sudah turun."
   },
   {
     "id": "rd008",
@@ -253,7 +267,9 @@
           "3": "You must show your card key: カードキーを係の者にお見せください."
         }
       }
-    ]
+    ],
+    "title_id": "Informasi Hotel",
+    "translation_id": "Kepada tamu yang menginap di hotel: Sarapan tersedia di restoran lantai 1 mulai pukul 06.30 hingga 09.30. Harap tunjukkan kartu kunci kamar Anda kepada staf. Waktu check-out adalah pukul 11.00. Jika melewati pukul 11.00, dikenakan biaya 1.000 yen per jam. Kami dapat menitipkan bagasi Anda di resepsionis hingga pukul 18.00 meskipun sudah check-out."
   },
   {
     "id": "rd009",
@@ -285,7 +301,9 @@
           "3": "Staff help only with heavy luggage during inspection hours."
         }
       }
-    ]
+    ],
+    "title_id": "Pemeriksaan Lift",
+    "translation_id": "Kepada seluruh staf: Mulai Senin hingga Rabu minggu depan, akan dilakukan pemeriksaan lift. Lift tidak dapat digunakan selama pemeriksaan, jadi harap gunakan tangga. Jika membawa barang berat yang sulit diangkat, beri tahu resepsionis di lantai 1 agar ada yang membantu. Pemeriksaan berlangsung pukul 09.00 hingga 17.00; di luar jam tersebut lift dapat digunakan. Bagian Umum"
   },
   {
     "id": "rd010",
@@ -317,7 +335,9 @@
           "3": "That was the old habit; since last week the cat no longer comes to the room."
         }
       }
-    ]
+    ],
+    "title_id": "Tempat Kucing Tidur",
+    "translation_id": "Setiap malam saat waktunya saya tidur, kucing kami selalu datang ke kamar saya dan meringkuk di dekat kaki. Namun sejak minggu lalu, ia tidak datang ke kamar saya bahkan di malam hari. Karena khawatir ia sakit, saya bertanya kepada keluarga. Ternyata ia menyukai futon baru yang dibeli adik laki-laki saya dan tidur di kamarnya. Saya agak kesepian, tetapi lega karena ia sehat."
   },
   {
     "id": "rd011",
@@ -349,7 +369,9 @@
           "2": "There are normal classes, not a day off: ふつうのじゅぎょうになります."
         }
       }
-    ]
+    ],
+    "title_id": "Karyawisata Sekolah dan Hujan",
+    "translation_id": "Kepada para orang tua: Akan ada karyawisata sekolah pada hari Jumat, 20 Oktober. Harap berkumpul di sekolah pukul 08.00. Bawa bekal makan siang, botol minum, dan perlengkapan hujan. Camilan maksimal seharga 300 yen. Jika hujan, karyawisata dibatalkan dan pelajaran berlangsung seperti biasa. Makan siang sekolah akan disediakan hari itu, jadi tidak perlu membawa bekal."
   },
   {
     "id": "rd012",
@@ -381,7 +403,9 @@
           "3": "He only asks to be invited next time (また何かあったら), not for another party."
         }
       }
-    ]
+    ],
+    "title_id": "Menolak Undangan Pesta",
+    "translation_id": "Ibu Nishida, terima kasih sudah mengundang saya ke pesta tempo hari. Saya sangat ingin datang, tetapi ternyata pada hari yang sama saya harus pergi ke Hokkaido untuk urusan pekerjaan. Mohon maaf sekali tidak bisa hadir. Tolong ajak saya lagi jika ada kesempatan lain. Saya akan membawakan oleh-oleh dari Hokkaido. Kinoshita"
   },
   {
     "id": "rd013",
@@ -413,7 +437,9 @@
           "3": "No need to wait; the west gate can be used from 11 p.m. to 6 a.m."
         }
       }
-    ]
+    ],
+    "title_id": "Jam Buka Gerbang Stasiun",
+    "translation_id": "Kepada pengguna stasiun: Mulai 1 Desember, gerbang tiket timur dibuka pukul 06.00 hingga 23.00. Mulai pukul 23.00 hingga pukul 06.00 keesokan paginya, harap gunakan gerbang barat. Selain itu, loket tiket timur akan ditutup pada 30 November. Silakan beli tiket di pintu keluar barat atau di mesin tiket pada peron."
   },
   {
     "id": "rd014",
@@ -445,7 +471,9 @@
           "3": "No cooking class is mentioned; they asked the friend how to make it."
         }
       }
-    ]
+    ],
+    "title_id": "Belajar Memasak",
+    "translation_id": "Saya payah memasak, bahkan setelah mulai tinggal sendiri pun saya makan bento minimarket setiap hari. Namun suatu hari saya makan kari buatan rumah di rumah teman dan terkejut dengan rasanya. Jauh lebih enak daripada yang dijual di restoran. Ketika saya tanya cara membuatnya, ternyata lebih mudah dari yang saya bayangkan. Sejak itu saya memasak setidaknya dua kali seminggu. Saya memang belum mahir, tetapi makanan yang dibuat sendiri benar-benar terasa enak."
   },
   {
     "id": "rd015",
@@ -477,7 +505,9 @@
           "2": "Yamashita only took the message; nothing says to tell him."
         }
       }
-    ]
+    ],
+    "title_id": "Pesan Telepon untuk Nakano",
+    "translation_id": "Untuk Pak Nakano: Sekitar pukul 14.00, Pak Nishikawa dari Midori Trading menelepon. Beliau ingin memindahkan rapat minggu depan dari hari Kamis ke hari Jumat. Jika cocok dengan jadwal Bapak, mohon hubungi beliau. Jika Jumat tidak bisa, beliau meminta Bapak memberi tahu hari lain yang sesuai melalui email. 15.15, Yamashita"
   },
   {
     "id": "rd016",
@@ -509,7 +539,9 @@
           "3": "Plastic must now be separated from non-burnable garbage and put out on Tuesdays."
         }
       }
-    ]
+    ],
+    "title_id": "Aturan Sampah Baru",
+    "translation_id": "Perubahan pengumpulan sampah: Mulai April, sampah plastik akan dikumpulkan setiap hari Selasa. Selama ini dibuang pada hari Jumat bersama sampah tidak mudah terbakar, namun mulai sekarang harap buang secara terpisah. Letakkan sampah di tempat yang ditentukan sebelum pukul 08.00. Harap jangan membuangnya malam sebelumnya."
   },
   {
     "id": "rd017",
@@ -541,7 +573,9 @@
           "3": "Sleeping isn't mentioned; they look outside or read."
         }
       }
-    ]
+    ],
+    "title_id": "Seminggu Tanpa Ponsel Pintar",
+    "translation_id": "Belakangan ini banyak orang menatap ponsel pintar mereka di kereta. Saya dulu salah satunya. Namun bulan lalu ponsel saya rusak dan saya hidup seminggu tanpa ponsel. Awalnya terasa merepotkan, tetapi lama-kelamaan saya menikmati melihat pemandangan dari jendela dan membaca buku di kereta. Sekarang saya sudah punya ponsel baru, tapi saya berusaha tidak terlalu sering memakainya di kereta."
   },
   {
     "id": "rd018",
@@ -573,7 +607,9 @@
           "3": "The report is already finished: もうできている."
         }
       }
-    ]
+    ],
+    "title_id": "Izin Tidak Masuk Kelas",
+    "translation_id": "Profesor Ogawa, saya Ishida dari tahun kedua. Saya sedang flu dan demam, jadi tidak bisa hadir di kelas hari ini. Laporan yang harus dikumpulkan hari ini sudah selesai, jadi saya titipkan kepada teman saya Ueda untuk menyerahkannya kepada Profesor. Saya rasa minggu depan sudah bisa hadir kembali. Terima kasih."
   },
   {
     "id": "rd019",
@@ -605,7 +641,9 @@
           "2": "It's drinks, not lunch, that are 100 yen off from 14:00 to 17:00."
         }
       }
-    ]
+    ],
+    "title_id": "Permintaan Saat Jam Makan Siang",
+    "translation_id": "Permohonan kepada pelanggan: Selama jam makan siang (11.00–14.00), kami memohon setiap pelanggan memesan minimal satu menu makanan. Jam makan siang sangat ramai, jadi harap segera meninggalkan tempat duduk setelah selesai makan. Jika ingin duduk santai dan mengobrol, kami sarankan datang setelah pukul 14.00. Dari pukul 14.00 hingga 17.00, minuman mendapat potongan 100 yen."
   },
   {
     "id": "rd020",
@@ -637,7 +675,9 @@
           "3": "The guest pays: 送料はお客様におはらいいただきます."
         }
       }
-    ]
+    ],
+    "title_id": "Payung yang Tertinggal",
+    "translation_id": "Yth. Bapak Okawa, terima kasih atas pertanyaannya. Sebuah payung hitam ditemukan di kamar Anda. Kami menyimpannya di meja resepsionis. Jika Anda kesulitan datang mengambilnya, kami juga dapat mengirimkannya ke rumah Anda. Dalam hal tersebut, biaya pengiriman ditanggung oleh Anda. Mohon beri tahu keputusan Anda. Hara, Resepsionis Hotel Hanada"
   },
   {
     "id": "rd021",
@@ -669,7 +709,9 @@
           "3": "Writing replies came later and is not given as the reason."
         }
       }
-    ]
+    ],
+    "title_id": "Surat dari Nenek",
+    "translation_id": "Nenek saya berusia 85 tahun ini, tetapi beliau masih mengirimi saya surat setiap bulan. Dulu saya berpikir menelepon pasti lebih cepat. Namun sejak tinggal sendiri, membaca suratnya menjadi hal yang sangat saya nanti-nantikan, karena saat melihat tulisan tangannya saya bisa membayangkan wajahnya. Akhir-akhir ini saya juga berusaha membalas surat sebulan sekali. Tulisan saya kurang bagus, tapi beliau tampak senang."
   },
   {
     "id": "rd022",
@@ -701,7 +743,9 @@
           "3": "They must bring a dictionary: じしょを持ってきてください."
         }
       }
-    ]
+    ],
+    "title_id": "Perpindahan Ruang Kelas",
+    "translation_id": "Kepada mahasiswa kelas 'Budaya Jepang': Kelas hari Kamis depan dipindahkan dari Ruang 205 Gedung B ke Ruang 310 Gedung A. Pada hari itu juga akan ada kuis singkat. Kalian tidak perlu membawa buku teks, tetapi harap bawa kamus. Kamus elektronik diperbolehkan. Namun, ponsel pintar tidak boleh digunakan."
   },
   {
     "id": "rd023",
@@ -733,7 +777,9 @@
           "2": "It's closed on Mondays: 毎週月曜日がお休み."
         }
       }
-    ]
+    ],
+    "title_id": "Aturan Kolam Renang",
+    "translation_id": "Kepada pengguna pusat olahraga: Kolam renang tutup setiap hari Senin. Kolam juga tidak dapat digunakan pukul 12.00 hingga 13.00 setiap hari karena pembersihan. Selalu kenakan topi renang di dalam kolam. Jika tidak punya, Anda dapat menyewanya di resepsionis seharga 100 yen."
   },
   {
     "id": "rd024",
@@ -765,7 +811,9 @@
           "3": "The number is given for contact, not because it changed."
         }
       }
-    ]
+    ],
+    "title_id": "Pesan dari Tetangga",
+    "translation_id": "Kepada para tetangga: Saya Ueda, yang tinggal di kamar sebelah. Mulai Senin depan, akan ada pekerjaan renovasi di kamar saya selama satu minggu. Pekerjaan dilakukan pukul 09.00 hingga 17.00, dan mungkin menimbulkan suara bising. Saya mohon maaf atas gangguannya. Jika ada masalah, silakan hubungi nomor di bawah ini. Ueda"
   },
   {
     "id": "rd025",
@@ -797,7 +845,9 @@
           "3": "The writer asked the friend how to study once, not word meanings every day."
         }
       }
-    ]
+    ],
+    "title_id": "Cara Saya Mengingat Kosakata",
+    "translation_id": "Saat mulai belajar bahasa Jepang, saya menulis kosakata baru berkali-kali di buku catatan untuk menghafalnya. Tapi saya cepat lupa. Jadi saya bertanya kepada teman orang Jepang bagaimana caranya. Teman saya berkata, 'Coba pakai kata yang baru dipelajari pada hari yang sama.' Setelah itu saya memutuskan menulis buku harian setiap hari menggunakan kata-kata baru. Hasilnya saya bisa mengingat jauh lebih banyak dari sebelumnya."
   },
   {
     "id": "rd026",
@@ -829,7 +879,9 @@
           "3": "3 p.m. was when they came; you choose a new slot by phone."
         }
       }
-    ]
+    ],
+    "title_id": "Paket Gagal Diantar",
+    "translation_id": "Pemberitahuan pengiriman: Kami datang mengantar paket Anda hari ini pukul 15.00, tetapi tidak ada orang di rumah, jadi paket kami bawa kembali. Silakan hubungi nomor di bawah ini dan beri tahu hari serta jam yang Anda inginkan untuk pengantaran ulang. Anda dapat memilih pagi, 14.00–16.00, 16.00–18.00, atau 18.00–20.00. Kami menyimpan paket selama satu minggu. Setelah satu minggu paket akan dikembalikan ke pengirim."
   },
   {
     "id": "rd027",
@@ -861,7 +913,9 @@
           "2": "Cafes are empty on rainy days: カフェもすいている."
         }
       }
-    ]
+    ],
+    "title_id": "Hari-Hari Hujan",
+    "translation_id": "Banyak orang mungkin merasa malas keluar rumah saat hari hujan. Dulu waktu kecil saya juga membenci hujan. Tapi sekarang agak berbeda. Saat hujan, kota menjadi tenang dan kafe-kafe sepi. Duduk di dekat jendela, minum kopi sambil mendengarkan suara hujan adalah hal yang saya nikmati. Menurut saya ada kesenangan yang hanya dimiliki oleh hari hujan."
   },
   {
     "id": "rd028",
@@ -893,7 +947,9 @@
           "3": "Being 30 minutes late passes the 15-minute limit, so they must call: 必ずお電話ください."
         }
       }
-    ]
+    ],
+    "title_id": "Reservasi Restoran",
+    "translation_id": "Yth. Bapak Takagi, terima kasih atas reservasi Anda. Kami telah memesan meja untuk empat orang pada pukul 19.00 hari Sabtu, 12 Oktober. Jika Anda belum tiba 15 menit setelah waktu reservasi, pesanan akan dibatalkan. Jika akan terlambat, pastikan untuk menelepon. Jika jumlah orang berubah, harap beri tahu kami paling lambat sehari sebelumnya."
   },
   {
     "id": "rd029",
@@ -925,7 +981,9 @@
           "3": "100 yen is the daily fee; the pass is 1,500 yen a month."
         }
       }
-    ]
+    ],
+    "title_id": "Parkir Sepeda",
+    "translation_id": "Kepada pengendara sepeda yang parkir: Parkir sepeda di depan stasiun bertarif 100 yen per hari. Jika menggunakannya selama sebulan, membeli tiket bulanan seharga 1.500 yen lebih murah. Tiket dijual di kantor kota di depan stasiun. Jika memarkir selain di area ini, pemerintah kota akan mengangkut sepeda Anda, dan Anda harus membayar 2.000 yen saat mengambilnya."
   },
   {
     "id": "rd030",
@@ -957,7 +1015,9 @@
           "3": "They only meet once a month at lunch: 毎月一回."
         }
       }
-    ]
+    ],
+    "title_id": "Makan Siang Bersama Tim Lain",
+    "translation_id": "Di perusahaan saya, sebulan sekali ada hari makan siang bersama di meja yang sama dengan orang-orang dari departemen lain. Awalnya saya gugup karena tidak tahu harus mengobrol apa dengan orang yang tidak akrab. Tapi saat mengobrol, ternyata kami punya kekhawatiran kerja atau hobi yang sama, dan itu menyenangkan. Sekarang saya bisa dengan mudah meminta saran dari orang di departemen lain."
   },
   {
     "id": "rd031",
@@ -989,7 +1049,9 @@
           "2": "7 is when he wants to leave home, not to be woken up."
         }
       }
-    ]
+    ],
+    "title_id": "Pesan dari Suami",
+    "translation_id": "Maaf, rapat hari ini sepertinya bakal berlangsung lama, jadi kayaknya aku baru pulang sekitar jam 10. Aku akan makan di dekat kantor, jadi tidak usah siapkan makan malam. Sekalian, bisakah kamu antarkan aku ke stasiun besok pagi? Aku harus bertemu klien penting pagi-pagi. Aku mau berangkat dari rumah jam 7. Maaf merepotkan, makasih ya."
   },
   {
     "id": "rd032",
@@ -1021,7 +1083,9 @@
           "3": "Thursday afternoon the clinic is closed: 木曜日の午後…お休み."
         }
       }
-    ]
+    ],
+    "title_id": "Pengumuman Klinik",
+    "translation_id": "Pemberitahuan dari Klinik Yamada: Jam pendaftaran adalah pukul 09.00–12.00 dan 15.00–18.30. Kami tutup pada Kamis sore dan hari Minggu. Pasien baru wajib membawa kartu asuransi kesehatan. Bagi pasien yang demam, harap menelepon resepsionis sebelum memasuki klinik."
   },
   {
     "id": "rd033",
@@ -1053,7 +1117,9 @@
           "3": "The second umbrella is for others, not for the writer's own use."
         }
       }
-    ]
+    ],
+    "title_id": "Dua Payung",
+    "translation_id": "Minggu lalu tiba-tiba turun hujan dan saya terjebak di stasiun. Lalu seorang nenek yang tidak saya kenal meminjamkan payungnya sambil berkata, 'Ini pakai saja. Tidak perlu dikembalikan, rumahku tepat di situ,' lalu berlari di tengah hujan. Saya bahkan tidak sempat menanyakan namanya. Sejak itu saya selalu membawa dua payung di tas, karena suatu hari saya ingin meminjamkannya kepada orang yang kesusahan."
   },
   {
     "id": "rd034",
@@ -1085,7 +1151,9 @@
           "3": "Japanese level doesn't matter: レベルは関係ありません."
         }
       }
-    ]
+    ],
+    "title_id": "Grup Obrolan Bahasa Jepang",
+    "translation_id": "Ayo mengobrol dalam bahasa Jepang! Setiap hari Sabtu pukul 14.00–16.00, kami mengadakan grup percakapan bahasa Jepang di pusat komunitas. Tingkat bahasa Jepang Anda tidak masalah. Pemula yang baru pertama kali datang sangat disambut. Tidak perlu reservasi. Kami menyediakan teh dan camilan, jadi harap bawa 200 yen jika bergabung."
   },
   {
     "id": "rd035",
@@ -1117,7 +1185,9 @@
           "2": "Kawaguchi tells the head about urgent emails, not about Aoki's leave."
         }
       }
-    ]
+    ],
+    "title_id": "Titip Pekerjaan Saat Cuti",
+    "translation_id": "Ibu Kawaguchi, saya akan cuti tiga hari mulai Rabu depan. Bolehkah saya minta tolong mengurus sebagian kecil pekerjaan saya selama itu? Saya minta tolong untuk mengecek email pelanggan setiap pagi dan, jika ada yang mendesak, beri tahu kepala departemen. Sisa pekerjaan akan saya kerjakan setelah saya kembali. Terima kasih. Aoki"
   },
   {
     "id": "rd036",
@@ -1149,7 +1219,9 @@
           "3": "The opposite: they now eat and talk with their family more."
         }
       }
-    ]
+    ],
+    "title_id": "Kehidupan di Kota Kecil",
+    "translation_id": "Sudah setengah tahun sejak saya pindah dari Tokyo ke kota kecil. Awalnya saya mengira bakal repot karena tokonya sedikit. Hampir semua toko sudah tutup pukul 20.00. Tapi berkat itu, saya lebih banyak menghabiskan waktu di rumah. Saya mulai makan malam pelan-pelan bersama keluarga dan berbincang bersama. Saya lebih menyukai hidup saya yang sekarang daripada sebelumnya."
   },
   {
     "id": "rd037",
@@ -1181,7 +1253,9 @@
           "3": "The venue didn't change; the event was cancelled."
         }
       }
-    ]
+    ],
+    "title_id": "Acara Bunga Dibatalkan",
+    "translation_id": "Pemberitahuan: 'Acara Bunga Musim Gugur' dibatalkan. Acara Bunga Musim Gugur yang direncanakan pada Minggu, 15 Oktober di Taman Midori dibatalkan karena topan sedang mendekat. Kami mohon maaf kepada semua pihak yang menantikannya. Kami berencana mengadakan acara ini lagi musim semi mendatang. Kami akan mengabarkan setelah rinciannya diputuskan."
   },
   {
     "id": "rd038",
@@ -1213,7 +1287,9 @@
           "3": "Eating together isn't the reason given."
         }
       }
-    ]
+    ],
+    "title_id": "Oleh-Oleh untuk Rekan Kerja",
+    "translation_id": "Di Jepang ada kebiasaan membelikan oleh-oleh untuk rekan kerja saat bepergian. Di negara saya tidak ada kebiasaan seperti itu, jadi awalnya saya terkejut. Ketika saya bertanya kepada teman orang Jepang, katanya itu untuk menunjukkan terima kasih kepada orang-orang yang mengerjakan tugas kita saat kita pergi. Sekarang saya juga membeli kue untuk rekan kerja saat bepergian."
   },
   {
     "id": "rd039",
@@ -1245,7 +1321,9 @@
           "2": "Yuta goes out alone and asks Kenji to stay home."
         }
       }
-    ]
+    ],
+    "title_id": "Catatan dari Teman Sekamar",
+    "translation_id": "Kenji, besok pagi ada orang yang datang memeriksa pipa air. Katanya mereka akan datang sekitar jam 10 dan mengecek dapur serta kamar mandi. Aku harus pergi pagi-pagi, jadi tidak bisa di rumah. Besok kamu kuliah mulai siang kan? Maaf, tapi bisakah kamu menunggu di rumah sampai pemeriksaannya selesai? Kamu boleh keluar setelah selesai. Makasih ya. Yuta"
   },
   {
     "id": "rd040",
@@ -1277,7 +1355,9 @@
           "3": "You can buy a bag or use the free cardboard boxes."
         }
       }
-    ]
+    ],
+    "title_id": "Kantong Belanja",
+    "translation_id": "Kepada para pelanggan: Mulai 1 November, kami menjual kantong belanja plastik seharga 5 yen per lembar. Jika memerlukan kantong, silakan beri tahu staf di kasir. Pelanggan yang membawa tas belanja sendiri akan mendapat 2 poin. Sebagai pengganti kantong, Anda juga bebas memakai kotak kardus di dekat kasir. Terima kasih atas pengertian Anda."
   },
   {
     "id": "rd041",
@@ -1309,7 +1389,9 @@
           "3": "The change came from the manager's words (と言われ、考えが変わった), not from getting used to it."
         }
       }
-    ]
+    ],
+    "title_id": "Pelajaran dari Manajer Toko",
+    "translation_id": "Saat masih mahasiswa, saya bekerja paruh waktu di sebuah restoran. Awalnya saya malu menyapa pelanggan dengan suara lantang. Namun manajer mengatakan kepada saya, 'Kita menyapa pelanggan agar mereka merasa tenang dan nyaman,' dan cara pikir saya pun berubah. Setelah itu saya bisa menyapa orang dengan senyuman. Apa yang saya pelajari saat itu masih berguna di pekerjaan saya sekarang."
   },
   {
     "id": "rd042",
@@ -1341,7 +1423,9 @@
           "3": "You are advised to store water the day before, so it still runs then."
         }
       }
-    ]
+    ],
+    "title_id": "Pemadaman Air",
+    "translation_id": "Pemberitahuan perbaikan saluran air: Pada hari Rabu, 8 November pukul 10.00 hingga 15.00, air akan mati karena ada konstruksi. Toilet juga tidak dapat digunakan selama waktu tersebut. Sebaiknya isi penuh bak mandi dengan air sehari sebelumnya. Setelah pengerjaan selesai, air mungkin keruh sebentar, tetapi akan jernih kembali jika dialirkan sebentar."
   },
   {
     "id": "rd043",
@@ -1373,7 +1457,9 @@
           "2": "The writer wants to pass on the feeling, not how to use the word."
         }
       }
-    ]
+    ],
+    "title_id": "Mottainai",
+    "translation_id": "Waktu kecil, ketika saya menyisakan makanan, ibu saya selalu berkata 'mottainai'. Artinya kita tidak boleh menyia-nyiakan barang atau makanan yang masih bisa dipakai atau dimakan. Saya dengar kata ini belakangan juga dikenal di luar negeri. Saya ingin mewariskan perasaan menghargai barang ini kepada anak-anak saya sendiri."
   },
   {
     "id": "rd044",
@@ -1405,7 +1491,9 @@
           "3": "Studying isn't asked; she must reply with a date."
         }
       }
-    ]
+    ],
+    "title_id": "Balasan Kelas Malam",
+    "translation_id": "Maria, terima kasih atas pertanyaan Anda. Kelas malam diadakan setiap hari Senin dan Kamis pukul 19.00 hingga 20.30. Siswa baru mengikuti tes sederhana sebelum masuk kelas. Tes diadakan setiap Sabtu pagi. Silakan balas email ini dengan hari yang Anda inginkan untuk mengikuti tes. Sekolah Bahasa Jepang Sakura"
   },
   {
     "id": "rd045",
@@ -1437,7 +1525,9 @@
           "3": "They still go shopping; the memo is a shopping list."
         }
       }
-    ]
+    ],
+    "title_id": "Daftar Belanja yang Tertinggal",
+    "translation_id": "Saya sering lupa banyak hal. Bahkan saat pergi berbelanja, saya kadang pulang tanpa membeli barang yang dibutuhkan. Jadi saya memutuskan menulis daftar belanja di kertas sebelum keluar. Tapi ternyata kertasnya malah tertinggal di rumah. Akhir-akhir ini saya membuat catatan di ponsel pintar. Saya selalu membawa ponsel, jadi tidak pernah lupa lagi."
   },
   {
     "id": "rd046",
@@ -1492,7 +1582,9 @@
           "2": "When really happy they still prefer ありがとう."
         }
       }
-    ]
+    ],
+    "title_id": "Sumimasen atau Arigatou",
+    "translation_id": "Saat saya baru saja datang ke Jepang, ada hal yang terasa aneh bagi saya. Ketika pegawai toko menahan pintu agar tetap terbuka untuk kami, teman orang Jepang saya berkata 'sumimasen'. Saya heran mengapa ia meminta maaf padahal tidak melakukan kesalahan apa pun. Belakangan saya bertanya padanya, dan ia menjelaskan bahwa 'sumimasen' tidak hanya dipakai untuk meminta maaf tetapi juga untuk berterima kasih. Kata itu dipakai saat seseorang melakukan sesuatu untuk kita dan kita merasa telah merepotkannya. Mendengar itu, saya merasa bahasa Jepang menarik: satu kata memuat berbagai perasaan. Sekarang saya pun bisa mengucapkan 'sumimasen' secara alami. Namun saat benar-benar senang, saya tetap ingin mengucapkan 'arigatou'."
   },
   {
     "id": "rd047",
@@ -1547,7 +1639,9 @@
           "3": "Working late was one of the problems, not the solution."
         }
       }
-    ]
+    ],
+    "title_id": "Bekerja dari Rumah",
+    "translation_id": "Sejak tahun lalu, perusahaan saya mengizinkan kami bekerja dari rumah dua hari seminggu. Awalnya saya sangat senang karena tidak perlu naik kereta yang penuh sesak selama satu jam setiap pagi. Namun setelah beberapa waktu, muncul masalah. Di rumah, tidak ada batas yang jelas antara jam kerja dan waktu pribadi. Saya sering duduk di depan komputer hingga larut malam. Selain itu, saya tidak punya waktu mengobrol dengan rekan satu departemen dan merasa sedikit kesepian. Kesehatan saya juga memburuk dan saya sering sakit kepala. Jadi saya memutuskan membuat aturan sendiri. Meskipun di rumah, saya mulai bekerja pukul 09.00 dan menutup komputer pukul 18.00. Saat makan siang saya selalu keluar rumah dan berjalan kaki. Sejak menaati aturan ini, bekerja dari rumah terasa jauh lebih nyaman."
   },
   {
     "id": "rd048",
@@ -1602,7 +1696,9 @@
           "3": "The child's words pleased the writer, but the point is fewer people littering."
         }
       }
-    ]
+    ],
+    "title_id": "Membersihkan Pantai",
+    "translation_id": "Di kota tempat saya tinggal terdapat laut yang indah. Di musim panas, banyak orang datang untuk berenang. Namun setelah mereka pulang, banyak sampah seperti botol plastik dan bungkus camilan berserakan. Selama dua tahun saya ikut kegiatan memungut sampah di pantai sebulan sekali. Saat pertama kali ikut, hanya ada sekitar sepuluh orang. Sekarang lebih dari lima puluh orang berkumpul. Terkadang wisatawan yang datang ke pantai ikut bergabung. Kegiatan ini hanya satu jam di pagi hari, tetapi setelahnya hati saya selalu terasa lega. Seusai salah satu kegiatan, seorang anak SD berkata, 'Aku tidak akan membuang sampah ke laut lagi.' Saya sangat senang mendengarnya. Memungut sampah itu penting, tetapi menurut saya jauh lebih penting jika makin banyak orang tidak membuang sampah sembarangan."
   },
   {
     "id": "rd049",
@@ -1657,7 +1753,9 @@
           "3": "She'll visit if she passes (合格したら), so the exam comes before the visit."
         }
       }
-    ]
+    ],
+    "title_id": "Surat untuk Keluarga Angkat",
+    "translation_id": "Keluarga Yamamoto yang terhormat, apa kabar? Sudah sebulan sejak saya pulang ke negara asal saya. Terima kasih banyak sudah merawat saya selama tiga bulan di Jepang. Kenangan terbaik saya adalah festival musim panas yang kita datangi bersama. Saya mengenakan yukata untuk pertama kalinya dan menonton kembang api. Saya masih ingat betapa telatennya Ibu mengajari saya cara memakainya. Yakisoba buatan Ayah juga sangat lezat. Sejak pulang ke rumah saya terus belajar bahasa Jepang karena tahun depan ingin kuliah di universitas di Jepang. Ujiannya sulit, tetapi saya berusaha keras setiap hari. Jika lulus, saya akan datang menemui kalian lagi. Saat itu, saya akan memasakkan makanan dari negara saya untuk kalian. Jaga kesehatan selalu ya. Anna"
   },
   {
     "id": "rd050",
@@ -1712,7 +1810,9 @@
           "3": "The supermarket is where they now save money, not what surprised them."
         }
       }
-    ]
+    ],
+    "title_id": "Terlalu Praktis",
+    "translation_id": "Minimarket memang sangat praktis. Buka bahkan di tengah malam, dan Anda tidak hanya bisa membeli makanan dan minuman, tetapi juga obat-obatan dan buku. Anda juga bisa menarik uang atau mengirim paket. Namun belakangan saya memutuskan lebih jarang pergi ke minimarket, karena saking praktisnya saya malah membeli barang yang tidak saya butuhkan. Saya masuk untuk membeli satu onigiri, lalu tanpa sadar sudah memegang camilan dan jus juga. Saat saya hitung berapa banyak yang saya habiskan di minimarket dalam sebulan, jumlahnya jauh lebih besar dari dugaan dan saya terkejut. Pengeluaran kecil pun menumpuk menjadi uang besar jika dilakukan setiap hari. Sekarang saya berbelanja sekaligus di supermarket pada akhir pekan. Saya menentukan apa yang akan dibeli sebelum pergi, jadi tidak banyak pemborosan. Saya berencana ke minimarket hanya saat benar-benar perlu."
   },
   {
     "id": "rd051",
@@ -1767,7 +1867,9 @@
           "3": "The writer can now play favorite songs to the end; that's not the point."
         }
       }
-    ]
+    ],
+    "title_id": "Belajar Piano di Usia Empat Puluh",
+    "translation_id": "Saya mulai belajar piano setelah berusia empat puluh tahun. Sejak kecil saya ingin memainkannya, tetapi rumah kami tidak besar sehingga tidak ada ruang untuk piano. Pada hari pertama les, semua orang di sekitar saya adalah anak SD, dan saya merasa sangat malu. Jari-jari saya tidak mau bergerak seperti yang saya inginkan. Berkali-kali saya berpikir untuk berhenti. Saya juga berlatih di rumah, tetapi kemajuannya tidak cepat. Lalu guru saya berkata, 'Orang dewasa mungkin belajar lebih lambat daripada anak-anak. Tapi orang dewasa bisa memikirkan perasaan di dalam musiknya.' Berkat kata-kata itu, saya memutuskan bertahan sedikit lebih lama. Tiga tahun telah berlalu. Saya belum bisa dibilang mahir, tapi sekarang saya sudah bisa memainkan lagu favorit saya sampai selesai. Menurut saya tidak pernah ada kata terlambat untuk memulai sesuatu."
   },
   {
     "id": "rd052",
@@ -1822,7 +1924,9 @@
           "3": "Booking is always needed: 必ず前の日までにシステムで予約."
         }
       }
-    ]
+    ],
+    "title_id": "Aturan Ruang Rapat",
+    "translation_id": "Rekan-rekan sekalian, terima kasih atas kerja kerasnya. Belakangan ada beberapa masalah terkait penggunaan ruang rapat, jadi saya ingin mengingatkan kembali aturannya. Pertama, saat akan menggunakan ruang rapat, selalu lakukan reservasi di sistem paling lambat sehari sebelumnya. Jika dipakai tanpa reservasi, orang lain tidak bisa menggunakannya dan menimbulkan masalah. Berikutnya, setelah selesai digunakan, kembalikan meja dan kursi ke posisi semula. Hapus juga papan tulis sebelum keluar. Makan tidak diperbolehkan di dalam ruang rapat. Silakan makan siang di ruang istirahat lantai 7. Selain itu, saat meninggalkan ruang rapat, jangan lupa mematikan AC dan lampu. Minggu lalu AC menyala semalaman di ruangan yang kosong. Agar semua dapat memakai ruangan dengan nyaman, terima kasih atas kerja samanya. Maeda, Bagian Umum"
   },
   {
     "id": "rd053",
@@ -1877,7 +1981,9 @@
           "3": "A high school student found it and took it to the police box, not the police."
         }
       }
-    ]
+    ],
+    "title_id": "Dompet yang Kembali",
+    "translation_id": "Bulan lalu saya kehilangan dompet di stasiun. Selain uang tunai, di dalamnya ada kartu-kartu dan SIM saya. Saya langsung bertanya kepada petugas stasiun, tetapi tidak ditemukan. Memikirkan harus memblokir kartu dan mengurus SIM baru saja sudah membuat kepala pusing. Saya menyerah dan pulang, lalu malamnya polisi menelepon. Seseorang telah menyerahkan dompet saya ke pos polisi. Keesokan harinya ketika saya ke sana, seluruh uang dan kartu masih utuh di dalamnya. Orang yang membawanya adalah seorang siswa SMA, yang pergi tanpa meninggalkan namanya. Di negara saya, barang hilang jarang kembali. Jadi pengalaman ini benar-benar mengejutkan. Suatu hari saya ingin berguna bagi orang lain, seperti siswa SMA tersebut."
   },
   {
     "id": "rd054",
@@ -1932,7 +2038,9 @@
           "3": "Daytime sleepiness was the earlier problem, not the new habit."
         }
       }
-    ]
+    ],
+    "title_id": "Ponsel dan Tidur",
+    "translation_id": "Konon semakin banyak orang tidak bisa tidur nyenyak. Salah satu penyebabnya adalah melihat ponsel pintar sebelum tidur. Saat melihat cahaya layar, otak mengira hari masih siang, sehingga kita tidak mudah mengantuk. Dulu saya juga biasa bermain ponsel sekitar satu jam setelah naik ke tempat tidur. Akibatnya, bangun pagi terasa berat dan saya sering mengantuk di siang hari. Saya menguap berkali-kali di kantor, dan pernah ditertawakan rekan kerja. Jadi saya memutuskan meletakkan ponsel di ruangan lain satu jam sebelum tidur. Sebagai gantinya, saya membaca buku atau mendengarkan musik yang tenang. Sejak memulai kebiasaan ini, saya cepat tertidur dan bangun dengan perasaan segar di pagi hari."
   },
   {
     "id": "rd055",
@@ -1987,7 +2095,9 @@
           "3": "Politeness to the elderly isn't the point; greetings connecting people is."
         }
       }
-    ]
+    ],
+    "title_id": "Sapaan di Dalam Lift",
+    "translation_id": "Di gedung apartemen saya, penghuni sering kali bahkan tidak mengenal wajah tetangga sebelahnya. Selama setahun setelah pindah, saya juga hampir tidak pernah mengobrol dengan penghuni lain. Suatu hari saya memberanikan diri mengucapkan 'Selamat pagi' kepada seorang kakek yang naik lift bersama saya. Beliau tampak agak terkejut, tetapi membalas sapaan saya dengan senyuman. Setelah itu kami saling menyapa setiap bertemu, dan sedikit demi sedikit mulai mengobrol. Bulan lalu, saat saya terbaring sakit flu, beliau membawakan sup untuk saya. Tinggal sendirian, saya benar-benar terharu atas hal itu. Sapaan adalah hal kecil, tetapi menurut saya merupakan sesuatu yang penting untuk menghubungkan sesama manusia."
   },
   {
     "id": "rd056",
@@ -2042,7 +2152,9 @@
           "3": "No uniform is mentioned."
         }
       }
-    ]
+    ],
+    "title_id": "Hari Pertama Kerja",
+    "translation_id": "Bapak Lee, selamat bergabung; kami menantikan kerja sama dengan Anda mulai minggu depan. Berikut informasi mengenai hari pertama Anda. Pada hari Senin, silakan datang ke resepsionis lantai 1 pukul 09.00. Saya akan datang menjemput Anda. Pada pagi hari akan ada penjelasan tentang perusahaan dan pelatihan cara menggunakan komputer. Untuk makan siang, kami berencana pergi makan bersama seluruh anggota departemen. Mulai siang hari, Anda akan belajar sedikit demi sedikit sambil melihat pekerjaan saya. Kami berencana selesai pukul 17.00. Anda tidak wajib mengenakan setelan jas, namun harap jangan memakai celana jins. Selain itu, pada hari pertama Anda akan mengisi dokumen seperti formulir asuransi, jadi harap bawa cap pribadi (hanko). Jika ada yang belum jelas, silakan balas email ini kapan saja. Ueno, Departemen Penjualan"
   },
   {
     "id": "rd057",
@@ -2097,7 +2209,9 @@
           "3": "Low prices are an online merit, not a rule they follow."
         }
       }
-    ]
+    ],
+    "title_id": "Membeli Baju Secara Online",
+    "translation_id": "Belakangan saya membeli hampir semua pakaian secara online. Tidak perlu pergi ke toko, dan saya bisa berbelanja bahkan di tengah malam. Harganya juga sering lebih murah daripada di toko. Saya juga suka bisa memilih dengan santai tanpa diajak bicara oleh pelayan toko. Namun saya pernah gagal beberapa kali. Kemeja yang terlihat bagus di foto ternyata warnanya berbeda saat tiba. Terkadang ukurannya tidak pas. Memang bisa dikembalikan, tetapi mengirimkannya kembali terasa merepotkan, sehingga beberapa baju dibiarkan saja menumpuk. Jadi akhir-akhir ini, untuk toko yang belum pernah saya beli sebelumnya, saya mencoba bajunya dulu di toko fisik lalu membelinya secara online. Memang makan sedikit waktu, tapi sejak itu saya hampir tidak pernah salah beli. Menurut saya cara belanja terbaik adalah memanfaatkan kelebihan belanja online dan toko fisik."
   },
   {
     "id": "rd058",
@@ -2152,7 +2266,9 @@
           "3": "Delays are normal in the writer's country, not in Japan."
         }
       }
-    ]
+    ],
+    "title_id": "Kereta yang Tepat Waktu",
+    "translation_id": "Hal yang paling mengejutkan saya saat datang ke Jepang adalah kereta tiba tepat waktu. Di negara saya, kereta terlambat 10 atau 20 menit adalah hal biasa. Jadi semua orang berangkat dari rumah sedikit lebih awal. Suatu hari kereta terlambat 5 menit. Lalu di stasiun terdengar banyak pengumuman berbunyi, 'Kami mohon maaf atas keterlambatan ini.' Ditambah lagi, petugas stasiun membagikan secarik kertas keterangan bahwa kereta terlambat. Rupanya surat itu ditunjukkan jika terlambat ke kantor atau sekolah. Saya berpikir, 'Hanya karena 5 menit?', tapi rupanya waktu memang sebegitu dihargai di Jepang. Menurut saya itu sisi baik dari Jepang. Meski begitu, kadang saya bertanya-tanya: tidakkah semua orang lelah karena terus-menerus memusingkan waktu?"
   },
   {
     "id": "rd059",
@@ -2207,7 +2323,9 @@
           "3": "He took the class as a student; he doesn't teach it."
         }
       }
-    ]
+    ],
+    "title_id": "Ayah Belajar Memasak",
+    "translation_id": "Ayah saya pensiun dari perusahaannya musim semi ini. Sebelumnya beliau selalu bekerja hingga larut malam dan belum pernah sekali pun memasak di rumah. Rasanya beliau bahkan tidak bisa memecahkan telur. Beberapa saat setelah berhenti bekerja, beliau mulai berkata, 'Tidak ada yang bisa dikerjakan.' Ibu saya yang khawatir menyarankan kelas memasak untuk pria di pusat komunitas. Awalnya beliau berkata, 'Memasak? Serius?', namun dengan enggan mulai pergi juga. Sekarang, justru beliau yang memasak makan malam untuk keluarga seminggu sekali. Masakan ikan yang beliau buat tempo hari sangat lezat. Dengan gembira beliau berkata, 'Memasak itu mirip pekerjaan: memikirkan urutan langkahnya adalah kuncinya.' Ibu juga senang karena mendapat hari libur memasak. Melihat Ayah menikmati waktunya membuat saya ikut bahagia."
   },
   {
     "id": "rd060",
@@ -2262,7 +2380,9 @@
           "3": "The writer sees the change positively."
         }
       }
-    ]
+    ],
+    "title_id": "Perpustakaan Baru",
+    "translation_id": "Perpustakaan di kota saya dibangun ulang tahun lalu. Perpustakaan yang lama adalah tempat membaca dengan tenang dan tidak boleh mengobrol. Perpustakaan yang baru memiliki ruangan yang memperbolehkan orang berbicara. Para pelajar mengerjakan PR bersama, dan lansia mengobrol sambil minum teh. Sebuah kafe juga dibuka di dalam perpustakaan. Karena bisa membaca sambil minum kopi, lebih banyak anak muda yang datang dibanding dulu. Di akhir pekan ada acara membacakan cerita untuk anak-anak dan kelas yang diajar warga kota, sehingga selalu ramai. Tentu saja, masih ada ruangan bagi orang yang ingin belajar dengan tenang. Di sana, sama seperti dulu, dilarang mengobrol. Menurut saya perpustakaan kini bukan lagi sekadar tempat meminjam buku, melainkan tempat berkumpulnya warga kota."
   },
   {
     "id": "rd061",
@@ -2317,7 +2437,9 @@
           "3": "They make the documents themselves and recheck them."
         }
       }
-    ]
+    ],
+    "title_id": "Kesalahan di Tempat Kerja",
+    "translation_id": "Pada tahun kedua di perusahaan, saya membuat kesalahan besar. Saya salah menuliskan angka dalam dokumen yang dikirim ke pelanggan. Saya baru sadar ketika pelanggan menelepon. Pikiran saya langsung kosong dan tidak tahu harus berbuat apa. Saya segera menemui kepala departemen dan menceritakan yang sebenarnya. Beliau tampak agak tegas, tetapi berkata, 'Syukurlah kamu langsung melapor padaku,' lalu ikut menemani saya ke perusahaan pelanggan untuk meminta maaf. Di kereta saat perjalanan pulang, beliau berkata, 'Semua orang bisa berbuat salah. Yang terpenting adalah tidak menyembunyikannya.' Saya masih tidak bisa melupakan kata-kata itu. Sejak saat itu, saya selalu memeriksa angka sekali lagi sebelum mengirim dokumen. Dan jika berbuat salah, saya langsung melapor kepada kepala departemen."
   },
   {
     "id": "rd062",
@@ -2372,7 +2494,9 @@
           "3": "The opposite: fewer people send cards now: 少なくなっている."
         }
       }
-    ]
+    ],
+    "title_id": "Kartu Tahun Baru",
+    "translation_id": "Di Jepang ada kebiasaan mengirim kartu pos bernama nengajo saat Tahun Baru. Namun belakangan semakin banyak orang mengirim ucapan Tahun Baru lewat email atau media sosial, dan makin sedikit yang mengirim nengajo. Mungkin karena membeli kartu pos dan menulis alamat satu per satu terasa merepotkan. Saya sendiri juga tidak menulisnya selama beberapa tahun terakhir. Namun Tahun Baru ini, saya mendapat nengajo dari guru SD saya. Di situ tertulis dengan tulisan tangan: 'Apa kabar? Saya masih ingat karangan yang dulu kamu tulis.' Saya sangat senang guru saya masih mengingat saya. Ucapan lewat email dibaca sekali lalu selesai, tetapi kartu pos tulisan tangan membuat kita ingin membacanya berulang kali. Tahun depan rasanya saya juga akan mencoba menulis nengajo untuk beberapa orang."
   },
   {
     "id": "rd063",
@@ -2427,7 +2551,9 @@
           "3": "She lives alone; the dog is 'family' only figuratively."
         }
       }
-    ]
+    ],
+    "title_id": "Seekor Anjing Mengubah Hidupnya",
+    "translation_id": "Ibu Nakayama, yang tinggal di sebelah rumah, berusia tujuh puluh lima tahun. Beliau tinggal sendiri dan dulu jarang keluar rumah. Namun sejak memelihara anjing setahun lalu, hidupnya banyak berubah. Anjing perlu diajak jalan setiap hari, jadi sekarang beliau keluar dua kali sehari, pagi dan sore, bahkan saat hujan. Saat berjalan-jalan beliau mulai mengobrol dengan pemilik anjing lain dan mendapat teman baru. Akhir-akhir ini beliau terkadang pergi minum teh bersama teman-teman jalan sorenya. 'Dulu ada hari-hari di mana aku tidak bicara dengan siapa pun, tapi sekarang aku sibuk setiap hari,' katanya sambil tertawa. Dokternya juga mengatakan beliau lebih sehat dari sebelumnya. Kaki-kakinya pun tampak menjadi lebih kuat. Anjing itu telah menjadi bagian penting dari keluarganya."
   },
   {
     "id": "rd064",
@@ -2482,7 +2608,9 @@
           "3": "The teacher explained it; everyone uses it."
         }
       }
-    ]
+    ],
+    "title_id": "Chotto...",
+    "translation_id": "Ketika saya mengajak seorang teman orang Jepang makan malam, ia berkata, 'Hari itu agak sedikit (chotto)...' Saya tidak mengerti lalu bertanya, 'Agak apa?' Teman saya terlihat kebingungan. Akhirnya pembicaraan soal makan malam berhenti di situ. Belakangan saya bertanya kepada guru bahasa Jepang saya, yang menjelaskan bahwa 'chotto...' dipakai sebagai pengganti mengatakan 'Saya tidak bisa pergi' secara langsung. Di Jepang, orang sering kali tidak menolak secara blak-blakan demi menjaga perasaan lawan bicara. Awalnya saya pikir akan lebih mudah dipahami kalau orang bilang terus terang saja. Di negara saya wajar mengatakan alasan mengapa tidak bisa datang secara jelas. Namun seiring tinggal di Jepang, saya mulai memahami kelembutan di balik ungkapan ini. Sekarang saya sendiri kadang mengucapkan 'chotto...' saat menolak."
   },
   {
     "id": "rd065",
@@ -2537,7 +2665,9 @@
           "3": "The shop is near the station: 駅の近く."
         }
       }
-    ]
+    ],
+    "title_id": "Toko Roti Kecil",
+    "translation_id": "Ada sebuah toko roti kecil di dekat stasiun. Tokonya sempit dan tidak memiliki banyak jenis roti. Meski begitu, setiap pagi orang-orang mengantre di depannya. Saya juga membeli roti di sini dua kali seminggu sebelum bekerja. Menurut pemiliknya, mereka mulai memanggang roti pukul 04.00 pagi. Roti yang dibuat hari itu dijual di hari yang sama. Roti yang tersisa tidak dijual keesokan harinya; para staf memakannya atau membagikannya kepada tetangga. 'Daripada membuat banyak, saya ingin membuat roti yang enak,' kata pemiliknya. Jadi meskipun tokonya populer, ia tidak berencana memperbesarnya. Termasuk pemiliknya, hanya tiga orang yang bekerja di toko itu. Menurut saya prinsip berpikir seperti itu terlihat pada rasa rotinya."
   },
   {
     "id": "rd066",
@@ -2592,7 +2722,9 @@
           "3": "5,000 yen is the adult beginner class B price."
         }
       }
-    ]
+    ],
+    "title_id": "Kelas Renang",
+    "translation_id": "Kelas renang Kolam Renang Kota. [A] Kelas anak-anak (usia 6–12 tahun): Sabtu 10.00–11.00, 4.000 yen/bulan. [B] Pemula dewasa (13+ tahun): Rabu 19.00–20.00, 5.000 yen/bulan. [C] Menengah dewasa (13+, harus bisa berenang 25 m): Jumat 19.00–20.30, 6.000 yen/bulan. [D] Kelas pagi dewasa (13+): Selasa dan Kamis 07.00–08.00, 8.000 yen/bulan. Warga kota mendapat potongan 500 yen per bulan. Daftar di resepsionis kolam."
   },
   {
     "id": "rd067",
@@ -2647,7 +2779,9 @@
           "3": "That treats a child as an adult fare."
         }
       }
-    ]
+    ],
+    "title_id": "Jadwal Bus Bandara",
+    "translation_id": "Jadwal bus bandara (hari kerja). Stasiun → Bandara: 06.10 → 07.00; 07.00 → 07.50; 07.45 → 08.45; 08.30 → 09.15. Tarif: dewasa 1.000 yen, anak-anak (6–11 tahun) 500 yen. Anak di bawah 6 tahun gratis. Pagi hari bisa cukup ramai, jadi harap datang ke halte bus minimal 10 menit sebelum keberangkatan."
   },
   {
     "id": "rd068",
@@ -2679,7 +2813,9 @@
           "3": "④ is a 10-minute bus ride, not walking distance."
         }
       }
-    ]
+    ],
+    "title_id": "Memilih Apartemen",
+    "translation_id": "Daftar pilihan apartemen. (1) Sakura Heights: jalan kaki 5 menit dari stasiun, sewa 75.000 yen, lantai 2, tidak boleh hewan peliharaan. (2) Aozora Mansion: jalan kaki 15 menit, 58.000 yen, lantai 1, boleh hewan peliharaan. (3) Midori Co-op: jalan kaki 8 menit, 62.000 yen, lantai 3, boleh hewan peliharaan. (4) Hanada House: 10 menit naik bus dari stasiun, 50.000 yen, lantai 2, boleh hewan peliharaan."
   },
   {
     "id": "rd069",
@@ -2734,7 +2870,9 @@
           "3": "8,000 yen is the full Japanese-food course."
         }
       }
-    ]
+    ],
+    "title_id": "Kursus Sekolah Memasak",
+    "translation_id": "Kursus musim gugur sekolah memasak. Masakan Jepang: Selasa 10.00–12.00, 4 pertemuan, 8.000 yen. Roti: Kamis 13.00–15.00, 4 pertemuan, 6.000 yen. Kue orang tua dan anak: Sabtu ke-2 setiap bulan 10.00–12.00, 3 pertemuan, 5.000 yen per pasang (anak minimal usia SD). Masakan malam praktis: Jumat 19.00–21.00, 4 pertemuan, 7.000 yen. Bahan masakan sudah termasuk. Daftar paling lambat 10 Oktober lewat telepon atau situs web. Tersedia kelas uji coba satu kali untuk kursus apa pun (2.000 yen per sesi)."
   },
   {
     "id": "rd070",
@@ -2766,7 +2904,9 @@
           "3": "The weekend plan doesn't cover Monday and Wednesday."
         }
       }
-    ]
+    ],
+    "title_id": "Paket Klub Olahraga",
+    "translation_id": "Paket keanggotaan klub olahraga (per bulan). Penuh waktu: setiap hari 07.00–23.00, 9.000 yen. Siang hari kerja: Senin–Jumat 10.00–17.00, 5.500 yen. Malam hari: setiap hari 17.00–23.00, 7.000 yen. Akhir pekan: Sabtu–Minggu 07.00–21.00, 5.000 yen. Biaya pendaftaran 3.000 yen (gratis jika mendaftar bulan ini). Pelajar/mahasiswa mendapat potongan 1.000 yen untuk paket apa pun."
   },
   {
     "id": "rd071",
@@ -2821,7 +2961,9 @@
           "3": "It's for grades 4–6 and needs an application."
         }
       }
-    ]
+    ],
+    "title_id": "Acara Musim Panas di Perpustakaan",
+    "translation_id": "Acara anak-anak liburan musim panas (perpustakaan kota). 25/7 (Sabtu) 10.00–11.00: membacakan buku bergambar (usia 3–6 tahun), tidak perlu mendaftar. 29/7 (Rabu) 14.00–16.00: membuat mainan kertas (kelas 1–3 SD), wajib daftar, kuota 20 anak. 2/8 (Minggu) 10.00–12.00: bantuan tugas penelitian musim panas (kelas 4–6 SD), wajib daftar, kuota 15 anak. 6/8 (Kamis) 13.00–15.00: Ayo bermain dalam bahasa Inggris (kelas 1–6 SD), tidak perlu mendaftar. Pendaftaran diterima di loket perpustakaan mulai 20 Juli. Pendaftaran lewat telepon tidak dilayani."
   },
   {
     "id": "rd072",
@@ -2853,7 +2995,9 @@
           "3": "This forgets the 50-yen student discount."
         }
       }
-    ]
+    ],
+    "title_id": "Menu Makan Siang",
+    "translation_id": "Menu makan siang (11.00–14.00). Paket A: daging hamburg, nasi, sup, 950 yen. Paket B: ikan goreng, nasi, sup, 900 yen. Paket C: pasta sayuran dan salad, 1.000 yen. Paket D: roti lapis sayuran dan salad, 800 yen. Tambah kopi atau teh pada paket cukup tambah 150 yen. Tambah porsi nasi besar gratis. Tunjukkan kartu pelajar untuk potongan 50 yen."
   },
   {
     "id": "rd073",
@@ -2908,7 +3052,9 @@
           "3": "The ticket is sold at convenience stores: コンビニで."
         }
       }
-    ]
+    ],
+    "title_id": "Pembuangan Sampah Besar",
+    "translation_id": "Cara membuang sampah berukuran besar. 1. Daftar lewat telepon (Senin–Jumat 09.00–17.00). 2. Beli 'stiker pembuangan sampah' di minimarket: kursi dan meja kecil 400 yen; sepeda dan futon 600 yen; tempat tidur dan lemari besar 1.200 yen. 3. Pada hari yang ditentukan, tempelkan stiker dan letakkan barang di depan rumah sebelum pukul 08.00. TV, kulkas, dan mesin cuci tidak dapat dibuang dengan cara ini; konsultasikan dengan toko tempat Anda membelinya."
   },
   {
     "id": "rd074",
@@ -2963,7 +3109,9 @@
           "2": "That leaves out the 800-yen breakfast."
         }
       }
-    ]
+    ],
+    "title_id": "Tarif Kamar Hotel",
+    "translation_id": "Tarif Hotel Sakura (per kamar, per malam; hari kerja / Jumat–Sabtu). Single (1 orang): 6.000 / 8.000 yen. Twin (2 orang): 10.000 / 13.000 yen. Kamar gaya Jepang (maksimal 4 orang): 16.000 / 20.000 yen. Sarapan 800 yen per orang. Anak usia SD atau lebih muda menginap gratis di kamar yang sama dengan orang dewasa (tidak mendapat tempat tidur tambahan)."
   },
   {
     "id": "rd075",
@@ -2995,7 +3143,9 @@
           "2": "④ needs experience (経験のある方), 4+ days, and is daytime."
         }
       }
-    ]
+    ],
+    "title_id": "Lowongan Kerja Paruh Waktu",
+    "translation_id": "Untuk yang mencari kerja paruh waktu. (1) Minimarket (cabang stasiun): 1.100 yen/jam, minimal 3 hari seminggu, 22.00–06.00, usia 18 tahun ke atas. (2) Kafe: 1.050 yen/jam, mulai 2 hari seminggu, khusus akhir pekan 09.00–17.00, siswa SMA boleh melamar. (3) Toko buku: 1.000 yen/jam, mulai 2 hari seminggu, Senin–Jumat 17.00–21.00, harus bisa bercakap-cakap dalam bahasa Jepang. (4) Restoran: 1.200 yen/jam, minimal 4 hari seminggu, 11.00–15.00, wajib berpengalaman."
   },
   {
     "id": "rd076",
@@ -3050,7 +3200,9 @@
           "3": "That forgets the family discount of 500 yen per phone."
         }
       }
-    ]
+    ],
+    "title_id": "Paket Paket Ponsel",
+    "translation_id": "Paket ponsel pintar (per bulan). S: 3 GB, 1.500 yen (telepon 20 yen per 30 detik). M: 10 GB, 2.800 yen (telepon 20 yen per 30 detik). L: 30 GB, 4.000 yen (telepon di bawah 5 menit gratis). X: tanpa batas, 6.000 yen (telepon gratis). Jika keluarga memakai dua nomor atau lebih, setiap nomor mendapat potongan 500 yen."
   },
   {
     "id": "rd077",
@@ -3105,7 +3257,9 @@
           "3": "Groups get 100 yen off each, not free entry."
         }
       }
-    ]
+    ],
+    "title_id": "Tiket Masuk Museum Seni",
+    "translation_id": "Tiket masuk Museum Seni Kota. Dewasa 800 yen; mahasiswa dan siswa SMA 500 yen; siswa SMP ke bawah gratis; usia 65 tahun ke atas 400 yen. Rombongan 20 orang atau lebih mendapat potongan 100 yen per orang. Hari Minggu ketiga setiap bulan adalah 'Hari Keluarga': semua yang datang bersama keluarga membayar setengah harga. Buka 09.30–17.00 (masuk terakhir 16.30). Tutup setiap hari Senin (jika Senin hari libur nasional, tutup keesokan harinya)."
   },
   {
     "id": "rd078",
@@ -3206,7 +3360,9 @@
           "3": "The writer takes the train on rainy days."
         }
       }
-    ]
+    ],
+    "title_id": "Bersepeda ke Kantor",
+    "translation_id": "Musim semi lalu saya berhenti naik kereta ke kantor dan memutuskan berangkat dengan bersepeda. Awalnya karena pemeriksaan kesehatan menunjukkan saya kurang berolahraga. Perjalanan naik sepeda memakan waktu sekitar 40 menit. Awalnya saya khawatir apakah sanggup mengayuh sejauh itu setiap hari.\nBegitu dimulai, ternyata lebih berat dari perkiraan. Banyak tanjakan, jadi selama minggu pertama saya sudah kelelahan saat sampai kantor. Di hari hujan saya tidak bisa bersepeda, sehingga ujung-ujungnya naik kereta juga. Di musim panas saya berkeringat, jadi harus membawa baju ganti ke kantor. Berkali-kali saya berpikir, \"Lebih baik balik naik kereta saja.\"\nNamun setelah sekitar sebulan tubuh saya terbiasa. Tanjakan tidak terasa seberat dulu, dan saya mulai menikmati udara pagi. Karena tidak harus naik kereta yang sesak, saya tidak lagi merasa kesal sejak pagi. Saya juga mulai tidur nyenyak di malam hari dan berat badan turun sedikit.\nTentu saja, bersepeda ke kantor tidak cocok disarankan untuk semua orang. Akan sulit bagi yang tinggal terlalu jauh atau tidak ada jalan yang aman di sekitarnya. Namun dalam kasus saya, saya sangat senang mengubah rutinitas ini. Yang penting adalah tidak langsung menyerah di masa awal yang berat."
   },
   {
     "id": "rd079",
@@ -3307,7 +3463,9 @@
           "3": "Letters to friends aren't mentioned."
         }
       }
-    ]
+    ],
+    "title_id": "Surat-Surat Nenek",
+    "translation_id": "Nenek saya, yang kini berusia lebih dari delapan puluh tahun, masih sering menulis surat. Setelah saya masuk universitas dan tinggal sendiri, surat darinya mulai datang sebulan sekali. Isinya tentang hal-hal sederhana: bunga yang mekar di kebunnya, atau cerita tentang tetangga.\nJujur saja, awalnya saya tidak terlalu senang. Dengan email saya bisa membalas dalam semenit, sedangkan menulis surat memakan waktu. Tulisan tangan saya jelek, jadi saya malu menulis. Maka saya bertanya kepadanya, \"Kenapa kita tidak beralih ke email saja?\" Beliau menjawab, \"Nenek suka surat karena sepanjang waktu menulis, Nenek bisa memikirkan orang yang dituju.\"\nMendengar itu, saya memikirkan email saya sendiri. Memang benar saat mengirim email ke teman, saya sering menulis terburu-buru sambil melakukan hal lain. Saya hampir tidak pernah menulis sambil pelan-pelan memikirkan lawan bicara.\nSetelah itu, saya pun mulai menulis surat untuk nenek sebulan sekali. Sambil menentukan apa yang akan ditulis, saya mengingat kejadian selama sebulan dan menengok kembali hidup saya. Tulisan tangan saya masih belum bagus, tapi beliau berkata, \"Tulisanmu terlihat penuh semangat hidup.\"\nSekarang mendapati suratnya di kotak pos menjadi hal yang saya nantikan setiap bulan."
   },
   {
     "id": "rd080",
@@ -3408,7 +3566,9 @@
           "3": "もらう here is about energy, not gifts."
         }
       }
-    ]
+    ],
+    "title_id": "Membacakan Buku untuk Anak-Anak di Perpustakaan",
+    "translation_id": "Selama enam bulan terakhir saya menjadi sukarelawan seminggu sekali untuk membacakan buku bergambar bagi anak-anak di perpustakaan setempat. Setelah pensiun dari perusahaan saya lebih banyak di rumah, dan ingin melakukan sesuatu yang berguna bagi orang lain; itulah sebabnya saya mulai.\nSaya masih ingat betul hari pertama saya. Saya membuka buku bergambar di hadapan sekitar sepuluh anak, tetapi saya gugup dan suara saya mengecil. Anak-anak di barisan belakang tidak bisa mendengar, sehingga mereka mulai mengobrol sendiri, dan pada akhirnya hampir tidak ada yang mendengarkan. Sesampainya di rumah, saya sempat berpikir untuk berhenti.\nLalu seorang staf perpustakaan memberi saran: \"Bapak tidak perlu berusaha membaca dengan sempurna. Cobalah membaca pelan-pelan sambil menatap wajah anak-anak.\" Minggu berikutnya saya menghafalkan seluruh teksnya dan membaca sambil menatap wajah mereka. Seketika saya bisa melihat jelas mereka tertawa dan terkejut. Saya pun mulai menikmatinya, dan suara saya otomatis menjadi lebih lantang.\nSekarang ketika saya datang ke perpustakaan, beberapa anak berseru, \"Kakek, hari ini buku apa?\" Saya mulai menjadi sukarelawan demi anak-anak, tapi mungkin sebenarnya sayalah yang mendapat energi dari kegiatan ini."
   },
   {
     "id": "rd081",
@@ -3509,7 +3669,9 @@
           "2": "Disliking vegetables is never said."
         }
       }
-    ]
+    ],
+    "title_id": "Belajar Memasak Sendiri",
+    "translation_id": "Saya sudah tinggal sendiri selama tiga tahun, tetapi hingga tahun lalu hampir tidak pernah memasak. Saya pulang kerja larut malam, jadi makan malam selalu bento minimarket atau makan di luar. Saya kira memasak itu memakan waktu dan membuat satu porsi saja itu boros.\nPikiran saya berubah saat melihat catatan keuangan rumah tangga selama sebulan. Pengeluaran makanan saya jauh lebih tinggi dari perkiraan: hampir sepertiga gaji saya. Kalau begini terus saya tidak bisa menabung. Jadi saya memutuskan mencoba memasak di akhir pekan.\nMasalah pertama adalah bahan sisa. Meskipun saya membeli sayuran untuk membuat kari satu porsi, lebih dari setengahnya tersisa. Maka saya memutuskan memasak sekaligus banyak pada hari Minggu, membaginya ke wadah-wadah kecil, lalu membekukannya. Dengan begitu, di hari kerja saya tinggal memanaskannya sepulang kerja, dan tidak ada bahan yang terbuang.\nSejak mulai memasak, biaya makan saya turun hampir setengahnya. Bukan hanya itu. Saat memasak sendiri saya tahu bahan yang masuk, jadi saya mulai makan lebih banyak sayuran. Mungkin karena itu pula saya lebih jarang masuk angin dibanding dulu.\nSaya belum bisa dibilang jago masak. Tapi sekarang saya sadar \"tidak punya waktu untuk memasak\" hanyalah alasan saja."
   },
   {
     "id": "rd082",
@@ -3610,7 +3772,9 @@
           "3": "The writer says phone payment isn't bad: 悪いわけではない."
         }
       }
-    ]
+    ],
+    "title_id": "Membayar dengan Uang Tunai",
+    "translation_id": "Belakangan semakin banyak orang membayar memakai ponsel atau kartu. Selama dua tahun terakhir saya juga membayar hampir semuanya lewat ponsel. Tidak perlu mengeluarkan dompet atau membawa uang receh, jadi sangat praktis.\nNamun suatu hari saya melihat rekening bank saya dan terkejut. Total pengeluaran saya dalam sebulan lebih banyak 50.000 yen dari perkiraan. Memang setiap transaksi hanya kopi atau camilan beberapa ratus yen, tetapi karena dilakukan setiap hari, jumlahnya menjadi besar. Membayar lewat ponsel tidak terasa seperti mengeluarkan uang, sehingga tanpa sadar saya membeli barang yang tidak dibutuhkan.\nJadi saya memutuskan mencoba hidup hanya dengan uang tunai selama satu bulan. Setiap hari Senin saya menarik uang jatah seminggu dari bank dan hidup mencukupkannya. Karena bisa melihat uang di dompet berkurang, saya mulai bertanya pada diri sendiri sebelum membeli, \"Apakah aku benar-benar butuh ini?\" Bulan itu pengeluaran saya berkurang 30.000 yen dari bulan sebelumnya.\nTentu saja, membayar lewat ponsel tidak salah. Banyak sisi praktisnya. Yang terpenting adalah selalu sadar seberapa banyak kita berbelanja. Sekarang, setiap kali membayar lewat ponsel, saya mencatat jumlahnya di buku catatan."
   },
   {
     "id": "rd083",
@@ -3711,7 +3875,9 @@
           "2": "That was the writer's old view: しかし、今は違う."
         }
       }
-    ]
+    ],
+    "title_id": "Rabu Tanpa Lembur",
+    "translation_id": "Selama enam bulan perusahaan saya menetapkan setiap hari Rabu sebagai \"hari tanpa lembur\". Pada hari itu semua orang harus menyelesaikan pekerjaan dan pulang paling lambat pukul 18.00. Perusahaan memutuskan ini demi menjaga kesehatan karyawan.\nAwalnya banyak yang menentang. Saya salah satunya. Saya berpikir kalau hanya jam pulang yang dimajukan sementara beban kerja tetap sama, lembur di hari lain hanya akan bertambah. Memang pada bulan pertama, pekerjaan menumpuk di hari Kamis dan terasa berat.\nNamun di bulan kedua, keadaan di departemen kami perlahan berubah. Karena harus pulang lebih awal di hari Rabu, semua orang mulai menentukan urutan tugas hari itu sejak pagi. Rapat yang biasanya memakan waktu lebih dari satu jam kini bisa selesai dalam tiga puluh menit. Karena waktu terbuang berkurang, lembur di hari-hari lain pun ikut menurun.\nCara orang menghabiskan malam Rabu bermacam-macam. Ada yang makan malam bersama keluarga; ada juga yang mulai ikut kelas percakapan bahasa Inggris. Saya memutuskan pergi ke gym.\nSebelum sistem ini dimulai, saya mengira bekerja berjam-jam berarti bekerja dengan baik. Tapi sekarang tidak lagi. Menurut saya justru karena waktu terbataslah kita mulai memikirkan cara menyelesaikannya dengan cepat."
   },
   {
     "id": "rd084",
@@ -3812,7 +3978,9 @@
           "3": "Language of explanation isn't mentioned."
         }
       }
-    ]
+    ],
+    "title_id": "Kerja Paruh Waktu dan Bahasa Jepang Sopan",
+    "translation_id": "Saya datang dari Vietnam untuk belajar di Jepang dua tahun lalu. Sejak tahun lalu saya bekerja paruh waktu di minimarket dekat universitas. Saya mulai bekerja dengan harapan membantu kemampuan bahasa Jepang saya, namun awalnya terasa sangat sulit.\nHal tersulit adalah keigo (bahasa hormat). Saya sudah mempelajarinya di kelas, tetapi saat benar-benar berbicara dengan pelanggan, kata-katanya tidak keluar. Suatu hari saya bertanya kepada pelanggan, \"Atatamemasu ka?\" (Apakah bentonya dipanaskan?), lalu manajer memberi tahu saya, \"Daripada 'atatamemasu ka', sebaiknya ucapkan 'atatamemashō ka' (Bolehkah saya panaskan?).\" Saya tidak mengerti mengapa harus memakai ungkapan berbeda padahal artinya sama.\nManajer menjelaskan: \"Keduanya tidak salah, tapi 'atatamemashō ka' menunjukkan perasaan bahwa kamu ingin melakukannya untuk pelanggan.\" Saat itulah saya sadar keigo bukan sekadar aturan tata bahasa; ia mengungkapkan rasa menghargai lawan bicara.\nSetelah itu saya menyimak baik-baik cara manajer dan staf senior berbicara serta mencatat ungkapan-ungkapan yang baik. Setelah sekitar enam bulan, pelanggan makin sering memuji, \"Bahasa Jepangmu bagus.\"\nSekarang saya terkadang mengajari pekerja paruh waktu yang baru. Saat mengajarkan bahasa, saya juga berusaha menjelaskan alasan di balik sebuah ungkapan, seperti yang dilakukan manajer kepada saya."
   },
   {
     "id": "rd085",
@@ -3913,7 +4081,9 @@
           "2": "The café is one example; the point is about old houses."
         }
       }
-    ]
+    ],
+    "title_id": "Rumah Kosong yang Menjadi Kafe",
+    "translation_id": "Kota kelahiran saya adalah kota kecil yang dikelilingi pegunungan. Banyak anak muda merantau ke kota besar, dan jumlah penduduknya menyusut hampir setengahnya dalam dua puluh tahun. Akibatnya, di kota semakin banyak rumah tua yang tidak berpenghuni.\nTiga tahun lalu, sepasang suami istri yang pindah ke sini dari Tokyo menyewa salah satu rumah tersebut dan membuka kafe. Awalnya warga kota berkata, \"Kalaupun buka kafe di tempat seperti ini, tidak akan ada pelanggan yang datang.\" Saya pun berpikir begitu.\nNamun pasangan itu mempertahankan tiang dan jendela rumah tua apa adanya serta memasak memakai sayuran yang dibeli dari petani lokal. Mereka juga terus mengunggah foto toko tersebut di internet. Lalu setelah sekitar enam bulan, pelanggan mulai berdatangan bahkan dari kota yang jauh. Di akhir pekan, mobil terkadang mengantre di depan kafe.\nSejak kafe itu dibuka, kota ini juga ikut berubah. Petani yang menjual sayuran berpenghasilan lebih besar, dan sebuah toko roti kecil buka di dekat kafe. Kantor kota mengatakan bahkan mulai menerima pertanyaan dari anak muda yang ingin membuka usaha di rumah-rumah tua.\nRumah kosong selama ini dianggap masalah yang merepotkan kota. Namun jika cara memanfaatkannya diubah, ia bisa menjadi kekuatan yang menghidupkan kembali kota. Kafe pasangan itu mengajarkan hal tersebut kepada kami."
   },
   {
     "id": "rd086",
@@ -3991,7 +4161,9 @@
           "3": "Protecting nature is never mentioned."
         }
       }
-    ]
+    ],
+    "title_id": "Kereta Peluru dan Burung Raja Udang",
+    "translation_id": "Mengapa bagian depan kereta peluru (Shinkansen) begitu panjang? Pada kereta peluru generasi lama, menaikkan kecepatan menimbulkan masalah besar saat memasuki terowongan. Ketika kereta masuk ke terowongan, udara di dalam terdorong keras dan suara dentuman keras keluar dari ujung lainnya. Bagi warga yang tinggal di sekitar situ, hal ini menjadi ① masalah yang tidak tertahankan. Petunjuk yang memecahkannya datang dari seekor burung, yaitu burung raja udang (kawasemi). Saat menangkap ikan, burung raja udang menukik dari udara ke dalam air, namun nyaris tidak menimbulkan cipratan. Berkat bentuk paruhnya, ② hambatan air menjadi sangat kecil. Para insinyur meniru bentuk paruh itu dan membuat hidung kereta menjadi panjang serta ramping. Kebisingan pun berkurang, dan kecepatannya meningkat. ③ Mungkin alam menyimpan banyak jawaban yang belum disadari manusia."
   },
   {
     "id": "rd087",
@@ -4069,7 +4241,9 @@
           "2": "Studying Japanese isn't the writer's point."
         }
       }
-    ]
+    ],
+    "title_id": "Mottainai Mendunia",
+    "translation_id": "Kata bahasa Jepang 'mottainai' mengungkapkan rasa sayang jika menyia-nyiakan barang alih-alih merawatnya dengan baik. Konon dalam bahasa Inggris ① tidak ada satu kata pun yang memiliki makna persis sama. Orang yang menyebarkan kata ini ke seluruh dunia bukanlah orang Jepang: melainkan Wangari Maathai, seorang aktivis lingkungan dari Kenya. Saat ia datang ke Jepang pada 2005 dan mengenal kata itu, ia sangat tersentuh karena merasa satu kata ini merangkum ② tiga gagasan pelestarian lingkungan: mengurangi sampah, menggunakan kembali, dan menghargai sumber daya. Setelah itu, ia memperkenalkan kata tersebut di berbagai pertemuan internasional. Kini terkadang terdengar orang asing mengucapkan 'MOTTAINAI'. Kata yang terasa biasa bagi orang Jepang ③ memiliki nilai istimewa ketika dilihat dari luar."
   },
   {
     "id": "rd088",
@@ -4147,7 +4321,9 @@
           "3": "Phone calls aren't mentioned."
         }
       }
-    ]
+    ],
+    "title_id": "Asal-Usul Emoji",
+    "translation_id": "Emoji yang kini digunakan orang di seluruh dunia pada ponsel pintar lahir di Jepang. Pada tahun 1999, Shigetaka Kurita, yang bekerja di sebuah perusahaan telepon seluler, menciptakan emoji pertama. Ponsel saat itu hanya mampu mengirim sangat sedikit karakter sekaligus, sehingga perasaan harus disampaikan dalam kalimat singkat. Namun pesan teks saja dapat ① membuat lawan bicara salah paham. Misalnya, hanya menulis 'wakatta' (mengerti) bisa terbaca seperti sedang marah. Maka Kurita berpikir bahwa dengan menyematkan satu gambar kecil saja, ② perasaan dapat tersampaikan dengan tepat. Emoji pertama terdiri dari 176 gambar sederhana, seperti cuaca dan hati. Sekarang sudah ada ribuan jumlahnya. Bisa dibilang ③ sebuah gagasan kecil telah mengubah cara orang di seluruh dunia berkomunikasi."
   },
   {
     "id": "rd089",
@@ -4225,7 +4401,9 @@
           "3": "Rainbows are the example, but そんな points to the surprise."
         }
       }
-    ]
+    ],
+    "title_id": "Ada Berapa Warna pada Pelangi?",
+    "translation_id": "Ada berapa warna yang dimiliki pelangi? Di Jepang kebanyakan orang akan menjawab tujuh. Namun ① tanyakan pertanyaan yang sama di negara lain, maka jawabannya tidak sama. Di Amerika banyak orang menganggapnya enam, dan beberapa wilayah menggunakan lebih sedikit warna lagi. Sebenarnya, jumlah warna tidak ditentukan di langit sana. Cahaya pelangi berubah secara bertahap dari merah ke ungu, tanpa garis batas yang jelas antarwarna. Menjadi berapa warna kita membaginya bergantung pada nama-nama warna yang dimiliki bahasa kita. ② Meskipun apa yang dilihat sama, jika bahasanya berbeda, cara terlihatnya pun berbeda. Saat berbicara dengan orang dari negara lain, Anda mungkin terkejut: 'Hah, kamu menganggap begitu?' ③ Di saat seperti itu, sebelum menentukan siapa yang benar, intiplah sedikit ke dalam dunia bahasa mereka."
   },
   {
     "id": "rd090",
@@ -4303,7 +4481,9 @@
           "3": "The writer says the opposite."
         }
       }
-    ]
+    ],
+    "title_id": "Menebang Pohon untuk Menyelamatkan Hutan",
+    "translation_id": "Saat mendengar kata 'melindungi hutan', banyak orang mengira artinya tidak menebang pohon. Namun ① pada hutan yang ditanam manusia, justru sebaliknya: menebang pohon itu perlu. Ketika orang menanam pohon, mereka menanam banyak bibit berdekatan agar tidak masalah jika sebagian tidak tumbuh. Seiring pohon membesar, hutan menjadi terlalu rapat dan sinar matahari tidak lagi mencapai tanah. Akibatnya rumput berhenti tumbuh di bawahnya, dan tanah mudah hanyut saat hujan. Setiap pohon juga tetap kurus dan lemah. Jadi ② sebagian pohon ditebang agar cahaya masuk ke dalam hutan. Ini disebut penjarangan. Pohon yang tersisa tumbuh tebal dan sehat, rumput tumbuh di permukaan tanah, dan tanah pun terlindungi. ③ Tidak melakukan apa-apa tidak selalu baik bagi alam. Untuk menjaga hutan, penting bagi manusia terus merawatnya."
   },
   {
     "id": "rd091",
@@ -4381,7 +4561,9 @@
           "2": "手紙 is a metaphor, not a real letter."
         }
       }
-    ]
+    ],
+    "title_id": "Surat dari Langit",
+    "translation_id": "'Salju adalah surat yang dikirim dari langit.' Demikianlah kata-kata Ukichiro Nakaya, ilmuwan yang dikenal karena penelitiannya tentang salju. Kristal salju memiliki bentuk indah dengan enam ujung. Namun jika diperhatikan lebih dekat, ① tidak ada satu pun yang bentuknya persis sama. Nakaya ingin tahu alasannya, dan menghabiskan waktu lama meneliti kristal salju. Pada 1936 ia menjadi orang pertama di dunia yang berhasil membuat kristal salju di laboratorium. Melanjutkan eksperimennya, ia menemukan bahwa bentuk kristal berubah sesuai suhu dan kadar kelembapan di langit tinggi. Dengan kata lain, jika melihat bentuk kepingan salju, kita dapat mengetahui kondisi langit tempat ia terbentuk. ② Kalimat di awal tadi mengungkapkan hal persis seperti itu. Saat melihat salju, kita mungkin hanya berpikir itu dingin atau cantik. Namun ③ bagi Nakaya, salju adalah informasi yang dikirimkan dari langit."
   },
   {
     "id": "rd092",
@@ -4459,7 +4641,9 @@
           "2": "The church is just where the idea struck."
         }
       }
-    ]
+    ],
+    "title_id": "Lem yang Tidak Merekat Kuat",
+    "translation_id": "Banyak orang menempelkan kertas catatan kecil di meja atau sekitar komputer mereka. Kertas tempel (sticky notes) yang bisa ditempel dan dilepas berulang kali itu ① lahir dari sebuah kegagalan. Pada 1968, seseorang di sebuah perusahaan Amerika sedang meneliti cara membuat perekat yang kuat. Namun yang ia hasilkan justru perekat lemah yang mudah menempel tetapi langsung terlepas. Di dalam perusahaan, hasil itu ② dianggap tidak berguna. Beberapa tahun kemudian, karyawan lain di perusahaan yang sama menghadapi masalah: saat bernyanyi di gereja, pembatas halaman di buku nyanyiannya terus terjatuh. Lalu ia teringat perekat lemah tersebut. Ia berpikir jika ditempelkan ke kertas, ia bisa menempel dan melepasnya tanpa merusak lembar musik. ③ Bahkan sesuatu yang dikira kegagalan dapat menjadi penemuan penting jika kita mengubah cara memanfaatkannya."
   },
   {
     "id": "rd093",
@@ -4537,7 +4721,9 @@
           "3": "They were turned AWAY from facing the track."
         }
       }
-    ]
+    ],
+    "title_id": "Mengapa Bangku Stasiun Diputar Menyamping",
+    "translation_id": "Ketika sebuah perusahaan kereta api meneliti kecelakaan di peron stasiun, ① suatu hal tak terduga terungkap. Banyak kecelakaan di mana orang mabuk jatuh ke rel ternyata bukan terjadi karena mereka berjalan sempoyongan di tepi peron; melainkan karena mereka bangkit dari bangku lalu berjalan lurus ke depan dan terjatuh. Sebelumnya, hampir semua bangku stasiun menghadap ke arah rel. Ketika orang mabuk berdiri, ② mereka langsung saja berjalan ke depan tanpa berpikir. Yang ada di depan mereka adalah rel. Maka perusahaan itu memutar posisi bangku menjadi tegak lurus terhadap rel. Dengan begitu, kalaupun seseorang bangkit dan berjalan lurus ke depan, ia tidak mengarah ke rel. Ini metode yang hampir tidak memakan biaya atau waktu, tetapi dinilai membantu mengurangi kecelakaan. ③ Untuk memecahkan masalah, hal pertama yang penting adalah mengetahui dengan tepat apa yang sebenarnya terjadi."
   },
   {
     "id": "rd094",
@@ -4615,7 +4801,9 @@
           "3": "Living in cold seas is mentioned, but the \"other power\" is swimming."
         }
       }
-    ]
+    ],
+    "title_id": "Penguin yang Terbang di Dalam Air",
+    "translation_id": "Penguin adalah burung, namun mereka tidak bisa terbang. ① Mendengar hal itu, sebagian orang mungkin menganggap penguin kalah dari burung lain. Padahal tidak demikian. Nenek moyang penguin diperkirakan adalah burung yang bisa terbang. Bagi penguin yang kemudian hidup di lautan dingin, menangkap ikan di laut jauh lebih penting daripada terbang. Maka dalam waktu yang lama, sayap mereka menjadi kecil dan kaku serta berubah menjadi bentuk yang mudah digunakan di air. Penguin masa kini ② dapat berenang di bawah air seolah-olah sedang terbang di angkasa. Beberapa jenis berenang hampir 30 km per jam. Penguin tidak kehilangan kemampuan terbang; ③ mereka memperoleh kemampuan berbeda yang sesuai dengan tempat hidupnya."
   },
   {
     "id": "rd095",
@@ -4693,7 +4881,9 @@
           "3": "The writer doesn't say anyone SHOULD."
         }
       }
-    ]
+    ],
+    "title_id": "Kartu Ucapan Tahun Baru",
+    "translation_id": "Jepang memiliki kebiasaan mengirim kartu Tahun Baru (nengajo) sebagai salam menyambut tahun baru. Namun jumlah orang yang mengirimkannya ① terus menurun dari tahun ke tahun; konon kini kurang dari separuh tahun puncaknya. Salah satu alasannya karena ucapan kini bisa dikirim kapan saja dengan mudah lewat email atau media sosial. Membeli kartu pos dan menulis alamat satu per satu memakan tenaga dan biaya. Sebagian anak muda bahkan belum pernah menulis kartu Tahun Baru. Di sisi lain, ② ada juga orang yang tidak meninggalkannya. Menurut sebuah survei, banyak dari mereka beralasan karena ada kenalan yang hanya mereka hubungi setahun sekali lewat kartu Tahun Baru. Dari selembar kartu pos yang dikirim teman yang bertahun-tahun tak bertemu, kita tahu ia baik-baik saja. ③ Kartu Tahun Baru mungkin bukan sekadar salam, melainkan sesuatu yang menjaga orang tetap terhubung, tipis namun bertahan lama."
   },
   {
     "id": "rd096",
@@ -4771,7 +4961,9 @@
           "3": "Growing food isn't about \"us\"."
         }
       }
-    ]
+    ],
+    "title_id": "Mengapa Mengucapkan Itadakimasu?",
+    "translation_id": "Orang Jepang mengucapkan 'itadakimasu' sebelum makan. Sebagian mungkin pernah kebingungan ketika orang asing bertanya ① kepada siapa kata ini diucapkan. 'Itadaku' adalah bentuk sopan dari 'menerima'. Lalu apa yang kita terima? Satu bagian adalah rasa terima kasih kepada orang yang memasak hidangan serta yang menanam atau menangkap sayur dan ikannya. Bagian lainnya adalah ② rasa syukur kepada makanan itu sendiri. Daging, ikan, dan sayuran dulunya semua adalah makhluk hidup. Kita hidup dengan menerima kehidupan mereka. Kini saat makanan mudah didapat, kita mungkin tak lagi merasakan apa-apa ketika menyisakan atau membuangnya. ③ Ungkapan singkat 'itadakimasu' mengingatkan kita akan makna dari makan."
   },
   {
     "id": "rd097",
@@ -4849,6 +5041,8 @@
           "2": "True advice in the text (ただし…), but a side note, not the main point."
         }
       }
-    ]
+    ],
+    "title_id": "Cara Fokus Metode Pomodoro",
+    "translation_id": "Banyak orang mengeluh tidak bisa berkonsentrasi saat belajar atau bekerja. Bagi mereka, saya ingin memperkenalkan ① sebuah metode sederhana. Caranya begini. Pertama, atur timer selama 25 menit dan fokuslah pada satu hal saja selama waktu tersebut. Saat timer berbunyi, istirahatlah selama lima menit. Setelah mengulanginya empat kali, ambillah istirahat lebih panjang sekitar 30 menit. Itu saja. Kelebihan metode ini adalah ② kita bisa berpikir 'Sebentar lagi waktunya istirahat.' Jika memaksa bekerja keras dalam waktu lama, kita sudah jenuh bahkan sebelum memulai. Namun siapa pun sanggup bertahan fokus selama 25 menit. Selain itu, karena waktu istirahat sudah ditentukan, Anda tidak akan beristirahat terlalu lama. Namun hati-hati: melihat ponsel pintar saat istirahat tidak membuat otak benar-benar beristirahat. ③ Yang terpenting adalah membagi waktu ke dalam blok-blok pendek dan memisahkan dengan jelas antara waktu fokus dan waktu istirahat."
   }
 ]

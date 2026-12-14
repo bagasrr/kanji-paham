@@ -166,15 +166,19 @@ async function seedDokkai(): Promise<void> {
       update: {
         kind: p.kind,
         title: p.title,
+        ...(p.title_id ? { title_id: p.title_id } : {}),
         text: p.text,
         en: p.en,
+        ...(p.translation_id ? { translation_id: p.translation_id } : {}),
       },
       create: {
         id: p.id,
         kind: p.kind,
         title: p.title,
+        title_id: p.title_id ?? null,
         text: p.text,
         en: p.en,
+        translation_id: p.translation_id ?? null,
       },
     });
 

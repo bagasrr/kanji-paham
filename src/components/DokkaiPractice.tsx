@@ -105,11 +105,9 @@ export function DokkaiPractice({ initialData, initialKind, initialQuery, initial
       apiParams.set("limit", String(next.limit));
       if (next.kind !== "all") apiParams.set("kind", next.kind);
       if (next.q.trim()) apiParams.set("q", next.q.trim());
-      if (next.status !== "all") {
-        apiParams.set("status", next.status);
-        const ids = opts?.doneIdsOverride ?? doneIdsRef.current;
-        if (ids.length > 0) apiParams.set("doneIds", ids.join(","));
-      }
+      if (next.status !== "all") apiParams.set("status", next.status);
+      const ids = opts?.doneIdsOverride ?? doneIdsRef.current;
+      if (ids.length > 0) apiParams.set("doneIds", ids.join(","));
 
       setLoadingPage(true);
       try {
@@ -149,7 +147,8 @@ export function DokkaiPractice({ initialData, initialKind, initialQuery, initial
       // ignore storage errors
     }
 
-    doneIdsRef.current = parsedDone;
+    const mergedDone = Array.from(new Set([...(initialData.doneIds ?? []), ...parsedDone]));
+    doneIdsRef.current = mergedDone;
 
     // Ensure URL immediately reflects page & limit on initial open so it can be bookmarked/saved
     const sp = new URLSearchParams(window.location.search);
@@ -167,9 +166,11 @@ export function DokkaiPractice({ initialData, initialKind, initialQuery, initial
       );
     }
 
+    const hasLocalOnlyDone = parsedDone.some((id) => !(initialData.doneIds ?? []).includes(id));
+
     const rafId = window.requestAnimationFrame(() => {
-      setDoneIds(parsedDone);
-      if (initialStatus !== "all") {
+      setDoneIds(mergedDone);
+      if (initialStatus !== "all" || hasLocalOnlyDone) {
         void fetchPage(
           {
             page: initialData.page,
@@ -178,13 +179,13 @@ export function DokkaiPractice({ initialData, initialKind, initialQuery, initial
             q: initialQuery,
             status: initialStatus,
           },
-          { historyMode: "none", doneIdsOverride: parsedDone },
+          { historyMode: "none", doneIdsOverride: mergedDone },
         );
       }
     });
 
     return () => window.cancelAnimationFrame(rafId);
-  }, [fetchPage, initialData.limit, initialData.page, initialKind, initialQuery, initialStatus]);
+  }, [fetchPage, initialData.doneIds, initialData.limit, initialData.page, initialKind, initialQuery, initialStatus]);
 
   useEffect(() => {
     function handlePopState() {
@@ -372,7 +373,12 @@ export function DokkaiPractice({ initialData, initialKind, initialQuery, initial
                   <div className="flex items-center justify-between gap-2 mb-2">
                     <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${kindMeta.badge}`}>{isId ? kindMeta.id : kindMeta.en}</span>
                     <div className="flex items-center gap-1.5">
-                      {isDone && <CheckCircle2 size={16} className="text-success" />}
+                      {isDone && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-success/15 text-success text-[10px] font-bold">
+                          <CheckCircle2 size={12} />
+                          {isId ? "Selesai" : "Done"}
+                        </span>
+                      )}
                       <span className="text-[11px] font-semibold text-text-subtle">
                         {p.questionCount} {isId ? "soal" : "Q"}
                       </span>
