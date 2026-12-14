@@ -204,20 +204,21 @@ export default function QuizPage() {
   // ── Results ─────────────────────────────────────────────────
   if (done) {
     const total = mode === "flashcard" ? cards.length : questions.length;
-    const pct = Math.round((score / total) * 100);
+    const pct = total > 0 ? Math.round((score / total) * 100) : 0;
     const isGreat = pct >= 80;
     const isOk = pct >= 50;
+    const isId = lang === "id";
 
     return (
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-        <div className="w-full max-w-md bg-surface rounded-3xl shadow-2xl overflow-hidden border border-border-color my-auto max-h-[90vh] overflow-y-auto">
+      <div className="min-h-[75vh] flex flex-col items-center justify-center py-6 pb-28">
+        <div className="w-full max-w-md mx-auto bg-surface rounded-3xl shadow-lg overflow-hidden border border-border-color">
           {/* Top accent */}
           <div className={`h-1.5 w-full ${isGreat ? "bg-success" : isOk ? "bg-warning" : "bg-primary"}`} />
 
-          <div className="p-6">
+          <div className="p-6 sm:p-8">
             <div className="text-center mb-6">
               <div className="text-5xl mb-3">{isGreat ? "🏆" : isOk ? "👏" : "📚"}</div>
-              <h2 className="text-xl font-bold text-text-main mb-1">Quiz Selesai!</h2>
+              <h2 className="text-xl font-bold text-text-main mb-1">{isId ? "Quiz Selesai!" : "Quiz Complete!"}</h2>
 
               {/* Score row */}
               <div className="flex items-baseline justify-center gap-2 my-3">
@@ -229,14 +230,14 @@ export default function QuizPage() {
               <div className="relative h-3 bg-card-muted rounded-full overflow-hidden mx-4 mb-2">
                 <div className={`h-full rounded-full transition-all duration-700 ${isGreat ? "bg-success" : isOk ? "bg-warning" : "bg-primary"}`} style={{ width: `${pct}%` }} />
               </div>
-              <p className="text-sm text-text-muted">{pct}% benar</p>
+              <p className="text-sm text-text-muted">{isId ? `${pct}% benar` : `${pct}% correct`}</p>
             </div>
 
             {/* Actions */}
             <div className="space-y-3">
               {saveStatus === "saved" ? (
                 <div className="w-full py-3 rounded-2xl bg-success/15 text-success font-semibold text-center flex items-center justify-center gap-2 text-sm border border-success/30">
-                  <CheckCircle2 size={16} /> Progress Tersimpan ✓
+                  <CheckCircle2 size={16} /> {isId ? "Progress Tersimpan ✓" : "Progress Saved ✓"}
                 </div>
               ) : (
                 <button
@@ -244,17 +245,17 @@ export default function QuizPage() {
                   disabled={saveStatus === "saving"}
                   className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-50 hover:bg-primary-hover transition-colors"
                 >
-                  {saveStatus === "saving" ? "Menyimpan..." : "💾 Simpan Progress"}
+                  {saveStatus === "saving" ? (isId ? "Menyimpan..." : "Saving...") : isId ? "💾 Simpan Progress" : "💾 Save Progress"}
                 </button>
               )}
               <button
                 onClick={() => (mode === "flashcard" ? startFlashcard() : startMCQ())}
                 className="w-full py-3.5 rounded-2xl bg-primary text-white font-bold text-sm flex items-center justify-center gap-2 hover:bg-primary-hover transition-colors active:scale-[0.98]"
               >
-                <RotateCcw size={15} /> Ulangi Quiz
+                <RotateCcw size={15} /> {isId ? "Ulangi Quiz" : "Retry Quiz"}
               </button>
               <Link href={`/learn/${level}/${subLevel}`} className="block w-full py-3.5 rounded-2xl border-2 border-border-color bg-surface text-text-main font-semibold text-sm text-center hover:border-primary/40 transition-colors">
-                Kembali ke Pelajaran
+                {isId ? "Kembali ke Pelajaran" : "Back to Lesson"}
               </Link>
             </div>
           </div>
@@ -262,17 +263,19 @@ export default function QuizPage() {
 
         {/* Guest Modal */}
         {showGuestModal && (
-          <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-[60] px-4">
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-[60] px-4 md:pl-64">
             <div className="bg-surface rounded-3xl p-6 shadow-2xl max-w-sm w-full border border-border-color">
               <div className="text-3xl mb-3 text-center">🔒</div>
-              <h3 className="text-base font-bold text-text-main mb-2 text-center">Login Diperlukan</h3>
-              <p className="text-text-muted mb-5 text-sm text-center leading-relaxed">Masuk untuk menyimpan progress belajar dan melacak perkembanganmu.</p>
+              <h3 className="text-base font-bold text-text-main mb-2 text-center">{isId ? "Login Diperlukan" : "Login Required"}</h3>
+              <p className="text-text-muted mb-5 text-sm text-center leading-relaxed">
+                {isId ? "Masuk untuk menyimpan progress belajar dan melacak perkembanganmu." : "Sign in to save your learning progress and track improvements."}
+              </p>
               <div className="flex gap-3">
                 <button onClick={() => setShowGuestModal(false)} className="flex-1 py-3 rounded-xl border border-border-color bg-surface text-text-main font-medium text-sm hover:bg-card-muted transition-colors">
-                  Batal
+                  {isId ? "Batal" : "Cancel"}
                 </button>
                 <Link href={`/auth/login?callbackUrl=/learn/${level}/${subLevel}/quiz`} className="flex-1 py-3 rounded-xl bg-primary text-white font-semibold text-sm text-center hover:bg-primary-hover transition-colors">
-                  Masuk Sekarang
+                  {isId ? "Masuk Sekarang" : "Sign In"}
                 </Link>
               </div>
             </div>
@@ -285,7 +288,7 @@ export default function QuizPage() {
   // ── Mode Select ──────────────────────────────────────────────
   if (mode === "select") {
     return (
-      <div className="max-w-xl mx-auto px-4 py-8 pb-32">
+      <div className="min-h-[75vh] flex flex-col justify-center max-w-xl mx-auto w-full py-6 pb-28">
         {/* Back */}
         <Link href={`/learn/${level}/${subLevel}`} className="inline-flex items-center gap-2 text-sm text-text-muted hover:text-primary transition-colors mb-8">
           <ArrowLeft size={16} /> Kembali ke Pelajaran
@@ -368,7 +371,7 @@ export default function QuizPage() {
   if (mode === "flashcard" && cards[idx]) {
     const card = cards[idx];
     return (
-      <div className="max-w-xl mx-auto px-4 py-6 pb-32">
+      <div className="min-h-[75vh] flex flex-col justify-center max-w-xl mx-auto w-full py-6 pb-28">
         <QuizHeader level={level} current={idx + 1} total={cards.length} onBack={() => setMode("select")} mode="flashcard" />
 
         {/* Flashcard */}
@@ -436,7 +439,7 @@ export default function QuizPage() {
     const optionsAreKanji = q.options.every((o) => isKanjiLike(o));
 
     return (
-      <div className="max-w-xl mx-auto px-4 py-6 pb-32">
+      <div className="min-h-[75vh] flex flex-col justify-center max-w-xl mx-auto w-full py-6 pb-28">
         <QuizHeader level={level} current={idx + 1} total={questions.length} onBack={() => setMode("select")} mode="mcq" />
 
         {/* Question area */}

@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@/lib/auth'
 import {
+  getUserDoneDokkaiIds,
   normalizeDokkaiLimit,
   normalizeDokkaiPage,
   normalizeDokkaiStatus,
@@ -17,12 +19,16 @@ export async function GET(request: NextRequest) {
     const q = (searchParams.get('q') ?? '').trim()
     const status = normalizeDokkaiStatus(searchParams.get('status'))
     const doneRaw = searchParams.get('doneIds') ?? ''
-    const doneIds = doneRaw
+    const clientDoneIds = doneRaw
       ? doneRaw
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean)
       : []
+
+    const session = await auth()
+    const dbDoneIds = await getUserDoneDokkaiIds(session?.user?.id)
+    const doneIds = Array.from(new Set([...clientDoneIds, ...dbDoneIds]))
 
     const result = await queryDokkaiPassages({
       page,

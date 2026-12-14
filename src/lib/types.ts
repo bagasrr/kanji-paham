@@ -193,10 +193,12 @@ export interface DokkaiListItem {
   snippet: string;
   questionCount: number;
   audioUrl?: string;
+  createdAt?: string;
 }
 
 export interface DokkaiPaginatedResult {
   passages: DokkaiListItem[];
+  doneIds?: string[];
   total: number;
   totalAll: number;
   page: number;

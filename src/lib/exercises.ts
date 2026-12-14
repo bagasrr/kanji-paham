@@ -81,9 +81,10 @@ export const getDokkaiListIndex = unstable_cache(
           title_id: true,
           text: true,
           audioUrl: true,
+          createdAt: true,
           _count: { select: { questions: true } },
         },
-        orderBy: { id: "asc" },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
       });
 
       if (rows.length > 0) {
@@ -95,6 +96,7 @@ export const getDokkaiListIndex = unstable_cache(
           snippet: toSnippet(p.text),
           questionCount: p._count.questions,
           ...(p.audioUrl ? { audioUrl: p.audioUrl } : {}),
+          createdAt: p.createdAt.toISOString(),
         }));
       }
     } catch (error) {
@@ -103,19 +105,39 @@ export const getDokkaiListIndex = unstable_cache(
 
     const data = await import("@/data/exercises/dokkai.json");
     const passages = data.default as unknown as DokkaiPassage[];
-    return passages.map((p) => ({
-      id: p.id,
-      kind: p.kind,
-      title: p.title,
-      ...(p.title_id ? { title_id: p.title_id } : {}),
-      snippet: toSnippet(p.text),
-      questionCount: p.questions.length,
-      ...(p.audioUrl ? { audioUrl: p.audioUrl } : {}),
-    }));
+    return passages
+      .map((p) => ({
+        id: p.id,
+        kind: p.kind,
+        title: p.title,
+        ...(p.title_id ? { title_id: p.title_id } : {}),
+        snippet: toSnippet(p.text),
+        questionCount: p.questions.length,
+        ...(p.audioUrl ? { audioUrl: p.audioUrl } : {}),
+      }))
+      .sort((a, b) => b.id.localeCompare(a.id));
   },
-  ["dokkai-list-index"],
+  ["dokkai-list-index-v2"],
   { tags: ["dokkai"], revalidate: 3600 }
 );
+
+/**
+ * Fetch distinct completed Dokkai passage IDs for an authenticated user from QuizAttempt history.
+ */
+export async function getUserDoneDokkaiIds(userId?: string | null): Promise<string[]> {
+  if (!userId) return [];
+  try {
+    const rows = await prisma.quizAttempt.findMany({
+      where: { userId, source: "DOKKAI", refId: { not: null } },
+      select: { refId: true },
+      distinct: ["refId"],
+    });
+    return rows.map((r) => r.refId).filter((id): id is string => Boolean(id));
+  } catch (error) {
+    console.warn("[exercises.ts] Failed to load user done Dokkai IDs:", error);
+    return [];
+  }
+}
 
 /**
  * Lightweight slug index for resolving target passage ID and same-kind prev/next links.
@@ -234,14 +256,29 @@ export async function queryDokkaiPassages(
   const filtered =
     kind === "all" ? baseMatching : baseMatching.filter((p) => p.kind === kind);
 
-  const total = filtered.length;
+  // Show unfinished passages first (createdAt DESC), then completed ones at the end (createdAt DESC).
+  // When all (or none) are completed, naturally sorts by createdAt DESC.
+  const sorted = [...filtered].sort((a, b) => {
+    if (status === "all") {
+      const aDone = doneSet.has(a.id) ? 1 : 0;
+      const bDone = doneSet.has(b.id) ? 1 : 0;
+      if (aDone !== bDone) return aDone - bDone;
+    }
+    const tA = a.createdAt ? Date.parse(a.createdAt) : 0;
+    const tB = b.createdAt ? Date.parse(b.createdAt) : 0;
+    if (tA !== tB) return tB - tA;
+    return b.id.localeCompare(a.id);
+  });
+
+  const total = sorted.length;
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const page = Math.min(normalizeDokkaiPage(options.page), totalPages);
   const start = (page - 1) * limit;
-  const passages = filtered.slice(start, start + limit);
+  const passages = sorted.slice(start, start + limit);
 
   return {
     passages,
+    doneIds: Array.from(doneSet),
     total,
     totalAll: allItems.length,
     page,
