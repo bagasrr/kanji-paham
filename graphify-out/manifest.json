@@ -270,9 +270,9 @@
     "semantic_hash": ""
   },
   "src/components/KanjiCard.tsx": {
-    "mtime": 1796438127.721473,
-    "seen": 1796438586.059638,
-    "ast_hash": "4a3ecbd8cde95ce13eb87d0dd702c76c",
+    "mtime": 1797239264.110135,
+    "seen": 1797239799.309134,
+    "ast_hash": "cfc663f2e647ceed2b2d5b936ba43810",
     "semantic_hash": ""
   },
   "src/components/KanjiMeaning.tsx": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "log.md": {
-    "mtime": 1796438569.0240953,
-    "seen": 1796438586.061549,
-    "ast_hash": "c83e3b9266e6ffdce0a5d9388886d56f",
+    "mtime": 1797239776.2912314,
+    "seen": 1797239799.3110652,
+    "ast_hash": "8df280720fe79b67cbb68d0e3484294b",
     "semantic_hash": ""
   },
   "src/data/ATTRIBUTION.md": {

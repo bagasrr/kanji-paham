@@ -7,7 +7,7 @@
  */
 
 import { useState } from "react";
-import { ChevronDown, Lightbulb, MessageSquareQuote, Volume2, VolumeX } from "lucide-react";
+import { ChevronDown, Lightbulb, MessageSquareQuote, Volume2 } from "lucide-react";
 import type { KanjiEntry, KanjiVocab, VocabExtrasPayload } from "@/lib/types";
 import { pickLocalized, pickLocalizedArray } from "@/lib/types";
 import { useJapaneseSpeech } from "@/hooks/useJapaneseSpeech";
@@ -39,21 +39,14 @@ export function KanjiCard({ entry }: Props) {
     setExpandedVocabIdx(idx);
     setExtrasError(null);
 
-    const needsLazyFetch =
-      Boolean(v.id) &&
-      !loadedExtras[v.id!] &&
-      v.examples === undefined &&
-      v.mnemonic === undefined &&
-      v.mnemonic_id === undefined;
+    const needsLazyFetch = Boolean(v.id) && !loadedExtras[v.id!] && v.examples === undefined && v.mnemonic === undefined && v.mnemonic_id === undefined;
 
     if (!needsLazyFetch || !v.id) return;
 
     const vocabId = v.id;
     setLoadingVocabId(vocabId);
     try {
-      const res = await fetch(
-        `/api/kanji/${encodeURIComponent(entry.character)}/examples?vocabId=${encodeURIComponent(vocabId)}`
-      );
+      const res = await fetch(`/api/kanji/${encodeURIComponent(entry.character)}/examples?vocabId=${encodeURIComponent(vocabId)}`);
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
@@ -64,14 +57,6 @@ export function KanjiCard({ entry }: Props) {
       setExtrasError(vocabId);
     } finally {
       setLoadingVocabId((curr) => (curr === vocabId ? null : curr));
-    }
-  }
-
-  function handleAudio() {
-    if (isPlaying) {
-      stop();
-    } else {
-      speak(entry.character);
     }
   }
 
@@ -128,9 +113,7 @@ export function KanjiCard({ entry }: Props) {
             <h3 className="text-xs font-bold uppercase tracking-widest text-text-muted mb-2 flex items-center gap-2">
               <span>💡</span> Arti
             </h3>
-            <p className="text-xl md:text-2xl text-text-main font-bold capitalize leading-tight">
-              {pickLocalizedArray(lang, entry.meanings_id, entry.meanings).join(lang === "id" ? ", " : " · ")}
-            </p>
+            <p className="text-xl md:text-2xl text-text-main font-bold capitalize leading-tight">{pickLocalizedArray(lang, entry.meanings_id, entry.meanings).join(lang === "id" ? ", " : " · ")}</p>
           </div>
 
           {/* ── Readings ───────────────────────────────── */}
@@ -172,11 +155,7 @@ export function KanjiCard({ entry }: Props) {
                 <div className="flex items-center gap-2 min-w-0">
                   <Lightbulb size={15} className="text-warning shrink-0" />
                   <span className="text-xs font-bold uppercase tracking-widest text-text-muted">{lang === "id" ? "Mnemonic & Komponen" : "Mnemonic & Components"}</span>
-                  {(entry.keyword_id || entry.keyword) && (
-                    <span className="px-2 py-0.5 rounded-full bg-warning/15 text-warning text-[11px] font-bold truncate">
-                      {pickLocalized(lang, entry.keyword_id, entry.keyword)}
-                    </span>
-                  )}
+                  {(entry.keyword_id || entry.keyword) && <span className="px-2 py-0.5 rounded-full bg-warning/15 text-warning text-[11px] font-bold truncate">{pickLocalized(lang, entry.keyword_id, entry.keyword)}</span>}
                 </div>
                 <ChevronDown size={16} className={`text-text-muted transition-transform shrink-0 ${showMnemonic ? "rotate-180" : ""}`} />
               </button>
@@ -194,11 +173,7 @@ export function KanjiCard({ entry }: Props) {
                     </div>
                   )}
 
-                  {(entry.mnemonic_id || entry.mnemonic) && (
-                    <p className="text-text-main leading-relaxed bg-surface/80 rounded-xl p-3 border border-border-color/70">
-                      {pickLocalized(lang, entry.mnemonic_id, entry.mnemonic)}
-                    </p>
-                  )}
+                  {(entry.mnemonic_id || entry.mnemonic) && <p className="text-text-main leading-relaxed bg-surface/80 rounded-xl p-3 border border-border-color/70">{pickLocalized(lang, entry.mnemonic_id, entry.mnemonic)}</p>}
 
                   {entry.soundHooks && entry.soundHooks.length > 0 && (
                     <div className="flex flex-wrap gap-1.5">
@@ -234,15 +209,6 @@ export function KanjiCard({ entry }: Props) {
                 >
                   Furigana
                 </button>
-                {isSupported && (
-                  <button
-                    onClick={handleAudio}
-                    aria-label={isPlaying ? "Stop audio" : "Play audio"}
-                    className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary-hover hover:scale-105 transition-all shadow-sm active:scale-95 shrink-0"
-                  >
-                    {isPlaying ? <VolumeX size={15} /> : <Volume2 size={15} />}
-                  </button>
-                )}
               </div>
             </div>
 
@@ -254,12 +220,7 @@ export function KanjiCard({ entry }: Props) {
                   const resolvedMnemonicId = cached?.mnemonic_id ?? v.mnemonic_id;
                   const resolvedExamples = cached?.examples ?? v.examples;
                   const exCount = resolvedExamples?.length ?? v.exampleCount ?? 0;
-                  const hasExtras = Boolean(
-                    v.hasExtras ||
-                      exCount > 0 ||
-                      resolvedMnemonic ||
-                      resolvedMnemonicId
-                  );
+                  const hasExtras = Boolean(v.hasExtras || exCount > 0 || resolvedMnemonic || resolvedMnemonicId);
                   const isExpanded = expandedVocabIdx === i;
                   const isLoadingExtras = Boolean(v.id && loadingVocabId === v.id);
                   const hasError = Boolean(v.id && extrasError === v.id);
@@ -280,9 +241,7 @@ export function KanjiCard({ entry }: Props) {
 
                         {/* 2. Arti (bisa di scroll kalo banyak) */}
                         <div className="flex-1 min-w-0 max-h-12 overflow-y-auto pr-1 scrollbar-thin">
-                          <p className="text-xs sm:text-sm text-text-muted capitalize font-medium leading-snug">
-                            {pickLocalizedArray(lang, v.meanings_id, v.meanings).join(", ")}
-                          </p>
+                          <p className="text-xs sm:text-sm text-text-muted capitalize font-medium leading-snug">{pickLocalizedArray(lang, v.meanings_id, v.meanings).join(", ")}</p>
                         </div>
 
                         {/* 3. Sentence / Mnemonic Toggle & Sound Button */}

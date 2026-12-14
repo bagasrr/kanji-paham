@@ -1148,3 +1148,19 @@
   - Playwright (`msedge`, `http://localhost:3100`, mobile `390×844` & desktop `1280×800`, temporary `ADMIN` cleaned up):
     - `PLAYWRIGHT_TASK_18_6_PASSED`: verified `/learn`, `/learn/5`, `/learn/5/1`, `KanjiCard` 0 `/examples` calls on initial load -> 1 call on click -> cached on re-open, `/quiz/dokkai` JSON has `snippet`/`questionCount` and no `kanjiMap`/`questions`, `DokkaiReader` 0 `/api/kanji/reference` calls on load -> 1 call on click -> cached on re-open, `/learn/radicals/*`, `/dashboard/levels` SubLevel create+delete, and `/dashboard/kanji` Level/SubLevel dropdowns + bulk select bar.
     - `SKELETON_MOBILE_RLS_VERIFIED`: verified animated skeletons (`vocab-examples-skeleton`, `kanji-ref-skeleton`) during delayed API responses, `0` mobile overflow on `/dashboard/levels` & `/dashboard/kanji`, and `rowsecurity: true` on `Level` & `SubLevel`.
+
+---
+
+## 2026-12-14 — Review & Cleanup: Remove Redundant Kanji Header Audio Button (`KanjiCard.tsx`)
+
+### Findings & Review
+- User commented out the standalone audio button next to the `Furigana` toggle in `src/components/KanjiCard.tsx` because it only pronounced a single reading via `speak(entry.character)` rather than distinguishing On'yomi/Kun'yomi, while every vocabulary item and example sentence already has its own dedicated audio button.
+- Reviewing the diff with `npm run lint` surfaced 2 unused-symbol warnings (`VolumeX` import and `handleAudio()` handler) plus dead commented-out JSX.
+
+### Implementation & Verification
+- Removed the commented-out JSX block, dead `handleAudio()` helper, and unused `VolumeX` import in `src/components/KanjiCard.tsx`.
+- **Checks Executed & Results:**
+  - `npm run lint` & `npx tsc --noEmit`: Passed (`0` errors, `0` warnings).
+  - `npx next build --webpack`: Passed (`21/21` static pages generated).
+  - Playwright (`msedge`, `http://localhost:3100/learn/4/1/%E4%BC%9A`, mobile `390×844` & desktop `1280×800`): Confirmed `0` kanji-header audio buttons, per-vocab audio buttons intact, `Furigana` toggle updates `aria-pressed`, `0` horizontal overflow, `0` console/page errors (`PLAYWRIGHT_KANJICARD_AUDIO_CLEANUP_PASSED`).
+  - `graphify update .` & committed on `development`.
