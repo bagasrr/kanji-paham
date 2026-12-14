@@ -134,3 +134,7 @@
 - [x] 18.6 Create `Level` (`id`: 5..1) & `SubLevel` tables with `Kanji.levelId`/`Kanji.subLevelId` FKs + indexes + RLS, optimize `/learn/*`, `/quiz/dokkai/*`, `/learn/radicals/*` queries, add on-click lazy fetch + skeletons for `KanjiCard` examples & `DokkaiReader` Kanji Reference, and build `/dashboard/levels` + relational Level/SubLevel form in `/dashboard/kanji`.
 - [x] 18.7 Backfill Indonesian `title_id` & `translation_id` for all 97 Dokkai passages (`DokkaiPassage` DB + `dokkai.json`), enforce language-aware `/quiz/dokkai` & `/quiz/dokkai/[slug]` wording, sort Dokkai list unfinished-first then completed last (`createdAt DESC`, merging DB `QuizAttempt` + `localStorage` `doneIds`), and center/fix background of `/learn/[level]/[subLevel]/quiz`.
 - [x] 18.8 Pilot bilingual Kanji & Vocab enrichment for N3 Sub-Level 16 (`声`, `念`, `助`, `労`, `例`, `然`, `限`, `追`, `商`, `葉`): non-destructively inject `keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`, 10+ bilingual `Vocab` entries per kanji covering authentic On/Kun readings, and 2 `{ ja, furigana, en, id }` examples per vocab into PostgreSQL & `src/data/kanji/n3.json`, plus add `keyword_id`/`mnemonic_id` support in `scripts/seed-db.ts`.
+- [ ] 18.9 Full bilingual Kanji & Vocab enrichment for remaining N3 sub-levels (1–37, excluding completed 16):
+  - [x] Batch 1 (Sub-Levels 1–12, `120` kanji, `1,261` total vocabs, `2,518` bilingual examples)
+  - [ ] Batch 2 (Sub-Levels 13–24, excluding 16)
+  - [ ] Batch 3 (Sub-Levels 25–37)

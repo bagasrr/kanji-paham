@@ -1229,3 +1229,41 @@
   - `npm run lint && npx next typegen && npx tsc --noEmit` — passed (exit 0).
   - `npx next build --webpack && rm -rf .next/cache/fetch-cache` — passed (exit 0; `21/21` static pages).
   - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`) — `PLAYWRIGHT_N3_SUB16_PASSED { koeCount: 10, haCount: 10, mobileOverflow: 0 }`: confirmed all 10 kanji on `/learn/3/16`, 10 vocab items + lazy-fetched bilingual `Tip:` and example sentences switching `ID` <-> `EN` on `/learn/3/16/声` and `/learn/3/16/葉`, `0` console/page/5xx errors, and `0` mobile overflow.
+
+---
+
+## 2026-12-14 — Proposed Plan 18.9: Full Bilingual Enrichment for All Remaining N3 Sub-Levels (1–37, excluding completed 16)
+
+### Findings (Live N3 Audit — `367` Kanji across `37` Sub-Levels)
+- Completed: Sub-Level 16 (`10` kanji, `100` vocabs, `200` examples).
+- Remaining across `36` sub-levels (`357` kanji):
+  - `357` kanji missing `keyword_id` & `mnemonic_id` (and `soundHooks[].hook_id`).
+  - `55` kanji have `0` vocab; `355` total kanji currently have `< 10` vocab.
+  - `786` existing `Vocab` items missing `mnemonic_id`; `11` missing `meanings_id`.
+  - `1,568` existing `Vocab.examples` missing `id` translation; `229` missing `furigana`.
+  - `2,787` new `Vocab` items + ~`5,574` new `{ ja, furigana, en, id }` example sentences needed to reach `>= 10` authentic JLPT vocabs (covering genuine On/Kun readings) and `2` examples/vocab across all 367 N3 kanji.
+
+### Proposed Execution Plan
+1. Apply exact Opsi A rules non-destructively (preserve existing filled fields, `tatoebaId`, and any `audioUrl`; use `scripts/jaisho-vocab.ndjson` as lexical anchor so all added words/readings are authentic Japanese).
+2. Execute via parallel subagent workers + deterministic schema validator (checking non-empty `EN`/`ID`, `{漢字|よみ}` furigana tags, `<= 2` examples per vocab, and authentic On/Kun reading coverage) either across 3 reviewable batches (`Sub 1–12`, `Sub 13–24` excluding 16, `Sub 25–37`) or end-to-end across all 36 remaining sub-levels, writing each verified batch into Supabase PostgreSQL and `src/data/kanji/n3.json`.
+3. Verify via `computeMissingReadings()` / `isKanjiRecordIncomplete()` audit, `npm run lint`, `npx next typegen && npx tsc --noEmit`, `npx next build --webpack`, Playwright UI spot-check across N3 sub-levels, `graphify update .`, `docs/task.md`, and `log.md`.
+
+### Questions for User Confirmation
+- Confirm execution pacing:
+  - **(1) Bertahap 3 Batch (Recommended):** Kerjakan & inject **Batch 1 (N3 Bagian 1–12)** → **Batch 2 (N3 Bagian 13–24)** → **Batch 3 (N3 Bagian 25–37)** agar tiap batch cepat tervalidasi dan mudah dicek, atau
+  - **(2) Langsung Penuh 1 Kali Jalan (`run_workflow` / parallel workers):** Kerjakan seluruh 36 sublevel sekaligus dalam satu alur sebelum laporan akhir.
+
+
+### User Approval (18.9 — Batch 1)
+- User approved **Opsi 1** ("opsi 1 jalan"): execute in 3 batches starting with **Batch 1 (N3 Bagian 1–12)** under full Opsi A rules.
+
+### Implementation & Completion Report (18.9 — Batch 1: N3 Sub-Levels 1–12)
+- **Non-Destructive Bilingual Injection (`120` Kanji across Sub-Levels 1–12):**
+  - Updated all **120** kanji (`keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`) and patched all **403** existing `Vocab` records (`mnemonic_id`, empty `meanings_id`, broken/missing `furigana`, Indonesian `id` translations on existing examples, plus corrected 3 off-sense homophone `meanings_id` glosses on `局`, `職`, and `能力`) without overwriting any `audioUrl`.
+  - Inserted **858** new common/JLPT-appropriate `Vocab` entries with bilingual `meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`, and `2` `{ ja, furigana, en, id }` examples each.
+  - Verified Sub 1–12 totals in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json): `120` kanji, `1,261` total vocabs (`0` kanji `< 10` vocabs), `2,518` examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/non-modern KUN/Kanbun readings (`47` kanji retain only unforced archaic/variant readings in `computeMissingReadings`).
+- **Checks Executed & Results:**
+  - `validate-sub-output.ts` (`sub01`..`sub12`): `12/12` passed (`exit 0`).
+  - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1035 nodes, 2157 edges, 87 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH1_PASSED { sub1Count: 10, sub6Count: 11, sub8Count: 10, sub12Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
