@@ -1267,3 +1267,17 @@
   - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1035 nodes, 2157 edges, 87 communities`).
   - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
   - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH1_PASSED { sub1Count: 10, sub6Count: 11, sub8Count: 10, sub12Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
+
+### User Approval (18.9 — Batch 2)
+- User instructed: **"lanjut batch 2"** (N3 Bagian 13–24, excluding already-completed Bagian 16).
+
+### Implementation & Completion Report (18.9 — Batch 2: N3 Sub-Levels 13–24, excluding 16)
+- **Non-Destructive Bilingual Injection (`110` Kanji across Sub-Levels 13–24, skip 16):**
+  - Updated all **110** kanji (`keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`) and patched all **219** existing `Vocab` records (`mnemonic_id`, empty `meanings_id`, missing/broken `#digits` `furigana`, Indonesian `id` translations on existing examples, plus fixed 12 flagged off-sense/typo `meanings_id` entries: `収める`, `神`, `設備`, `番`, `命`, `段`, `殺す`, `飛行`, `登山`, `逮捕`, `愛`, `他`) without overwriting any `audioUrl`.
+  - Inserted **897** new common/JLPT-appropriate `Vocab` entries with bilingual `meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`, and `2` `{ ja, furigana, en, id }` examples each.
+  - Verified Batch 2 totals in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json): `110` kanji, `1,116` total vocabs (`0` kanji `< 10` vocabs), `2,232` examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/variant readings (`37` kanji retain only unforced archaic/variant readings in `computeMissingReadings`).
+- **Checks Executed & Results:**
+  - `validate-sub-output.ts` (`sub13`..`sub24` skip 16): `11/11` passed (`exit 0`).
+  - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1037 nodes, 2160 edges, 76 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH2_PASSED { sub14Count: 10, sub18Count: 10, sub20Count: 10, sub24Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
