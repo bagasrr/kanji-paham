@@ -21773,19 +21773,307 @@
       {
         "r": "セイ",
         "hook": "Sailor",
-        "emoji": "⚓"
+        "emoji": "⚓",
+        "hook_id": "Pelaut (Sei)"
       },
       {
         "r": "こえ",
         "hook": "Koala",
-        "emoji": "🗣️"
+        "emoji": "🗣️",
+        "hook_id": "Koala (Koe)"
       }
     ],
-    "vocab": [],
+    "vocab": [
+      {
+        "word": "声",
+        "reading": "こえ",
+        "meanings": [
+          "voice",
+          "sound"
+        ],
+        "meanings_id": [
+          "suara"
+        ],
+        "mnemonic": "Single kanji 声 read こえ means {voice}.",
+        "mnemonic_id": "Kanji tunggal 声 dibaca `こえ`, berarti suara.",
+        "examples": [
+          {
+            "en": "Her voice is very gentle.",
+            "id": "Suaranya sangat lembut.",
+            "ja": "彼女の声はとても優しいです。",
+            "furigana": "{彼女|かのじょ}の{声|こえ}はとても{優|やさ}しいです。"
+          },
+          {
+            "en": "I heard someone's voice from behind.",
+            "id": "Terdengar suara seseorang dari belakang.",
+            "ja": "後ろから誰かの声が聞こえた。",
+            "furigana": "{後|うし}ろから{誰|だれ}かの{声|こえ}が{聞|き}こえた。"
+          }
+        ]
+      },
+      {
+        "word": "大声",
+        "reading": "おおごえ",
+        "meanings": [
+          "loud voice",
+          "shout"
+        ],
+        "meanings_id": [
+          "suara keras",
+          "suara nyaring"
+        ],
+        "mnemonic": "Big (大) + voice (声, rendaku ごえ): a {loud voice}.",
+        "mnemonic_id": "Besar (大) + suara (声, rendaku `ごえ`): suara keras.",
+        "examples": [
+          {
+            "en": "You must not speak in a loud voice in the library.",
+            "id": "Tidak boleh bersuara keras di perpustakaan.",
+            "ja": "図書館で大声を出してはいけません。",
+            "furigana": "{図書館|としょかん}で{大声|おおごえ}を{出|だ}してはいけません。"
+          },
+          {
+            "en": "He called his friend in a loud voice.",
+            "id": "Dia memanggil temannya dengan suara keras.",
+            "ja": "彼は大声で友達を呼んだ。",
+            "furigana": "{彼|かれ}は{大声|おおごえ}で{友達|ともだち}を{呼|よ}んだ。"
+          }
+        ]
+      },
+      {
+        "word": "泣き声",
+        "reading": "なきごえ",
+        "meanings": [
+          "crying voice",
+          "weeping sound"
+        ],
+        "meanings_id": [
+          "suara tangisan",
+          "isak tangis"
+        ],
+        "mnemonic": "Cry (泣き) + voice (声): a {crying voice}.",
+        "mnemonic_id": "Menangis (泣き) + suara (声): suara tangisan.",
+        "examples": [
+          {
+            "en": "I can hear a baby crying from the next room.",
+            "id": "Terdengar suara tangisan bayi dari kamar sebelah.",
+            "ja": "隣の部屋から赤ちゃんの泣き声が聞こえる。",
+            "furigana": "{隣|となり}の{部屋|へや}から{赤|あか}ちゃんの{泣|な}き{声|ごえ}が{聞|き}こえる。"
+          },
+          {
+            "en": "The girl's crying suddenly stopped.",
+            "id": "Suara tangisan anak perempuan itu tiba-tiba berhenti.",
+            "ja": "女の子の泣き声が急に止まった。",
+            "furigana": "{女|おんな}の{子|こ}の{泣|な}き{声|ごえ}が{急|きゅう}に{止|と}まった。"
+          }
+        ]
+      },
+      {
+        "word": "笑い声",
+        "reading": "わらいごえ",
+        "meanings": [
+          "laughter",
+          "sound of laughing"
+        ],
+        "meanings_id": [
+          "suara tawa",
+          "gelak tawa"
+        ],
+        "mnemonic": "Laugh (笑い) + voice (声): {laughter}.",
+        "mnemonic_id": "Tertawa (笑い) + suara (声): suara tawa.",
+        "examples": [
+          {
+            "en": "Cheerful laughter came from the classroom.",
+            "id": "Suara tawa ceria terdengar dari dalam kelas.",
+            "ja": "教室から明るい笑い声が聞こえてきた。",
+            "furigana": "{教室|きょうしつ}から{明|あか}るい{笑|わら}い{声|ごえ}が{聞|き}こえてきた。"
+          },
+          {
+            "en": "The house is lively with the family's laughter.",
+            "id": "Rumah terasa ramai oleh suara tawa keluarga.",
+            "ja": "家族の笑い声で家がにぎやかだ。",
+            "furigana": "{家族|かぞく}の{笑|わら}い{声|ごえ}で{家|いえ}がにぎやかだ。"
+          }
+        ]
+      },
+      {
+        "word": "音声",
+        "reading": "おんせい",
+        "meanings": [
+          "audio",
+          "voice",
+          "speech sound"
+        ],
+        "meanings_id": [
+          "audio",
+          "suara ucapan",
+          "bunyi suara"
+        ],
+        "mnemonic": "Sound (音, おん) + voice (声, せい): {audio} or speech sound.",
+        "mnemonic_id": "Bunyi (音, `おん`) + suara (声, `せい`): audio atau suara ucapan.",
+        "examples": [
+          {
+            "en": "The audio of this video is quiet and hard to hear.",
+            "id": "Audio video ini kecil sehingga sulit didengar.",
+            "ja": "この動画の音声が小さくて聞き取りにくい。",
+            "furigana": "この{動画|どうが}の{音声|おんせい}が{小|ちい}さくて{聞|き}き{取|と}りにくい。"
+          },
+          {
+            "en": "I practiced by listening to the recorded audio many times.",
+            "id": "Saya berlatih dengan mendengarkan audio rekaman berkali-kali.",
+            "ja": "録音した音声を何度も聞いて練習した。",
+            "furigana": "{録音|ろくおん}した{音声|おんせい}を{何度|なんど}も{聞|き}いて{練習|れんしゅう}した。"
+          }
+        ]
+      },
+      {
+        "word": "歓声",
+        "reading": "かんせい",
+        "meanings": [
+          "cheer",
+          "shout of joy"
+        ],
+        "meanings_id": [
+          "sorak-sorai",
+          "teriakan gembira"
+        ],
+        "mnemonic": "Delight (歓) + voice (声): a {cheer} from the crowd.",
+        "mnemonic_id": "Kegembiraan (歓) + suara (声): sorak-sorai gembira.",
+        "examples": [
+          {
+            "en": "The moment the goal was scored, a huge cheer went up.",
+            "id": "Begitu gol tercipta, sorak-sorai besar langsung bergema.",
+            "ja": "ゴールが決まった瞬間、大きな歓声が上がった。",
+            "furigana": "ゴールが{決|き}まった{瞬間|しゅんかん}、{大|おお}きな{歓声|かんせい}が{上|あ}がった。"
+          },
+          {
+            "en": "The venue was filled with the fans' cheers.",
+            "id": "Lokasi acara dipenuhi sorak-sorai para penggemar.",
+            "ja": "会場はファンの歓声に包まれた。",
+            "furigana": "{会場|かいじょう}はファンの{歓声|かんせい}に{包|つつ}まれた。"
+          }
+        ]
+      },
+      {
+        "word": "声明",
+        "reading": "せいめい",
+        "meanings": [
+          "statement",
+          "declaration",
+          "announcement"
+        ],
+        "meanings_id": [
+          "pernyataan resmi",
+          "deklarasi"
+        ],
+        "mnemonic": "Voice (声) made clear (明): an official {statement}.",
+        "mnemonic_id": "Suara (声) yang dinyatakan terang (明): pernyataan resmi (`せいめい`).",
+        "examples": [
+          {
+            "en": "The company president issued an official statement on this issue.",
+            "id": "Direktur mengeluarkan pernyataan resmi mengenai masalah kali ini.",
+            "ja": "社長は今回の問題について公式の声明を出した。",
+            "furigana": "{社長|しゃちょう}は{今回|こんかい}の{問題|もんだい}について{公式|こうしき}の{声明|せいめい}を{出|だ}した。"
+          },
+          {
+            "en": "The government announced a statement concerning peace.",
+            "id": "Pemerintah mengumumkan pernyataan mengenai perdamaian.",
+            "ja": "政府は平和に関する声明を発表した。",
+            "furigana": "{政府|せいふ}は{平和|へいわ}に{関|かん}する{声明|せいめい}を{発表|はっぴょう}した。"
+          }
+        ]
+      },
+      {
+        "word": "声援",
+        "reading": "せいえん",
+        "meanings": [
+          "cheering",
+          "vocal support",
+          "encouragement"
+        ],
+        "meanings_id": [
+          "sorakan penyemangat",
+          "dukungan suara"
+        ],
+        "mnemonic": "Voice (声) + aid (援): {cheering} someone on.",
+        "mnemonic_id": "Suara (声) + bantuan (援): dukungan suara atau sorakan penyemangat.",
+        "examples": [
+          {
+            "en": "The spectators' warm cheers gave strength to the players.",
+            "id": "Sorakan hangat penonton menjadi kekuatan bagi para atlet.",
+            "ja": "観客の温かい声援が選手たちの力になった。",
+            "furigana": "{観客|かんきゃく}の{温|あたた}かい{声援|せいえん}が{選手|せんしゅ}たちの{力|ちから}になった。"
+          },
+          {
+            "en": "I sent cheers from the roadside to the marathon runners.",
+            "id": "Saya memberi sorakan penyemangat dari pinggir jalan kepada pelari maraton.",
+            "ja": "マラソン選手に道端から声援を送った。",
+            "furigana": "マラソン{選手|せんしゅ}に{道端|みちばた}から{声援|せいえん}を{送|おく}った。"
+          }
+        ]
+      },
+      {
+        "word": "声色",
+        "reading": "こわいろ",
+        "meanings": [
+          "tone of voice",
+          "voice imitation"
+        ],
+        "meanings_id": [
+          "nada suara",
+          "suara tiruan"
+        ],
+        "mnemonic": "Voice (声, こわ) + color/style (色, いろ): {tone of voice}.",
+        "mnemonic_id": "Suara (声, `こわ`) + warna (色, `いろ`): nada suara atau tiruan suara.",
+        "examples": [
+          {
+            "en": "He changed his tone of voice and answered the phone.",
+            "id": "Dia mengubah nada suaranya lalu mengangkat telepon.",
+            "ja": "彼は声色を変えて電話に出た。",
+            "furigana": "{彼|かれ}は{声色|こわいろ}を{変|か}えて{電話|でんわ}に{出|で}た。"
+          },
+          {
+            "en": "The comedian imitated a famous actor's voice.",
+            "id": "Komedian itu menirukan suara aktor terkenal.",
+            "ja": "芸人が有名な俳優の声色をまねた。",
+            "furigana": "{芸人|げいにん}が{有名|ゆうめい}な{俳優|はいゆう}の{声色|こわいろ}をまねた。"
+          }
+        ]
+      },
+      {
+        "word": "鐘声",
+        "reading": "しょうせい",
+        "meanings": [
+          "sound of a bell",
+          "chime of a bell"
+        ],
+        "meanings_id": [
+          "bunyi lonceng",
+          "dentang lonceng"
+        ],
+        "mnemonic": "Bell (鐘, しょう) + voice/sound (声, せい): the {sound of a bell}.",
+        "mnemonic_id": "Lonceng (鐘) + suara (声, dibaca `しょう` pada `鐘` atau `しょうせい`): bunyi lonceng.",
+        "examples": [
+          {
+            "en": "A calm bell chime echoed through the mountain temple at dusk.",
+            "id": "Dentang lonceng yang tenang bergema di kuil gunung saat senja.",
+            "ja": "夕暮れの山寺に静かな鐘声が響いた。",
+            "furigana": "{夕暮|ゆうぐ}れの{山寺|やまでら}に{静|しず}かな{鐘声|しょうせい}が{響|ひび}いた。"
+          },
+          {
+            "en": "I listened closely to the sound of the bell coming from afar.",
+            "id": "Saya menyimak baik-baik bunyi lonceng yang terdengar dari kejauhan.",
+            "ja": "遠くから聞こえる鐘声に耳を澄ませた。",
+            "furigana": "{遠|とお}くから{聞|き}こえる{鐘声|しょうせい}に{耳|みみ}を{澄|す}ませた。"
+          }
+        ]
+      }
+    ],
     "radicals": [
       "士",
       "尸"
-    ]
+    ],
+    "keyword_id": "suara",
+    "mnemonic_id": "Seorang [prajurit] (士) di atas berteriak lantang sampai [bendera] (尸) di bawah bergetar — suaranya (`セイ`/`ショウ`) menggelegar keras hingga membuat koala menutup telinga (`こえ`)."
   },
   {
     "character": "念",
@@ -21827,7 +22115,8 @@
       {
         "r": "ネン",
         "hook": "Neanderthal",
-        "emoji": "🦴"
+        "emoji": "🦴",
+        "hook_id": "Nenek (Nen)"
       }
     ],
     "vocab": [
@@ -21846,18 +22135,286 @@
           "menghormati kenangan seseorang"
         ],
         "mnemonic": "A ~Kiwi bird~ records a thought with a ~Neanderthal~: a {souvenir} of the day.",
+        "mnemonic_id": "Mencatat kenangan dari suatu hari penting agar selalu diingat: peringatan atau kenang-kenangan.",
         "examples": [
           {
-            "ja": "アメリカ旅行のよい記念になります。",
             "en": "This will be a good souvenir of my trip around the United States.",
+            "id": "Ini akan menjadi kenang-kenangan yang indah dari perjalanan saya keliling Amerika.",
+            "ja": "アメリカ旅行のよい記念になります。",
             "furigana": "アメリカ{旅行|りょこう}のよい{記念|きねん}になります。",
             "tatoebaId": 230087
           },
           {
-            "ja": "行事を記念してパレードが行われた。",
             "en": "There was a parade to mark the occasion.",
+            "id": "Sebuah parade digelar untuk memperingati acara tersebut.",
+            "ja": "行事を記念してパレードが行われた。",
             "furigana": "{行事|ぎょうじ}を{記念|きねん}してパレードが{行|おこな}われた。",
             "tatoebaId": 173343
+          }
+        ]
+      },
+      {
+        "word": "残念",
+        "reading": "ざんねん",
+        "meanings": [
+          "regrettable",
+          "unfortunate",
+          "disappointing"
+        ],
+        "meanings_id": [
+          "sayang sekali",
+          "menyesalkan",
+          "mengecewakan"
+        ],
+        "mnemonic": "Remaining (残) + thought (念): a lingering regret, {unfortunate}.",
+        "mnemonic_id": "Sisa (残) + pikiran (念): penyesalan yang tersisa, sangat disayangkan (`ざんねん`).",
+        "examples": [
+          {
+            "en": "It is a shame that the sports day was canceled due to rain.",
+            "id": "Sayang sekali pekan olahraga dibatalkan karena hujan.",
+            "ja": "雨で運動会が中止になって残念だ。",
+            "furigana": "{雨|あめ}で{運動会|うんどうかい}が{中止|ちゅうし}になって{残念|ざんねん}だ。"
+          },
+          {
+            "en": "Unfortunately, I cannot participate this time.",
+            "id": "Sayangnya kali ini saya tidak bisa ikut serta.",
+            "ja": "残念ながら今回は参加できません。",
+            "furigana": "{残念|ざんねん}ながら{今回|こんかい}は{参加|さんか}できません。"
+          }
+        ]
+      },
+      {
+        "word": "信念",
+        "reading": "しんねん",
+        "meanings": [
+          "belief",
+          "conviction",
+          "faith"
+        ],
+        "meanings_id": [
+          "keyakinan",
+          "pendirian",
+          "kepercayaan"
+        ],
+        "mnemonic": "Trust/believe (信) + thought (念): firm {conviction}.",
+        "mnemonic_id": "Percaya (信) + pikiran (念): keyakinan atau pendirian teguh (`しんねん`).",
+        "examples": [
+          {
+            "en": "She is a person who never bends her beliefs.",
+            "id": "Dia adalah orang yang tidak pernah menggoyahkan keyakinannya.",
+            "ja": "彼女は自分の信念を曲げない人だ。",
+            "furigana": "{彼女|かのじょ}は{自分|じぶん}の{信念|しんねん}を{曲|ま}げない{人|ひと}だ。"
+          },
+          {
+            "en": "I keep chasing my dream with a strong conviction.",
+            "id": "Saya terus mengejar impian dengan keyakinan yang kuat.",
+            "ja": "強い信念を持って夢を追い続けている。",
+            "furigana": "{強|つよ}い{信念|しんねん}を{持|も}って{夢|ゆめ}を{追|お}い{続|つづ}けている。"
+          }
+        ]
+      },
+      {
+        "word": "概念",
+        "reading": "がいねん",
+        "meanings": [
+          "concept",
+          "general idea",
+          "notion"
+        ],
+        "meanings_id": [
+          "konsep",
+          "gagasan umum",
+          "pengertian"
+        ],
+        "mnemonic": "Outline (概) + thought (念): a {concept}.",
+        "mnemonic_id": "Garis besar (概) + pikiran (念): konsep atau gagasan umum (`がいねん`).",
+        "examples": [
+          {
+            "en": "The concept of time differs slightly depending on culture.",
+            "id": "Konsep waktu sedikit berbeda tergantung pada budayanya.",
+            "ja": "時間の概念は文化によって少しずつ違う。",
+            "furigana": "{時間|じかん}の{概念|がいねん}は{文化|ぶんか}によって{少|すこ}しずつ{違|ちが}う。"
+          },
+          {
+            "en": "The teacher explained the new concept clearly.",
+            "id": "Guru menjelaskan konsep baru tersebut dengan mudah dipahami.",
+            "ja": "先生は新しい概念をわかりやすく説明した。",
+            "furigana": "{先生|せんせい}は{新|あたら}しい{概念|がいねん}をわかりやすく{説明|せつめい}した。"
+          }
+        ]
+      },
+      {
+        "word": "観念",
+        "reading": "かんねん",
+        "meanings": [
+          "idea",
+          "notion",
+          "sense",
+          "resignation"
+        ],
+        "meanings_id": [
+          "gagasan",
+          "pengertian",
+          "kesadaran"
+        ],
+        "mnemonic": "View (観) + thought (念): an {idea} or sense of things.",
+        "mnemonic_id": "Pandangan (観) + pikiran (念): gagasan atau kesadaran (`かんねん`).",
+        "examples": [
+          {
+            "en": "Japanese people are said to have a very strict sense of time.",
+            "id": "Orang Jepang dikenal memiliki kesadaran waktu yang sangat disiplin.",
+            "ja": "日本人は時間の観念がとても厳しいと言われる。",
+            "furigana": "{日本人|にほんじん}は{時間|じかん}の{観念|かんねん}がとても{厳|きび}しいと{言|い}われる。"
+          },
+          {
+            "en": "It is important to think without being bound by old notions.",
+            "id": "Penting untuk berpikir tanpa terpaku pada gagasan lama.",
+            "ja": "古い観念にとらわれずに考えることが大切だ。",
+            "furigana": "{古|ふる}い{観念|かんねん}にとらわれずに{考|かんが}えることが{大切|たいせつ}だ。"
+          }
+        ]
+      },
+      {
+        "word": "懸念",
+        "reading": "けねん",
+        "meanings": [
+          "worry",
+          "concern",
+          "fear"
+        ],
+        "meanings_id": [
+          "kekhawatiran",
+          "kecemasan"
+        ],
+        "mnemonic": "Suspend (懸) + thought (念): hanging worry, {concern}.",
+        "mnemonic_id": "Pikiran (念) yang menggantung (懸): kekhawatiran atau kecemasan (`けねん`).",
+        "examples": [
+          {
+            "en": "Concerns about the labor shortage are spreading.",
+            "id": "Kekhawatiran terhadap kekurangan tenaga kerja semakin meluas.",
+            "ja": "人手不足に対する懸念が広がっている。",
+            "furigana": "{人手不足|ひとでぶそく}に{対|たい}する{懸念|けねん}が{広|ひろ}がっている。"
+          },
+          {
+            "en": "The event opened with safety concerns still remaining.",
+            "id": "Acara dibuka meski kekhawatiran soal keselamatan masih tersisa.",
+            "ja": "安全面での懸念が残ったまま開会した。",
+            "furigana": "{安全面|あんぜんめん}での{懸念|けねん}が{残|のこ}ったまま{開会|かいかい}した。"
+          }
+        ]
+      },
+      {
+        "word": "専念",
+        "reading": "せんねん",
+        "meanings": [
+          "devotion",
+          "concentration",
+          "undivided attention"
+        ],
+        "meanings_id": [
+          "fokus penuh",
+          "mencurahkan perhatian"
+        ],
+        "mnemonic": "Specialty/sole (専) + thought (念): {devotion} to one thing.",
+        "mnemonic_id": "Khusus/satu hal (専) + pikiran (念): memusatkan perhatian penuh (`せんねん`).",
+        "examples": [
+          {
+            "en": "Right now I want to focus entirely on studying for the exam.",
+            "id": "Saat ini saya ingin fokus penuh belajar untuk ujian.",
+            "ja": "今は試験の勉強に専念したい。",
+            "furigana": "{今|いま}は{試験|しけん}の{勉強|べんきょう}に{専念|せんねん}したい。"
+          },
+          {
+            "en": "He sat out the tournament to devote himself to treating his injury.",
+            "id": "Dia absen bertanding demi fokus pada pemulihan cederanya.",
+            "ja": "彼はけがの治療に専念するため休場した。",
+            "furigana": "{彼|かれ}はけがの{治療|ちりょう}に{専念|せんねん}するため{休場|きゅうじょう}した。"
+          }
+        ]
+      },
+      {
+        "word": "断念",
+        "reading": "だんねん",
+        "meanings": [
+          "abandonment",
+          "giving up"
+        ],
+        "meanings_id": [
+          "mengurungkan niat",
+          "menyerah"
+        ],
+        "mnemonic": "Cut off (断) + thought/wish (念): {giving up} on a plan.",
+        "mnemonic_id": "Memutus (断) keinginan (念): membatalkan atau menyerah pada rencana (`だんねん`).",
+        "examples": [
+          {
+            "en": "Because of bad weather, we gave up climbing to the summit.",
+            "id": "Karena cuaca buruk, kami mengurungkan pendakian menuju puncak.",
+            "ja": "悪天候のため、頂上への登山を断念した。",
+            "furigana": "{悪天候|あくてんこう}のため、{頂上|ちょうじょう}への{登山|とざん}を{断念|だんねん}した。"
+          },
+          {
+            "en": "The cost was too high, so I had no choice but to give up studying abroad.",
+            "id": "Biayanya terlalu mahal sehingga saya terpaksa mengurungkan niat kuliah di luar negeri.",
+            "ja": "費用が高すぎて留学を断念せざるを得なかった。",
+            "furigana": "{費用|ひよう}が{高|たか}すぎて{留学|りゅうがく}を{断念|だんねん}せざるを{得|え}なかった。"
+          }
+        ]
+      },
+      {
+        "word": "入念",
+        "reading": "にゅうねん",
+        "meanings": [
+          "careful",
+          "scrupulous",
+          "thorough"
+        ],
+        "meanings_id": [
+          "teliti",
+          "cermat",
+          "saksama"
+        ],
+        "mnemonic": "Put in (入) + thought (念): {thorough} and careful.",
+        "mnemonic_id": "Memasukkan (入) perhatian (念): mengerjakan dengan sangat teliti (`にゅうねん`).",
+        "examples": [
+          {
+            "en": "Before departure, I checked my luggage carefully down to the smallest detail.",
+            "id": "Sebelum berangkat, saya memeriksa barang bawaan dengan saksama hingga bagian terkecil.",
+            "ja": "出発前に荷物をすみずみまで入念に確認した。",
+            "furigana": "{出発前|しゅっぱつまえ}に{荷物|にもつ}をすみずみまで{入念|にゅうねん}に{確認|かくにん}した。"
+          },
+          {
+            "en": "Before the actual event, all members held a thorough briefing.",
+            "id": "Sebelum acara utama, seluruh anggota melakukan rapat persiapan yang teliti.",
+            "ja": "本番の前にメンバー全員で入念な打ち合わせを行った。",
+            "furigana": "{本番|ほんばん}の{前|まえ}にメンバー{全員|ぜんいん}で{入念|にゅうねん}な{打|う}ち{合|あ}わせを{行|おこな}った。"
+          }
+        ]
+      },
+      {
+        "word": "念願",
+        "reading": "ねんがん",
+        "meanings": [
+          "heart's desire",
+          "long-cherished wish"
+        ],
+        "meanings_id": [
+          "harapan terdalam",
+          "cita-cita lama"
+        ],
+        "mnemonic": "Thought (念) + wish (願): one's {long-cherished wish}.",
+        "mnemonic_id": "Pikiran (念) + permohonan (願): keinginan yang lama diidamkan (`ねんがん`).",
+        "examples": [
+          {
+            "en": "This year my long-cherished trip to Japan finally came true.",
+            "id": "Tahun ini akhirnya perjalanan ke Jepang yang sudah lama saya idamkan terwujud.",
+            "ja": "今年ようやく念願の日本旅行が実現した。",
+            "furigana": "{今年|ことし}ようやく{念願|ねんがん}の{日本旅行|にほんりょこう}が{実現|じつげん}した。"
+          },
+          {
+            "en": "She opened her own shop, which had been her heart's desire.",
+            "id": "Dia membuka tokonya sendiri yang selama ini menjadi cita-citanya.",
+            "ja": "彼女は念願だった自分の店を開いた。",
+            "furigana": "{彼女|かのじょ}は{念願|ねんがん}だった{自分|じぶん}の{店|みせ}を{開|ひら}いた。"
           }
         ]
       }
@@ -21867,7 +22424,9 @@
       "一",
       "心",
       "个"
-    ]
+    ],
+    "keyword_id": "pikiran",
+    "mnemonic_id": "Gabungan [sekarang] (今) di atas [hati] (心): keinginan atau pikiran yang terus melekat di hati saat ini (`ネン`)."
   },
   {
     "character": "助",
@@ -21906,12 +22465,14 @@
       {
         "r": "ジョ",
         "hook": "Jockey",
-        "emoji": "🏇"
+        "emoji": "🏇",
+        "hook_id": "Joki (Jo)"
       },
       {
         "r": "たすける",
         "hook": "Toss-keg",
-        "emoji": "🗣️"
+        "emoji": "🗣️",
+        "hook_id": "Tas kuat (Tasukeru)"
       }
     ],
     "vocab": [
@@ -21929,16 +22490,19 @@
           "dukungan"
         ],
         "mnemonic": "The ~Engineer~ gives the fallen ~Jockey~ first {aid}.",
+        "mnemonic_id": "Memberikan uluran bantuan atau dukungan (`えんじょ`) kepada pihak lain.",
         "examples": [
           {
-            "ja": "私は喜んであなたの援助をします。",
             "en": "I'd be happy to help you.",
+            "id": "Saya dengan senang hati akan membantu Anda.",
+            "ja": "私は喜んであなたの援助をします。",
             "furigana": "{私|わたし}は{喜|よろこ}んであなたの{援助|えんじょ}をします。",
             "tatoebaId": 157765
           },
           {
-            "ja": "私はもう父の援助を受けていない。",
             "en": "I am now independent of my father.",
+            "id": "Saya sudah tidak lagi menerima bantuan dari ayah saya.",
+            "ja": "私はもう父の援助を受けていない。",
             "furigana": "{私|わたし}はもう{父|ちち}の{援助|えんじょ}を{受|う}けていない。",
             "tatoebaId": 158727
           }
@@ -21958,16 +22522,19 @@
           "penyelamatan"
         ],
         "mnemonic": "A ~Cucumber~ (きゅう) on a ~Jockey~ (じょ)'s horse gallops in to the {rescue}.",
+        "mnemonic_id": "Pertolongan darurat untuk menyelamatkan (`救`) dan membantu (`助`) korban: penyelamatan.",
         "examples": [
           {
-            "ja": "彼はおぼれている少年を救助した。",
             "en": "He rescued a boy from drowning.",
+            "id": "Dia menyelamatkan seorang anak laki-laki yang tenggelam.",
+            "ja": "彼はおぼれている少年を救助した。",
             "furigana": "{彼|かれ}はおぼれている{少年|しょうねん}を{救助|きゅうじょ}した。",
             "tatoebaId": 114236
           },
           {
-            "ja": "彼らは直ちに私たちに救助に来た。",
             "en": "They came to our rescue at once.",
+            "id": "Mereka segera datang menyelamatkan kami.",
+            "ja": "彼らは直ちに私たちに救助に来た。",
             "furigana": "{彼|かれ}らは{直|ただ}ちに{私|わたし}たちに{救助|きゅうじょ}に{来|き}た。",
             "tatoebaId": 96529
           }
@@ -21987,16 +22554,19 @@
           "pembantu"
         ],
         "mnemonic": "A ~Jockey~ helps with one hand while a ~Shushing librarian~ hands over tools: an eager {assistant}.",
+        "mnemonic_id": "Tangan (`手`) yang membantu (`助`): asisten atau pembantu.",
         "examples": [
           {
-            "ja": "私は助手を探している。",
             "en": "I am looking for an assistant.",
+            "id": "Saya sedang mencari seorang asisten.",
+            "ja": "私は助手を探している。",
             "furigana": "{私|わたし}は{助手|じょしゅ}を{探|さが}している。",
             "tatoebaId": 155935
           },
           {
-            "ja": "彼女は有能で頼りになる助手だ。",
             "en": "She is an efficient and reliable assistant.",
+            "id": "Dia adalah asisten yang cakap dan dapat diandalkan.",
+            "ja": "彼女は有能で頼りになる助手だ。",
             "furigana": "{彼女|かのじょ}は{有能|ゆうのう}で{頼|たよ}りになる{助手|じょしゅ}だ。",
             "tatoebaId": 86418
           }
@@ -22016,18 +22586,194 @@
           "membebaskan"
         ],
         "mnemonic": "A strongman from the ^Toss-keg^ contest hurls a barrel under the other end and wedges it up (たすける).",
+        "mnemonic_id": "Membantu atau menyelamatkan seseorang keluar dari bahaya (`たすける`).",
         "examples": [
           {
-            "ja": "私は老婦人が通りを渡るのを助けた。",
             "en": "I helped an old woman across the street.",
+            "id": "Saya membantu seorang wanita tua menyeberangi jalan.",
+            "ja": "私は老婦人が通りを渡るのを助けた。",
             "furigana": "{私|わたし}は{老婦人|ろうふじん}が{通|とお}りを{渡|わた}るのを{助|たす}けた。",
             "tatoebaId": 152259
           },
           {
-            "ja": "教育は人格の形成を助ける。",
             "en": "Education helps to mold character.",
+            "id": "Pendidikan membantu membentuk karakter.",
+            "ja": "教育は人格の形成を助ける。",
             "furigana": "{教育|きょういく}は{人格|じんかく}の{形成|けいせい}を{助|たす}ける。",
             "tatoebaId": 180340
+          }
+        ]
+      },
+      {
+        "word": "助かる",
+        "reading": "たすかる",
+        "meanings": [
+          "to be saved",
+          "to be helped",
+          "to be a big help"
+        ],
+        "meanings_id": [
+          "tertolong",
+          "selamat",
+          "sangat terbantu"
+        ],
+        "mnemonic": "Intransitive partner of 助ける: to {be saved} or helped (`たすかる`).",
+        "mnemonic_id": "Pasangan intransitif dari 助ける: selamat atau sangat terbantu (`たすかる`).",
+        "examples": [
+          {
+            "en": "Your help really saved me.",
+            "id": "Saya benar-benar terbantu atas bantuan Anda.",
+            "ja": "手伝ってもらえて本当に助かりました。",
+            "furigana": "{手伝|てつだ}ってもらえて{本当|ほんとう}に{助|たす}かりました。"
+          },
+          {
+            "en": "Thanks to prompt treatment, his life was saved.",
+            "id": "Berkat penanganan cepat, nyawanya tertolong.",
+            "ja": "早い処置のおかげで命が助かった。",
+            "furigana": "{早|はや}い{処置|しょち}のおかげで{命|いのち}が{助|たす}かった。"
+          }
+        ]
+      },
+      {
+        "word": "助け",
+        "reading": "たすけ",
+        "meanings": [
+          "help",
+          "assistance",
+          "rescue"
+        ],
+        "meanings_id": [
+          "bantuan",
+          "pertolongan"
+        ],
+        "mnemonic": "Noun stem of 助ける: {help} (`たすけ`).",
+        "mnemonic_id": "Bentuk kata benda dari 助ける: pertolongan (`たすけ`).",
+        "examples": [
+          {
+            "en": "When I got lost, I asked a station attendant for help.",
+            "id": "Saat tersesat, saya meminta bantuan petugas stasiun.",
+            "ja": "迷子になったとき、駅員の助けを借りた。",
+            "furigana": "{迷子|まいご}になったとき、{駅員|えきいん}の{助|たす}けを{借|か}りた。"
+          },
+          {
+            "en": "I was able to succeed thanks to everyone's help.",
+            "id": "Berkat bantuan semua orang, saya bisa berhasil.",
+            "ja": "みんなの助けがあって成功できた。",
+            "furigana": "みんなの{助|たす}けがあって{成功|せいこう}できた。"
+          }
+        ]
+      },
+      {
+        "word": "手助け",
+        "reading": "てだすけ",
+        "meanings": [
+          "helping hand",
+          "assistance"
+        ],
+        "meanings_id": [
+          "uluran tangan",
+          "bantuan"
+        ],
+        "mnemonic": "Hand (手) + help (助け): a {helping hand}.",
+        "mnemonic_id": "Tangan (手) + pertolongan (助け): uluran tangan atau bantuan (`てだすけ`).",
+        "examples": [
+          {
+            "en": "I went to my friend's house to lend a hand with moving.",
+            "id": "Saya pergi ke rumah teman untuk membantu pindahan.",
+            "ja": "引っ越しの手助けをしに友人の家へ行った。",
+            "furigana": "{引|ひ}っ{越|こ}しの{手助|てだす}けをしに{友人|ゆうじん}の{家|いえ}へ{行|い}った。"
+          },
+          {
+            "en": "I would be glad if I could be of even a little help to others.",
+            "id": "Saya senang jika bisa sedikit membantu orang lain.",
+            "ja": "少しでも人の手助けになれたらうれしい。",
+            "furigana": "{少|すこ}しでも{人|ひと}の{手助|てだす}けになれたらうれしい。"
+          }
+        ]
+      },
+      {
+        "word": "助け合う",
+        "reading": "たすけあう",
+        "meanings": [
+          "to help each other",
+          "to cooperate"
+        ],
+        "meanings_id": [
+          "saling membantu",
+          "bergotong royong"
+        ],
+        "mnemonic": "Help (助け) + together (合う): {help each other}.",
+        "mnemonic_id": "Menolong (助け) + bersama (合う): saling membantu (`たすけあう`).",
+        "examples": [
+          {
+            "en": "It is important to help each other in times of trouble.",
+            "id": "Saat kesulitan, penting untuk saling membantu.",
+            "ja": "困ったときは互いに助け合うことが大切だ。",
+            "furigana": "{困|こま}ったときは{互|たが}いに{助|たす}け{合|あ}うことが{大切|たいせつ}だ。"
+          },
+          {
+            "en": "Local residents helped each other to overcome the disaster.",
+            "id": "Warga setempat saling membantu melewati bencana tersebut.",
+            "ja": "地域の人々が助け合って災害を乗り越えた。",
+            "furigana": "{地域|ちいき}の{人々|ひとびと}が{助|たす}け{合|あ}って{災害|さいがい}を{乗|の}り{越|こ}えた。"
+          }
+        ]
+      },
+      {
+        "word": "助力",
+        "reading": "じょりょく",
+        "meanings": [
+          "aid",
+          "support",
+          "assistance"
+        ],
+        "meanings_id": [
+          "bantuan",
+          "dukungan tenaga"
+        ],
+        "mnemonic": "Help (助) + power (力): giving one's {support}.",
+        "mnemonic_id": "Menolong (助) + tenaga (力): dukungan atau bantuan (`じょりょく`).",
+        "examples": [
+          {
+            "en": "Everyone's support is indispensable to realize this plan.",
+            "id": "Dukungan Anda semua sangat penting untuk mewujudkan rencana ini.",
+            "ja": "この計画の実現には皆さんの助力が欠かせません。",
+            "furigana": "この{計画|けいかく}の{実現|じつげん}には{皆|みな}さんの{助力|じょりょく}が{欠|か}かせません。"
+          },
+          {
+            "en": "With my senior's assistance, I finished the presentation safely.",
+            "id": "Dengan bantuan senior, saya menyelesaikan presentasi dengan lancar.",
+            "ja": "先輩の助力を得て発表を無事に終えた。",
+            "furigana": "{先輩|せんぱい}の{助力|じょりょく}を{得|え}て{発表|はっぴょう}を{無事|ぶじ}に{終|お}えた。"
+          }
+        ]
+      },
+      {
+        "word": "助っ人",
+        "reading": "すけっと",
+        "meanings": [
+          "helper",
+          "reinforcement",
+          "pinch hitter"
+        ],
+        "meanings_id": [
+          "penolong tambahan",
+          "pemain bantu"
+        ],
+        "mnemonic": "Help (助, すけ) + person (人): a timely {helper} or backup.",
+        "mnemonic_id": "Bantu (助, `すけ`) + orang (人): penolong cadangan atau bala bantuan (`すけっと`).",
+        "examples": [
+          {
+            "en": "Since we were short-handed, we called a helper from another department.",
+            "id": "Karena kekurangan tenaga, kami memanggil tenaga bantu dari divisi lain.",
+            "ja": "人手が足りないので、他部署から助っ人を呼んだ。",
+            "furigana": "{人手|ひとで}が{足|た}りないので、{他部署|たぶしょ}から{助|すけ}っ{人|と}を{呼|よ}んだ。"
+          },
+          {
+            "en": "A reliable reinforcement joined the match.",
+            "id": "Pemain bantu yang andal bergabung dalam pertandingan.",
+            "ja": "試合に頼もしい助っ人が加わった。",
+            "furigana": "{試合|しあい}に{頼|たの}もしい{助|すけ}っ{人|と}が{加|くわ}わった。"
           }
         ]
       }
@@ -22035,7 +22781,9 @@
     "radicals": [
       "目",
       "力"
-    ]
+    ],
+    "keyword_id": "tolong",
+    "mnemonic_id": "Sebuah [rak] (且) hampir roboh di kiri, lalu [tenaga] (力) dari kanan menopangnya tepat waktu — pertolongan (`ジョ`, `たすける`) segera datang."
   },
   {
     "character": "労",
@@ -22081,7 +22829,8 @@
       {
         "r": "ロウ",
         "hook": "Robot",
-        "emoji": "🤖"
+        "emoji": "🤖",
+        "hook_id": "Robot (Ro)"
       }
     ],
     "vocab": [
@@ -22101,16 +22850,19 @@
           "upaya"
         ],
         "mnemonic": "A ~Cook~ labors carrying a ~Robot~ up a hill, suffering every step: real {hardship}.",
+        "mnemonic_id": "Gabungan `苦` (pahit/sulit) dan `労` (kerja keras): kesulitan atau jerih payah (`くろう`).",
         "examples": [
           {
-            "ja": "せっかくの苦労もあだになった。",
             "en": "All my pains went for nothing.",
+            "id": "Semua kerja keras saya ternyata sia-sia.",
+            "ja": "せっかくの苦労もあだになった。",
             "furigana": "せっかくの{苦労|くろう}もあだになった。",
             "tatoebaId": 214040
           },
           {
-            "ja": "彼は苦労して働いて財産をためた。",
             "en": "He accumulated his fortune by hard work.",
+            "id": "Dia bekerja keras dengan penuh jerih payah untuk mengumpulkan kekayaan.",
+            "ja": "彼は苦労して働いて財産をためた。",
             "furigana": "{彼|かれ}は{苦労|くろう}して{働|はたら}いて{財産|ざいさん}をためた。",
             "tatoebaId": 108108
           }
@@ -22130,18 +22882,249 @@
           "pekerjaan"
         ],
         "mnemonic": "A ~Robot~ and a ~Dodo~ do hard labor and work all day hauling bricks: pure {labor}.",
+        "mnemonic_id": "Gabungan `労` (jerih payah) dan `動` (bergerak): bekerja atau tenaga kerja (`ろうどう`).",
         "examples": [
           {
-            "ja": "彼は労働の給料を何ももらわなかった。",
             "en": "He wasn't given any reward for his service.",
+            "id": "Dia tidak menerima upah apa pun atas pekerjaannya.",
+            "ja": "彼は労働の給料を何ももらわなかった。",
             "furigana": "{彼|かれ}は{労働|ろうどう}の{給料|きゅうりょう}を{何|なに}ももらわなかった。",
             "tatoebaId": 98884
           },
           {
-            "ja": "むかしのような激しい日雇い労働はできやしない。",
             "en": "I can't work as hard as I used to.",
+            "id": "Saya tidak bisa lagi melakukan pekerjaan harian yang berat seperti dulu.",
+            "ja": "むかしのような激しい日雇い労働はできやしない。",
             "furigana": "むかしのような{激|はげ}しい{日雇|ひやと}い{労働|ろうどう}はできやしない。",
             "tatoebaId": 194900
+          }
+        ]
+      },
+      {
+        "word": "疲労",
+        "reading": "ひろう",
+        "meanings": [
+          "fatigue",
+          "exhaustion",
+          "weariness"
+        ],
+        "meanings_id": [
+          "kelelahan",
+          "rasa lelah"
+        ],
+        "mnemonic": "Tired (疲) + labor (労): {fatigue}.",
+        "mnemonic_id": "Lelah (疲) + kerja keras (労): kelelahan berat (`ひろう`).",
+        "examples": [
+          {
+            "en": "Fatigue has built up from driving for long hours.",
+            "id": "Rasa lelah menumpuk akibat menyetir berjam-jam.",
+            "ja": "長時間の運転で疲労がたまっている。",
+            "furigana": "{長時間|ちょうじかん}の{運転|うんてん}で{疲労|ひろう}がたまっている。"
+          },
+          {
+            "en": "Let's recover from the day's fatigue with enough sleep.",
+            "id": "Mari pulihkan kelelahan seharian dengan tidur yang cukup.",
+            "ja": "十分な睡眠で一日の疲労を回復しよう。",
+            "furigana": "{十分|じゅうぶん}な{睡眠|すいみん}で{一日|いちにち}の{疲労|ひろう}を{回復|かいふく}しよう。"
+          }
+        ]
+      },
+      {
+        "word": "過労",
+        "reading": "かろう",
+        "meanings": [
+          "overwork",
+          "excessive labor"
+        ],
+        "meanings_id": [
+          "kerja berlebihan",
+          "kelelahan akibat terlalu banyak bekerja"
+        ],
+        "mnemonic": "Exceed (過) + labor (労): {overwork}.",
+        "mnemonic_id": "Berlebihan (過) + kerja (労): kerja berlebihan (`かろう`).",
+        "examples": [
+          {
+            "en": "Please don't push yourself so hard that you collapse from overwork.",
+            "id": "Jangan memaksakan diri agar tidak tumbang karena kelelahan kerja.",
+            "ja": "過労で倒れないように無理をしないでください。",
+            "furigana": "{過労|かろう}で{倒|たお}れないように{無理|むり}をしないでください。"
+          },
+          {
+            "en": "The doctor diagnosed overwork as the cause of his poor health.",
+            "id": "Dokter mendiagnosis penyebab sakitnya adalah kerja berlebihan.",
+            "ja": "医師は彼の体調不良の原因を過労だと診断した。",
+            "furigana": "{医師|いし}は{彼|かれ}の{体調不良|たいちょうふりょう}の{原因|げんいん}を{過労|かろう}だと{診断|しんだん}した。"
+          }
+        ]
+      },
+      {
+        "word": "勤労",
+        "reading": "きんろう",
+        "meanings": [
+          "labor",
+          "diligent work",
+          "service"
+        ],
+        "meanings_id": [
+          "kerja",
+          "pengabdian kerja"
+        ],
+        "mnemonic": "Serve/work (勤) + labor (労): {diligent work}.",
+        "mnemonic_id": "Rajin bekerja (勤) + jerih payah (労): kerja atau pengabdian (`きんろう`).",
+        "examples": [
+          {
+            "en": "November 23 is Labor Thanksgiving Day in Japan.",
+            "id": "Tanggal 23 November adalah Hari Penghargaan Kerja di Jepang.",
+            "ja": "十一月二十三日は日本の勤労感謝の日です。",
+            "furigana": "{十一月|じゅういちがつ}{二十三日|にじゅうさんにち}は{日本|にほん}の{勤労感謝|きんろうかんしゃ}の{日|ひ}です。"
+          },
+          {
+            "en": "Teach children the dignity of honest labor.",
+            "id": "Mengajarkan nilai mulia bekerja keras kepada anak-anak.",
+            "ja": "勤労の尊さを子どもたちに教える。",
+            "furigana": "{勤労|きんろう}の{尊|とうと}さを{子|こ}どもたちに{教|おし}える。"
+          }
+        ]
+      },
+      {
+        "word": "功労",
+        "reading": "こうろう",
+        "meanings": [
+          "meritorious service",
+          "distinguished deed"
+        ],
+        "meanings_id": [
+          "jasa besar",
+          "pengabdian berjasa"
+        ],
+        "mnemonic": "Achievement (功) + labor (労): {meritorious service}.",
+        "mnemonic_id": "Keberhasilan (功) + kerja keras (労): jasa besar (`こうろう`).",
+        "examples": [
+          {
+            "en": "An award was presented to honor many years of meritorious service.",
+            "id": "Penghargaan diberikan untuk menghormati jasa besarnya selama bertahun-tahun.",
+            "ja": "長年の功労をたたえて賞が贈られた。",
+            "furigana": "{長年|ながねん}の{功労|こうろう}をたたえて{賞|しょう}が{贈|おく}られた。"
+          },
+          {
+            "en": "A letter of appreciation was given to the contributor who kept the neighborhood safe.",
+            "id": "Piagam penghargaan diberikan kepada tokoh berjasa yang menjaga keamanan lingkungan.",
+            "ja": "地域の安全を守った功労者に感謝状が渡された。",
+            "furigana": "{地域|ちいき}の{安全|あんぜん}を{守|まも}った{功労者|こうろうしゃ}に{感謝状|かんしゃじょう}が{渡|わた}された。"
+          }
+        ]
+      },
+      {
+        "word": "徒労",
+        "reading": "とろう",
+        "meanings": [
+          "futile effort",
+          "wasted labor",
+          "in vain"
+        ],
+        "meanings_id": [
+          "usaha sia-sia",
+          "kerja percuma"
+        ],
+        "mnemonic": "Empty/on foot (徒) + labor (労): {wasted labor}.",
+        "mnemonic_id": "Hampa (徒) + kerja keras (労): usaha yang sia-sia (`とろう`).",
+        "examples": [
+          {
+            "en": "The three-hour negotiation ended completely in vain.",
+            "id": "Negosiasi selama tiga jam itu semuanya berakhir sia-sia.",
+            "ja": "三時間かけた交渉はすべて徒労に終わった。",
+            "furigana": "{三時間|さんじかん}かけた{交渉|こうしょう}はすべて{徒労|とろう}に{終|お}わった。"
+          },
+          {
+            "en": "Starting without enough preparation will only be wasted effort.",
+            "id": "Memulai tanpa persiapan yang cukup hanya akan menjadi usaha sia-sia.",
+            "ja": "準備不足のまま始めても徒労になるだけだ。",
+            "furigana": "{準備不足|じゅんびぶそく}のまま{始|はじ}めても{徒労|とろう}になるだけだ。"
+          }
+        ]
+      },
+      {
+        "word": "労る",
+        "reading": "いたわる",
+        "meanings": [
+          "to care for",
+          "to comfort",
+          "to treat gently"
+        ],
+        "meanings_id": [
+          "menghibur",
+          "memperhatikan penuh simpati",
+          "merawat"
+        ],
+        "mnemonic": "Show gentle care for someone's toil (労る, いたわる).",
+        "mnemonic_id": "Menghargai jerih payah orang dengan lembut (`いたわる`).",
+        "examples": [
+          {
+            "en": "We should gently care for our aging parents.",
+            "id": "Kita hendaknya merawat dan memperlakukan orang tua yang menua dengan lembut.",
+            "ja": "年を取った両親を優しく労るべきだ。",
+            "furigana": "{年|とし}を{取|と}った{両親|りょうしん}を{優|やさ}しく{労|いたわ}るべきだ。"
+          },
+          {
+            "en": "Let's take good care of our own bodies once in a while too.",
+            "id": "Sesekali rawatlah tubuhmu sendiri dengan baik juga.",
+            "ja": "自分の体もたまには労ってあげよう。",
+            "furigana": "{自分|じぶん}の{体|からだ}もたまには{労|いたわ}ってあげよう。"
+          }
+        ]
+      },
+      {
+        "word": "労う",
+        "reading": "ねぎらう",
+        "meanings": [
+          "to appreciate",
+          "to thank for hard work"
+        ],
+        "meanings_id": [
+          "menghargai jerih payah",
+          "berterima kasih atas kerja keras"
+        ],
+        "mnemonic": "Acknowledge and thank someone for their labor (労う, ねぎらう).",
+        "mnemonic_id": "Mengapresiasi dan berterima kasih atas kerja keras seseorang (`ねぎらう`).",
+        "examples": [
+          {
+            "en": "After the tournament, the coach thanked the players for their hard fight.",
+            "id": "Usai turnamen, pelatih mengapresiasi perjuangan keras para pemain.",
+            "ja": "大会の後、監督は選手たちの健闘を労った。",
+            "furigana": "{大会|たいかい}の{後|あと}、{監督|かんとく}は{選手|せんしゅ}たちの{健闘|けんとう}を{労|ねぎら}った。"
+          },
+          {
+            "en": "The manager treated his overtime staff to a meal to thank them for their effort.",
+            "id": "Kepala bagian mentraktir makan bawahannya yang lembur untuk menghargai kerja keras mereka.",
+            "ja": "部長は残業した部下の労を労って食事をおごった。",
+            "furigana": "{部長|ぶちょう}は{残業|ざんぎょう}した{部下|ぶか}の{労|ろう}を{労|ねぎら}って{食事|しょくじ}をおごった。"
+          }
+        ]
+      },
+      {
+        "word": "ご苦労様",
+        "reading": "ごくろうさま",
+        "meanings": [
+          "thank you for your hard work",
+          "good job"
+        ],
+        "meanings_id": [
+          "terima kasih atas kerja kerasnya"
+        ],
+        "mnemonic": "Polite appreciation for someone's hardship/work (ご苦労様).",
+        "mnemonic_id": "Ungkapan penghargaan atas kerja keras seseorang (`ごくろうさま`).",
+        "examples": [
+          {
+            "en": "I said 'Thank you for your hard work' to the delivery person.",
+            "id": "Saya menyapa petugas pengantar dengan 'Terima kasih atas kerja kerasnya'.",
+            "ja": "配達の人に「ご苦労様です」と声をかけた。",
+            "furigana": "{配達|はいたつ}の{人|ひと}に「ご{苦労様|くろうさま}です」と{声|こえ}をかけた。"
+          },
+          {
+            "en": "Thank you very much for preparing until late.",
+            "id": "Terima kasih banyak sudah menyiapkan sampai larut malam.",
+            "ja": "遅くまで準備してくれて本当にご苦労様。",
+            "furigana": "{遅|おそ}くまで{準備|じゅんび}してくれて{本当|ほんとう}にご{苦労様|くろうさま}。"
           }
         ]
       }
@@ -22150,7 +23133,9 @@
       "尚",
       "力",
       "冖"
-    ]
+    ],
+    "keyword_id": "kerja keras",
+    "mnemonic_id": "Percikan api [kerja] di atas mahkota membuat robot mengeluarkan [tenaga] (力) penuh sepanjang malam — kerja keras atau jerih payah (`ロウ`)."
   },
   {
     "character": "例",
@@ -22188,12 +23173,14 @@
       {
         "r": "レイ",
         "hook": "Raven",
-        "emoji": "🐦‍⬛"
+        "emoji": "🐦‍⬛",
+        "hook_id": "Rel kereta (Rei)"
       },
       {
         "r": "たとえば",
         "hook": "Tattoo of ABBA",
-        "emoji": "🗣️"
+        "emoji": "🗣️",
+        "hook_id": "Tato Abba (Tatoeba)"
       }
     ],
     "vocab": [
@@ -22210,17 +23197,286 @@
           "contoh"
         ],
         "mnemonic": "A ~Raven~ teacher points at one shiny apple as an {example} for the class.",
+        "mnemonic_id": "Satu kata langsung pakai kanji `例` (`れい`): contoh atau preseden.",
         "examples": [
           {
-            "ja": "彼は例を示して自分の理論を説明した。",
             "en": "He illustrated his theory with examples.",
+            "id": "Dia menjelaskan teorinya dengan memberikan contoh.",
+            "ja": "彼は例を示して自分の理論を説明した。",
             "furigana": "{彼|かれ}は{例|れい}を{示|しめ}して{自分|じぶん}の{理論|りろん}を{説明|せつめい}した。",
             "tatoebaId": 98916
           },
           {
-            "ja": "彼女はこれまでに例のないほどの偉大な科学者だった。",
             "en": "She was as great a scientist as ever lived.",
+            "id": "Dia adalah ilmuwan hebat yang belum pernah ada tandingannya.",
+            "ja": "彼女はこれまでに例のないほどの偉大な科学者だった。",
+            "furigana": "{彼女|かのじょ}はこれまでに{例|れい}のないほどの{偉大|いだい}な{科学者|かがくしゃ}だった。",
             "tatoebaId": 92845
+          }
+        ]
+      },
+      {
+        "word": "例えば",
+        "reading": "たとえば",
+        "meanings": [
+          "for example",
+          "for instance"
+        ],
+        "meanings_id": [
+          "misalnya",
+          "contohnya",
+          "sebagai contoh"
+        ],
+        "mnemonic": "Example (例) + if (えば): {for example} (`たとえば`).",
+        "mnemonic_id": "Contoh (例) + pengandaian: misalnya atau contohnya (`たとえば`).",
+        "examples": [
+          {
+            "en": "For example, this kanji has two ways of reading.",
+            "id": "Misalnya, kanji ini memiliki dua cara baca.",
+            "ja": "例えば、この漢字には二つの読み方があります。",
+            "furigana": "{例|たと}えば、この{漢字|かんじ}には{二|ふた}つの{読|よ}み{方|かた}があります。"
+          },
+          {
+            "en": "I like Japanese food, for example sushi and ramen.",
+            "id": "Saya suka makanan Jepang, misalnya sushi dan ramen.",
+            "ja": "日本の食べ物、例えば寿司やラーメンが好きです。",
+            "furigana": "{日本|にほん}の{食|た}べ{物|もの}、{例|たと}えば{寿司|すし}やラーメンが{好|す}きです。"
+          }
+        ]
+      },
+      {
+        "word": "例える",
+        "reading": "たとえる",
+        "meanings": [
+          "to compare",
+          "to liken",
+          "to illustrate with a metaphor"
+        ],
+        "meanings_id": [
+          "mengumpamakan",
+          "mengibaratkan",
+          "membandingkan"
+        ],
+        "mnemonic": "Verb form of 例: to {compare} or use a metaphor (`たとえる`).",
+        "mnemonic_id": "Kata kerja dari 例: mengibaratkan atau mengumpamakan (`たとえる`).",
+        "examples": [
+          {
+            "en": "Life is often compared to a long journey.",
+            "id": "Hidup sering diibaratkan sebagai perjalanan panjang.",
+            "ja": "人生はよく長い旅に例えられる。",
+            "furigana": "{人生|じんせい}はよく{長|なが}い{旅|たび}に{例|たと}えられる。"
+          },
+          {
+            "en": "I explained the complex system by comparing it to something familiar.",
+            "id": "Saya menjelaskan mekanisme yang rumit dengan mengibaratkannya pada hal sehari-hari.",
+            "ja": "難しい仕組みを身近なものに例えて説明した。",
+            "furigana": "{難|むずか}しい{仕組|しく}みを{身近|みぢか}なものに{例|たと}えて{説明|せつめい}した。"
+          }
+        ]
+      },
+      {
+        "word": "例え",
+        "reading": "たとえ",
+        "meanings": [
+          "simile",
+          "metaphor",
+          "parable",
+          "example"
+        ],
+        "meanings_id": [
+          "perumpamaan",
+          "kiasan",
+          "metafora"
+        ],
+        "mnemonic": "Noun stem of 例える: a {metaphor} or simile (`たとえ`).",
+        "mnemonic_id": "Kata benda dari 例える: perumpamaan atau kiasan (`たとえ`).",
+        "examples": [
+          {
+            "en": "The teacher spoke using an easy-to-understand metaphor.",
+            "id": "Guru berbicara dengan menggunakan perumpamaan yang mudah dipahami.",
+            "ja": "先生は分かりやすい例えを使って話した。",
+            "furigana": "{先生|せんせい}は{分|わ}かりやすい{例|たと}えを{使|つか}って{話|はな}した。"
+          },
+          {
+            "en": "I can't easily come up with a good analogy.",
+            "id": "Sulit menemukan perumpamaan yang tepat.",
+            "ja": "うまい例えがなかなか思いつかない。",
+            "furigana": "うまい{例|たと}えがなかなか{思|おも}いつかない。"
+          }
+        ]
+      },
+      {
+        "word": "事例",
+        "reading": "じれい",
+        "meanings": [
+          "case",
+          "example",
+          "precedent"
+        ],
+        "meanings_id": [
+          "kasus contoh",
+          "studi kasus",
+          "preseden"
+        ],
+        "mnemonic": "Matter (事) + example (例): a specific {case}.",
+        "mnemonic_id": "Kejadian (事) + contoh (例): contoh kasus nyata (`じれい`).",
+        "examples": [
+          {
+            "en": "We made a plan by referring to past successful cases.",
+            "id": "Kami menyusun rencana dengan merujuk pada contoh kasus sukses di masa lalu.",
+            "ja": "過去の成功事例を参考にして企画を立てた。",
+            "furigana": "{過去|かこ}の{成功事例|せいこうじれい}を{参考|さんこう}にして{企画|きかく}を{立|た}てた。"
+          },
+          {
+            "en": "Several similar cases have been reported.",
+            "id": "Beberapa kasus serupa telah dilaporkan.",
+            "ja": "同じような事例がいくつも報告されている。",
+            "furigana": "{同|おな}じような{事例|じれい}がいくつも{報告|ほうこく}されている。"
+          }
+        ]
+      },
+      {
+        "word": "実例",
+        "reading": "じつれい",
+        "meanings": [
+          "actual example",
+          "concrete illustration"
+        ],
+        "meanings_id": [
+          "contoh nyata",
+          "ilustrasi langsung"
+        ],
+        "mnemonic": "Real (実) + example (例): an {actual example}.",
+        "mnemonic_id": "Nyata (実) + contoh (例): contoh nyata di lapangan (`じつれい`).",
+        "examples": [
+          {
+            "en": "Explaining while giving real examples gets the point across well.",
+            "id": "Menjelaskan sambil menyebutkan contoh nyata membuat lawan bicara mudah paham.",
+            "ja": "実例を挙げながら説明すると相手によく伝わる。",
+            "furigana": "{実例|じつれい}を{挙|あ}げながら{説明|せつめい}すると{相手|あいて}によく{伝|つた}わる。"
+          },
+          {
+            "en": "This is a good real-life example of effort bearing fruit.",
+            "id": "Ini adalah contoh nyata keberhasilan dari sebuah usaha keras.",
+            "ja": "これは努力が実を結んだ良い実例だ。",
+            "furigana": "これは{努力|どりょく}が{実|み}を{結|むす}んだ{良|よ}い{実例|じつれい}だ。"
+          }
+        ]
+      },
+      {
+        "word": "異例",
+        "reading": "いれい",
+        "meanings": [
+          "exceptional",
+          "unprecedented",
+          "unusual"
+        ],
+        "meanings_id": [
+          "luar biasa",
+          "tidak lazim",
+          "pengecualian"
+        ],
+        "mnemonic": "Different (異) + example (例): outside usual examples, {exceptional}.",
+        "mnemonic_id": "Berbeda (異) dari contoh biasa (例): hal luar biasa atau tidak lazim (`いれい`).",
+        "examples": [
+          {
+            "en": "It is exceptional for a newcomer to be chosen for a major role.",
+            "id": "Terpilihnya pendatang baru untuk peran besar adalah hal yang tidak lazim.",
+            "ja": "新人が大役に選ばれるのは異例のことだ。",
+            "furigana": "{新人|しんじん}が{大役|たいやく}に{選|えら}ばれるのは{異例|いれい}のことだ。"
+          },
+          {
+            "en": "This year the rainy season ended unusually early.",
+            "id": "Tahun ini musim hujan berakhir lebih cepat dari biasanya secara luar biasa.",
+            "ja": "今年は異例の早さで梅雨が明けた。",
+            "furigana": "{今年|ことし}は{異例|いれい}の{早|はや}さで{梅雨|つゆ}が{明|あ}けた。"
+          }
+        ]
+      },
+      {
+        "word": "慣例",
+        "reading": "かんれい",
+        "meanings": [
+          "custom",
+          "convention",
+          "established practice"
+        ],
+        "meanings_id": [
+          "kebiasaan turun-temurun",
+          "konvensi",
+          "kelaziman"
+        ],
+        "mnemonic": "Accustomed (慣) + example (例): established {custom}.",
+        "mnemonic_id": "Terbiasa (慣) + contoh (例): kebiasaan atau konvensi yang sudah berjalan (`かんれい`).",
+        "examples": [
+          {
+            "en": "Greeting before meetings is the custom of this company.",
+            "id": "Memberi salam sebelum rapat adalah kebiasaan di perusahaan ini.",
+            "ja": "会議の前に挨拶するのはこの会社の慣例だ。",
+            "furigana": "{会議|かいぎ}の{前|まえ}に{挨拶|あいさつ}するのはこの{会社|かいしゃ}の{慣例|かんれい}だ。"
+          },
+          {
+            "en": "We reviewed old customs and adopted a new approach.",
+            "id": "Kami meninjau ulang kebiasaan lama dan menerapkan cara baru.",
+            "ja": "古い慣例を見直して新しいやり方を取り入れた。",
+            "furigana": "{古|ふる}い{慣例|かんれい}を{見直|みなお}して{新|あたら}しいやり{方|かた}を{取|と}り{入|い}れた。"
+          }
+        ]
+      },
+      {
+        "word": "条例",
+        "reading": "じょうれい",
+        "meanings": [
+          "ordinance",
+          "municipal regulation"
+        ],
+        "meanings_id": [
+          "peraturan daerah",
+          "perda",
+          "ketentuan"
+        ],
+        "mnemonic": "Article/clause (条) + rule/example (例): local {ordinance}.",
+        "mnemonic_id": "Pasal (条) + ketentuan (例): peraturan daerah (`じょうれい`).",
+        "examples": [
+          {
+            "en": "The city enacted an ordinance prohibiting littering.",
+            "id": "Pemerintah kota menetapkan peraturan daerah yang melarang buang sampah sembarangan.",
+            "ja": "市はポイ捨てを禁止する条例を定めた。",
+            "furigana": "{市|し}はポイ{捨|す}てを{禁止|きんし}する{条例|じょうれい}を{定|さだ}めた。"
+          },
+          {
+            "en": "The new ordinance will take effect next month.",
+            "id": "Peraturan daerah yang baru akan mulai berlaku bulan depan.",
+            "ja": "新しい条例が来月から施行される。",
+            "furigana": "{新|あたら}しい{条例|じょうれい}が{来月|らいげつ}から{施行|しこう}される。"
+          }
+        ]
+      },
+      {
+        "word": "前例",
+        "reading": "ぜんれい",
+        "meanings": [
+          "precedent",
+          "previous example"
+        ],
+        "meanings_id": [
+          "preseden",
+          "contoh sebelumnya"
+        ],
+        "mnemonic": "Before (前) + example (例): a {precedent}.",
+        "mnemonic_id": "Sebelumnya (前) + contoh (例): preseden atau contoh yang pernah ada (`ぜんれい`).",
+        "examples": [
+          {
+            "en": "There is no precedent for such a decision.",
+            "id": "Keputusan seperti itu belum pernah ada presedennya.",
+            "ja": "そのような決定は前例がない。",
+            "furigana": "そのような{決定|けってい}は{前例|ぜんれい}がない。"
+          },
+          {
+            "en": "Let's try the new proposal without being bound by precedent.",
+            "id": "Mari coba usulan baru tanpa terpaku pada contoh sebelumnya.",
+            "ja": "前例にとらわれず新しい案を試してみよう。",
+            "furigana": "{前例|ぜんれい}にとらわれず{新|あたら}しい{案|あん}を{試|ため}してみよう。"
           }
         ]
       }
@@ -22229,7 +23485,9 @@
       "化",
       "刈",
       "歹"
-    ]
+    ],
+    "keyword_id": "contoh",
+    "mnemonic_id": "Satu [orang] (亻) di kiri berbaris rapi sejajar [baris] (列) di kanan — begitu sempurna hingga dijadikan contoh (`レイ`, `たとえる`)."
   },
   {
     "character": "然",
@@ -22274,7 +23532,8 @@
       {
         "r": "ゼン",
         "hook": "Zen monk",
-        "emoji": "🧘"
+        "emoji": "🧘",
+        "hook_id": "Zen (Biksu Zen)"
       }
     ],
     "vocab": [
@@ -22293,16 +23552,19 @@
           "ketidaksengajaan"
         ],
         "mnemonic": "~Goofy~ by chance trips over the ~Zen monk~; naturally, it happens purely by {chance}.",
+        "mnemonic_id": "Bertemu tanpa direncanakan (`偶` + `然`): secara kebetulan (`ぐうぜん`).",
         "examples": [
           {
-            "ja": "私は道で古い友人と偶然出会った。",
             "en": "I happened across an old friend in the street.",
+            "id": "Saya secara kebetulan bertemu teman lama di jalan.",
+            "ja": "私は道で古い友人と偶然出会った。",
             "furigana": "{私|わたし}は{道|みち}で{古|ふる}い{友人|ゆうじん}と{偶然|ぐうぜん}{出会|であ}った。",
             "tatoebaId": 154817
           },
           {
-            "ja": "偶然その単語にであったわけです。",
             "en": "I just came up with the word.",
+            "id": "Saya kebetulan menemukan kata tersebut.",
+            "ja": "偶然その単語にであったわけです。",
             "furigana": "{偶然|ぐうぜん}その{単語|たんご}にであったわけです。",
             "tatoebaId": 179276
           }
@@ -22319,16 +23581,19 @@
           "terjadi secara alami (tanpa pengaruh manusia)"
         ],
         "mnemonic": "A deer by oneself in the forest beside a meditating ~Zen monk~, naturally: pure {nature}.",
+        "mnemonic_id": "Berjalan dengan sendirinya (`自` + `然`): alam atau wajar (`しぜん`).",
         "examples": [
           {
-            "ja": "夫婦が愛し合うのは全く自然である。",
             "en": "It is quite natural the couple should love each other.",
+            "id": "Sudah sewajarnya pasangan suami istri saling mencintai.",
+            "ja": "夫婦が愛し合うのは全く自然である。",
             "furigana": "{夫婦|ふうふ}が{愛|あい}し{合|あ}うのは{全|まった}く{自然|しぜん}である。",
             "tatoebaId": 84981
           },
           {
-            "ja": "その山火事は自然の原因で起こった。",
             "en": "That forest fire happened from natural cause.",
+            "id": "Kebakaran gunung itu terjadi karena faktor alam.",
+            "ja": "その山火事は自然の原因で起こった。",
             "furigana": "その{山火事|やまかじ}は{自然|しぜん}の{原因|げんいん}で{起|お}こった。",
             "tatoebaId": 210435
           }
@@ -22346,16 +23611,19 @@
           "kespontanan"
         ],
         "mnemonic": "A ~Tennis player~ serves into the heavens and a waterfall naturally answers: wild {nature}.",
+        "mnemonic_id": "Dari langit (`天`) secara alami (`然`): alamiah atau tanpa buatan manusia (`てんねん`).",
         "examples": [
           {
-            "ja": "この車は天然ガスで動く。",
             "en": "This car runs on natural gas.",
+            "id": "Mobil ini berjalan menggunakan gas alam.",
+            "ja": "この車は天然ガスで動く。",
             "furigana": "この{車|くるま}は{天然|てんねん}ガスで{動|うご}く。",
             "tatoebaId": 221380
           },
           {
-            "ja": "シドニーは天然の美しい港がある。",
             "en": "Sydney has a beautiful natural harbor.",
+            "id": "Sydney memiliki pelabuhan alami yang indah.",
+            "ja": "シドニーは天然の美しい港がある。",
             "furigana": "シドニーは{天然|てんねん}の{美|うつく}しい{港|みなと}がある。",
             "tatoebaId": 216145
           }
@@ -22376,18 +23644,197 @@
           "tidak terduga"
         ],
         "mnemonic": "A pile of ~Tater Tots~ leaps up to poke the meditating ~Zen monk~ with a fork; naturally he jumps {suddenly}.",
+        "mnemonic_id": "Muncul menusuk (`突`) secara spontan (`然`): tiba-tiba atau mendadak (`とつぜん`).",
         "examples": [
           {
-            "ja": "すべて突然起こった。",
             "en": "Everything happened all at once.",
+            "id": "Semuanya terjadi secara tiba-tiba.",
+            "ja": "すべて突然起こった。",
             "furigana": "すべて{突然|とつぜん}{起|お}こった。",
             "tatoebaId": 214359
           },
           {
-            "ja": "突然明かりが全て消えてしまった。",
             "en": "All of a sudden, all the lights went out.",
+            "id": "Tiba-tiba semua lampu padam.",
+            "ja": "突然明かりが全て消えてしまった。",
             "furigana": "{突然|とつぜん}{明|あ}かりが{全|すべ}て{消|き}えてしまった。",
             "tatoebaId": 123274
+          }
+        ]
+      },
+      {
+        "word": "当然",
+        "reading": "とうぜん",
+        "meanings": [
+          "natural",
+          "as a matter of course",
+          "naturally"
+        ],
+        "meanings_id": [
+          "wajar",
+          "sudah sewajarnya",
+          "tentu saja"
+        ],
+        "mnemonic": "Hit/right (当) + naturally (然): {as a matter of course}.",
+        "mnemonic_id": "Tepat (当) + alami (然): hal yang sudah sewajarnya (`とうぜん`).",
+        "examples": [
+          {
+            "en": "Since you practiced every day, it is only natural that you passed.",
+            "id": "Karena berlatih setiap hari, wajar saja kamu lulus.",
+            "ja": "毎日練習したのだから、合格するのは当然だ。",
+            "furigana": "{毎日|まいにち}{練習|れんしゅう}したのだから、{合格|ごうかく}するのは{当然|とうぜん}だ。"
+          },
+          {
+            "en": "Keeping promises is a matter of course as a working adult.",
+            "id": "Menepati janji adalah hal yang sudah sewajarnya sebagai orang dewasa.",
+            "ja": "約束を守るのは社会人として当然のことです。",
+            "furigana": "{約束|やくそく}を{守|まも}るのは{社会人|しゃかいじん}として{当然|とうぜん}のことです。"
+          }
+        ]
+      },
+      {
+        "word": "全然",
+        "reading": "ぜんぜん",
+        "meanings": [
+          "not at all",
+          "wholly",
+          "completely"
+        ],
+        "meanings_id": [
+          "sama sekali (tidak)",
+          "sepenuhnya"
+        ],
+        "mnemonic": "All (全) + nature/way (然): {completely} or (with negative) not at all.",
+        "mnemonic_id": "Seluruh (全) + sifat (然): sama sekali tidak (jika diikuti bentuk negatif) (`ぜんぜん`).",
+        "examples": [
+          {
+            "en": "I haven't slept a wink since yesterday, yet I'm not sleepy at all right now.",
+            "id": "Sejak kemarin saya belum tidur sama sekali, tetapi sekarang tidak mengantuk sama sekali.",
+            "ja": "昨日から一睡もしていないが、今は全然眠くない。",
+            "furigana": "{昨日|きのう}から{一睡|いっすい}もしていないが、{今|いま}は{全然|ぜんぜん}{眠|ねむ}くない。"
+          },
+          {
+            "en": "Even after reading the explanation, I didn't understand the meaning at all.",
+            "id": "Meskipun sudah membaca penjelasannya, saya sama sekali tidak mengerti artinya.",
+            "ja": "説明を読んでも意味が全然分からなかった。",
+            "furigana": "{説明|せつめい}を{読|よ}んでも{意味|いみ}が{全然|ぜんぜん}{分|わ}からなかった。"
+          }
+        ]
+      },
+      {
+        "word": "依然",
+        "reading": "いぜん",
+        "meanings": [
+          "still",
+          "as yet",
+          "as before"
+        ],
+        "meanings_id": [
+          "masih tetap",
+          "seperti sebelumnya"
+        ],
+        "mnemonic": "Rely on/remain (依) + naturally (然): remaining {as before}.",
+        "mnemonic_id": "Tetap bertahan (依) seperti semula (然): masih tetap sama (`いぜん`).",
+        "examples": [
+          {
+            "en": "Spring has arrived, yet mornings and evenings are still cold.",
+            "id": "Sudah masuk musim semi, tetapi pagi dan malam masih tetap dingin.",
+            "ja": "春になったが、朝晩は依然として寒い。",
+            "furigana": "{春|はる}になったが、{朝晩|あさばん}は{依然|いぜん}として{寒|さむ}い。"
+          },
+          {
+            "en": "The situation still remains severe.",
+            "id": "Situasinya masih tetap sulit seperti sebelumnya.",
+            "ja": "状況は依然厳しいままだ。",
+            "furigana": "{状況|じょうきょう}は{依然|いぜん}{厳|きび}しいままだ。"
+          }
+        ]
+      },
+      {
+        "word": "然し",
+        "reading": "しかし",
+        "meanings": [
+          "however",
+          "but"
+        ],
+        "meanings_id": [
+          "namun",
+          "tetapi",
+          "akan tetapi"
+        ],
+        "mnemonic": "Kanji form of しかし: {however} / but.",
+        "mnemonic_id": "Bentuk kanji dari kata sambung `しかし`: namun atau tetapi.",
+        "examples": [
+          {
+            "en": "I tried very hard. However, the result was not satisfactory.",
+            "id": "Saya mencoba sekuat tenaga. Namun, hasilnya kurang memuaskan.",
+            "ja": "一生懸命に試みた。然し結果は思わしくなかった。",
+            "furigana": "{一生懸命|いっしょうけんめい}に{試|こころ}みた。{然|しか}し{結果|けっか}は{思|おも}わしくなかった。"
+          },
+          {
+            "en": "The plan was splendid. However, funds were insufficient.",
+            "id": "Rencananya sangat bagus. Akan tetapi, dananya tidak mencukupi.",
+            "ja": "計画は立派だった。然し資金が足りなかった。",
+            "furigana": "{計画|けいかく}は{立派|りっぱ}だった。{然|しか}し{資金|しきん}が{足|た}りなかった。"
+          }
+        ]
+      },
+      {
+        "word": "然るべき",
+        "reading": "しかるべき",
+        "meanings": [
+          "proper",
+          "appropriate",
+          "due"
+        ],
+        "meanings_id": [
+          "yang semestinya",
+          "pantas",
+          "sesuai prosedur"
+        ],
+        "mnemonic": "In that way (然る) + should (べき): {proper} and due (`しかるべき`).",
+        "mnemonic_id": "Sesuai kodratnya (然る) + semestinya (べき): yang patut atau semestinya (`しかるべき`).",
+        "examples": [
+          {
+            "en": "Since it is a major issue, we need to follow proper procedures.",
+            "id": "Karena ini masalah besar, perlu menempuh prosedur yang semestinya.",
+            "ja": "大きな問題なので、然るべき手続きを踏む必要がある。",
+            "furigana": "{大|おお}きな{問題|もんだい}なので、{然|しか}るべき{手続|てつづ}きを{踏|ふ}む{必要|ひつよう}がある。"
+          },
+          {
+            "en": "He went to the proper place to seek advice.",
+            "id": "Dia pergi berkonsultasi ke pihak yang tepat.",
+            "ja": "彼は然るべき場所へ相談に行った。",
+            "furigana": "{彼|かれ}は{然|しか}るべき{場所|ばしょ}へ{相談|そうだん}に{行|い}った。"
+          }
+        ]
+      },
+      {
+        "word": "然程",
+        "reading": "さほど",
+        "meanings": [
+          "(not) so",
+          "(not) particularly",
+          "(not) very much"
+        ],
+        "meanings_id": [
+          "(tidak) begitu",
+          "(tidak) seberapa"
+        ],
+        "mnemonic": "Like that (然, さ) + extent (程, ほど): {not very much} (`さほど`).",
+        "mnemonic_id": "Seperti itu (然, `さ`) + kadarnya (程, `ほど`): tidak seberapa atau tidak terlalu (`さほど`).",
+        "examples": [
+          {
+            "en": "The exam was not nearly as difficult as I had thought.",
+            "id": "Ujiannya tidak sesulit yang saya bayangkan sebelumnya.",
+            "ja": "試験は思っていたほど然程難しくなかった。",
+            "furigana": "{試験|しけん}は{思|おも}っていたほど{然程|さほど}{難|むずか}しくなかった。"
+          },
+          {
+            "en": "The wind is blowing, but it is not particularly cold.",
+            "id": "Angin bertiup, tetapi tidak begitu dingin.",
+            "ja": "風は吹いているが、然程冷たくはない。",
+            "furigana": "{風|かぜ}は{吹|ふ}いているが、{然程|さほど}{冷|つめ}たくはない。"
           }
         ]
       }
@@ -22396,7 +23843,9 @@
       "犬",
       "夕",
       "杰"
-    ]
+    ],
+    "keyword_id": "alami",
+    "mnemonic_id": "Seekor [anjing] (犬) menjaga potongan [daging] (夕) di atas [api panggang] (灬) — seorang biksu Zen berkata santai, 'Tentu saja alami seperti ini' (`ゼン`/`ネン`)."
   },
   {
     "character": "限",
@@ -22434,12 +23883,14 @@
       {
         "r": "ゲン",
         "hook": "Genghis Khan",
-        "emoji": "🐎"
+        "emoji": "🐎",
+        "hook_id": "Genghis Khan (Gen)"
       },
       {
         "r": "かぎる",
         "hook": "Car-key",
-        "emoji": "🗣️"
+        "emoji": "🗣️",
+        "hook_id": "Kunci mobil / Car-key (Kagiru)"
       }
     ],
     "vocab": [
@@ -22457,16 +23908,19 @@
           "mengekang"
         ],
         "mnemonic": "A ^Car-key^ ring hangs on the border post: this far, no further (かぎる).",
+        "mnemonic_id": "Membatasi ruang lingkup sampai titik tertentu (`かぎる`).",
         "examples": [
           {
-            "ja": "金持ちが必ずしも幸福とは限らない。",
             "en": "The rich are not always happy.",
+            "id": "Orang kaya belum tentu selalu bahagia.",
+            "ja": "金持ちが必ずしも幸福とは限らない。",
             "furigana": "{金持|かねも}ちが{必|かなら}ずしも{幸福|こうふく}とは{限|かぎ}らない。",
             "tatoebaId": 179680
           },
           {
-            "ja": "暑い日は冷たいビールに限る。",
             "en": "There is nothing like cold beer on a hot day.",
+            "id": "Di hari yang panas, tidak ada yang lebih nikmat daripada bir dingin.",
+            "ja": "暑い日は冷たいビールに限る。",
             "furigana": "{暑|あつ}い{日|ひ}は{冷|つめ}たいビールに{限|かぎ}る。",
             "tatoebaId": 147466
           }
@@ -22484,16 +23938,19 @@
           "batasan"
         ],
         "mnemonic": "~Genghis Khan~ reaches the limit of the world where a ~Kite flyer~ hits a wall: the {limit}.",
+        "mnemonic_id": "Batas (`限`) dan wilayah/perbatasan (`界`): batas maksimal (`げんかい`).",
         "examples": [
           {
-            "ja": "あらゆるものに限界がある。",
             "en": "There is a limit to everything.",
+            "id": "Segala sesuatu ada batasnya.",
+            "ja": "あらゆるものに限界がある。",
             "furigana": "あらゆるものに{限界|げんかい}がある。",
             "tatoebaId": 230046
           },
           {
-            "ja": "それは人知の限界を越えている。",
             "en": "It is beyond the boundaries of human intellect.",
+            "id": "Hal itu melampaui batas akal budi manusia.",
+            "ja": "それは人知の限界を越えている。",
             "furigana": "それは{人知|じんち}の{限界|げんかい}を{越|こ}えている。",
             "tatoebaId": 205050
           }
@@ -22514,17 +23971,227 @@
           "batas"
         ],
         "mnemonic": "A ~Sailor~ draws up a strict system and ~Genghis Khan~ paints a limit line on the deck: {restriction}, nobody crosses.",
+        "mnemonic_id": "Aturan (`制`) yang memberi batas (`限`): pembatasan (`せいげん`).",
         "examples": [
           {
-            "ja": "彼女はやせるために食事を制限した。",
             "en": "She went on a reducing diet.",
+            "id": "Dia membatasi pola makannya untuk menurunkan berat badan.",
+            "ja": "彼女はやせるために食事を制限した。",
             "furigana": "{彼女|かのじょ}はやせるために{食事|しょくじ}を{制限|せいげん}した。",
             "tatoebaId": 91340
           },
           {
-            "ja": "制限スピードを超えるなよ。",
             "en": "Don't go beyond the speed limit.",
+            "id": "Jangan melebihi batas kecepatan.",
+            "ja": "制限スピードを超えるなよ。",
+            "furigana": "{制限|せいげん}スピードを{超|こ}えるなよ。",
             "tatoebaId": 143315
+          }
+        ]
+      },
+      {
+        "word": "期限",
+        "reading": "きげん",
+        "meanings": [
+          "time limit",
+          "deadline",
+          "term"
+        ],
+        "meanings_id": [
+          "batas waktu",
+          "tenggat waktu",
+          "masa berlaku"
+        ],
+        "mnemonic": "Period (期) + limit (限): {deadline} (`きげん`).",
+        "mnemonic_id": "Periode (期) + batas (限): batas waktu atau tenggat (`きげん`).",
+        "examples": [
+          {
+            "en": "The deadline for submitting the report is this Friday.",
+            "id": "Tenggat pengumpulan laporan adalah hari Jumat minggu ini.",
+            "ja": "レポートの提出期限は今週の金曜日です。",
+            "furigana": "レポートの{提出期限|ていしゅつきげん}は{今週|こんしゅう}の{金曜日|きんようび}です。"
+          },
+          {
+            "en": "This milk is past its best-before date.",
+            "id": "Susu ini sudah melewati tanggal kedaluwarsa terbaiknya.",
+            "ja": "この牛乳は賞味期限が切れている。",
+            "furigana": "この{牛乳|ぎゅうにゅう}は{賞味期限|しょうみきげん}が{切|き}れている。"
+          }
+        ]
+      },
+      {
+        "word": "限定",
+        "reading": "げんてい",
+        "meanings": [
+          "limit",
+          "restriction",
+          "limited edition"
+        ],
+        "meanings_id": [
+          "terbatas",
+          "pembatasan",
+          "edisi terbatas"
+        ],
+        "mnemonic": "Limit (限) + fix/decide (定): {limited} to a fixed amount/period (`げんてい`).",
+        "mnemonic_id": "Batas (限) + ditetapkan (定): edisi terbatas atau dibatasi (`げんてい`).",
+        "examples": [
+          {
+            "en": "This is a special menu limited to autumn.",
+            "id": "Ini adalah menu spesial edisi terbatas musim gugur.",
+            "ja": "これは秋限定の特別メニューです。",
+            "furigana": "これは{秋限定|あきげんてい}の{特別|とくべつ}メニューです。"
+          },
+          {
+            "en": "The number of participants is limited to the first 30 people.",
+            "id": "Jumlah peserta dibatasi untuk 30 pendaftar pertama.",
+            "ja": "参加人数は先着三十名に限定されている。",
+            "furigana": "{参加人数|さんかにんずう}は{先着三十名|せんちゃくさんじゅうめい}に{限定|げんてい}されている。"
+          }
+        ]
+      },
+      {
+        "word": "限度",
+        "reading": "げんど",
+        "meanings": [
+          "limit",
+          "bounds",
+          "extent"
+        ],
+        "meanings_id": [
+          "batas toleransi",
+          "kadar maksimal"
+        ],
+        "mnemonic": "Limit (限) + degree (度): {bounds} or acceptable limit (`げんど`).",
+        "mnemonic_id": "Batas (限) + derajat/ukuran (度): batas toleransi (`げんど`).",
+        "examples": [
+          {
+            "en": "Even jokes have their limits.",
+            "id": "Bercanda pun ada batasnya.",
+            "ja": "冗談にも限度というものがある。",
+            "furigana": "{冗談|じょうだん}にも{限度|げんど}というものがある。"
+          },
+          {
+            "en": "My patience is nearly reaching its limit.",
+            "id": "Kesabaran saya hampir mencapai batasnya.",
+            "ja": "我慢にもそろそろ限度が来ている。",
+            "furigana": "{我慢|がまん}にもそろそろ{限度|げんど}が{来|き}ている。"
+          }
+        ]
+      },
+      {
+        "word": "限り",
+        "reading": "かぎり",
+        "meanings": [
+          "limit",
+          "as far as",
+          "as long as"
+        ],
+        "meanings_id": [
+          "batas",
+          "selama",
+          "sejauh"
+        ],
+        "mnemonic": "Noun stem of 限る: {as far as} / limit (`かぎり`).",
+        "mnemonic_id": "Kata benda dari 限る: batas atau selama/sejauh (`かぎり`).",
+        "examples": [
+          {
+            "en": "As far as I know, he hasn't come back yet.",
+            "id": "Sejauh yang saya ketahui, dia belum kembali.",
+            "ja": "私が知っている限り、彼はまだ戻っていない。",
+            "furigana": "{私|わたし}が{知|し}っている{限り|かぎり}、{彼|かれ}はまだ{戻|もど}っていない。"
+          },
+          {
+            "en": "I kept running with all my might.",
+            "id": "Saya terus berlari sekuat tenaga.",
+            "ja": "力の限り走り続けた。",
+            "furigana": "{力|ちから}の{限|かぎ}り{走|はし}り{続|つづ}けた。"
+          }
+        ]
+      },
+      {
+        "word": "限りない",
+        "reading": "かぎりない",
+        "meanings": [
+          "boundless",
+          "limitless",
+          "endless"
+        ],
+        "meanings_id": [
+          "tak terbatas",
+          "tiada batas"
+        ],
+        "mnemonic": "Limit (限り) + not (ない): {limitless} (`かぎりない`).",
+        "mnemonic_id": "Batas (限り) + tidak ada (ない): tak terbatas (`かぎりない`).",
+        "examples": [
+          {
+            "en": "Boundless possibilities stretch across the universe.",
+            "id": "Kemungkinan yang tak terbatas membentang di alam semesta.",
+            "ja": "宇宙には限りない可能性が広がっている。",
+            "furigana": "{宇宙|うちゅう}には{限|かぎ}りない{可能性|かのうせい}が{広|ひろ}がっている。"
+          },
+          {
+            "en": "There is endless hope in the children's future.",
+            "id": "Ada harapan tanpa batas di masa depan anak-anak.",
+            "ja": "子どもたちの未来には限りない希望がある。",
+            "furigana": "{子|こ}どもたちの{未来|みらい}には{限|かぎ}りない{希望|きぼう}がある。"
+          }
+        ]
+      },
+      {
+        "word": "権限",
+        "reading": "けんげん",
+        "meanings": [
+          "authority",
+          "power",
+          "jurisdiction"
+        ],
+        "meanings_id": [
+          "wewenang",
+          "kewenangan",
+          "otoritas"
+        ],
+        "mnemonic": "Right/power (権) + limit (限): defined {authority} (`けんげん`).",
+        "mnemonic_id": "Hak kuasa (権) + batas (限): wewenang atau otoritas (`けんげん`).",
+        "examples": [
+          {
+            "en": "I do not have the authority to approve that contract.",
+            "id": "Saya tidak memiliki wewenang untuk menyetujui kontrak tersebut.",
+            "ja": "私にはその契約を承認する権限がありません。",
+            "furigana": "{私|わたし}にはその{契約|けいやく}を{承認|しょうにん}する{権限|けんげん}がありません。"
+          },
+          {
+            "en": "The person in charge was given authority to decide the budget.",
+            "id": "Penanggung jawab diberi kewenangan untuk menentukan anggaran.",
+            "ja": "担当者に予算を決める権限が与えられた。",
+            "furigana": "{担当者|たんとうしゃ}に{予算|よさん}を{決|き}める{権限|けんげん}が{与|あた}えられた。"
+          }
+        ]
+      },
+      {
+        "word": "最低限",
+        "reading": "さいていげん",
+        "meanings": [
+          "minimum",
+          "at least"
+        ],
+        "meanings_id": [
+          "batas minimal",
+          "paling sedikit"
+        ],
+        "mnemonic": "Lowest (最低) + limit (限): the {minimum} (`さいていげん`).",
+        "mnemonic_id": "Paling rendah (最低) + batas (限): batas minimal (`さいていげん`).",
+        "examples": [
+          {
+            "en": "I brought only the bare minimum of luggage for camping.",
+            "id": "Saya hanya membawa barang bawaan seminimal mungkin untuk berkemah.",
+            "ja": "キャンプには最低限の荷物だけを持って行った。",
+            "furigana": "キャンプには{最低限|さいていげん}の{荷物|にもつ}だけを{持|も}って{行|い}った。"
+          },
+          {
+            "en": "Let's make sure to observe at least basic manners.",
+            "id": "Mari pastikan kita menjaga tata krama paling dasar.",
+            "ja": "最低限のマナーは守るようにしましょう。",
+            "furigana": "{最低限|さいていげん}のマナーは{守|まも}るようにしましょう。"
           }
         ]
       }
@@ -22532,7 +24199,9 @@
     "radicals": [
       "艮",
       "阡"
-    ]
+    ],
+    "keyword_id": "batas",
+    "mnemonic_id": "Di samping [bukit] (阝) terdapat [akar] (艮) raksasa yang menancap kokoh sebagai batas wilayah — tidak boleh lewat lebih jauh (`ゲン`, `かぎる`)."
   },
   {
     "character": "追",
@@ -22572,12 +24241,14 @@
       {
         "r": "ツイ",
         "hook": "Tweety bird",
-        "emoji": "🐤"
+        "emoji": "🐤",
+        "hook_id": "Tweety / Cuit (Tsui)"
       },
       {
         "r": "おう",
         "hook": "Owl",
-        "emoji": "🗣️"
+        "emoji": "🗣️",
+        "hook_id": "Burung hantu / Owl (Ou)"
       }
     ],
     "vocab": [
@@ -22588,18 +24259,24 @@
           "to overtake",
           "to catch up (with)"
         ],
-        "meanings_id": [],
+        "meanings_id": [
+          "menyusul",
+          "mengejar hingga sejajar"
+        ],
         "mnemonic": "Built from 追い (おい, chase) + 付く (つく, attach): chase until you stick, {to catch up}.",
+        "mnemonic_id": "Mengejar (`追い`) hingga menempel/sejajar (`付く`): menyusul (`おいつく`).",
         "examples": [
           {
-            "ja": "トムに追いつくために走らなければならなかった。",
             "en": "I had to run to catch up with Tom.",
+            "id": "Saya harus berlari untuk menyusul Tom.",
+            "ja": "トムに追いつくために走らなければならなかった。",
             "furigana": "トムに{追|お}いつくために{走|はし}らなければならなかった。",
             "tatoebaId": 200162
           },
           {
-            "ja": "彼は車を加速し、私に追いついた。",
             "en": "He accelerated his car and overtook me.",
+            "id": "Dia mempercepat mobilnya dan menyusul saya.",
+            "ja": "彼は車を加速し、私に追いついた。",
             "furigana": "{彼|かれ}は{車|くるま}を{加速|かそく}し、{私|わたし}に{追|お}いついた。",
             "tatoebaId": 104638
           }
@@ -22619,17 +24296,253 @@
           "mengikuti"
         ],
         "mnemonic": "An ^Owl^ chases the cat chasing Tweety (おう).",
+        "mnemonic_id": "Kata kerja dasar untuk mengejar atau memburu (`おう`).",
         "examples": [
           {
-            "ja": "今日は時間に追われていてね。",
             "en": "I've been pressed for time today!",
+            "id": "Hari ini saya sedang dikejar waktu.",
+            "ja": "今日は時間に追われていてね。",
+            "furigana": "{今日|きょう}は{時間|じかん}に{追|お}われていてね。",
             "tatoebaId": 171606
           },
           {
-            "ja": "その警官は泥棒を追っていた。",
             "en": "The policeman was after the thief.",
+            "id": "Polisi itu sedang mengejar pencuri.",
+            "ja": "その警官は泥棒を追っていた。",
             "furigana": "その{警官|けいかん}は{泥棒|どろぼう}を{追|お}っていた。",
             "tatoebaId": 211194
+          }
+        ]
+      },
+      {
+        "word": "追加",
+        "reading": "ついか",
+        "meanings": [
+          "addition",
+          "supplement",
+          "extra order"
+        ],
+        "meanings_id": [
+          "penambahan",
+          "tambahan"
+        ],
+        "mnemonic": "Follow/chase (追) + add (加): {addition} (`ついか`).",
+        "mnemonic_id": "Menyusul (追) + menambah (加): penambahan atau tambahan (`ついか`).",
+        "examples": [
+          {
+            "en": "I ordered one additional drink.",
+            "id": "Saya memesan satu gelas minuman tambahan.",
+            "ja": "飲み物をもう一杯追加で注文した。",
+            "furigana": "{飲|の}み{物|もの}をもう{一杯|いっぱい}{追加|ついか}で{注文|ちゅうもん}した。"
+          },
+          {
+            "en": "An additional notice arrived regarding the meeting schedule.",
+            "id": "Pemberitahuan tambahan mengenai jadwal rapat telah diterima.",
+            "ja": "会議の日程について追加の連絡が届いた。",
+            "furigana": "{会議|かいぎ}の{日程|にってい}について{追加|ついか}の{連絡|れんらく}が{届|とど}いた。"
+          }
+        ]
+      },
+      {
+        "word": "追求",
+        "reading": "ついきゅう",
+        "meanings": [
+          "pursuit (of goal/truth)",
+          "seeking"
+        ],
+        "meanings_id": [
+          "pengejaran (cita-cita/kualitas)",
+          "pencarian"
+        ],
+        "mnemonic": "Chase (追) + seek (求): {pursuit} of an ideal (`ついきゅう`).",
+        "mnemonic_id": "Mengejar (追) + mencari/menuntut (求): mengejar kualitas atau tujuan (`ついきゅう`).",
+        "examples": [
+          {
+            "en": "This shop thoroughly pursues delicious flavor.",
+            "id": "Toko ini mengejar kelezatan rasa secara menyeluruh.",
+            "ja": "この店は味のおいしさを徹底的に追求している。",
+            "furigana": "この{店|みせ}は{味|あじ}のおいしさを{徹底的|てっていてき}に{追求|ついきゅう}している。"
+          },
+          {
+            "en": "We should pursue not only profit but also contribution to society.",
+            "id": "Kita harus mengejar bukan hanya keuntungan, tetapi juga kontribusi bagi masyarakat.",
+            "ja": "利益だけでなく社会への貢献も追求すべきだ。",
+            "furigana": "{利益|りえき}だけでなく{社会|しゃかい}への{貢献|こうけん}も{追求|ついきゅう}すべきだ。"
+          }
+        ]
+      },
+      {
+        "word": "追及",
+        "reading": "ついきゅう",
+        "meanings": [
+          "investigation",
+          "questioning closely",
+          "holding accountable"
+        ],
+        "meanings_id": [
+          "penyelidikan",
+          "mengusut tanggung jawab",
+          "mencecar"
+        ],
+        "mnemonic": "Chase (追) + reach (及): pressing someone closely, {investigation} (`ついきゅう`).",
+        "mnemonic_id": "Mengejar (追) hingga sampai akar (及): mengusut atau mencecar (`ついきゅう`).",
+        "examples": [
+          {
+            "en": "Reporters sharply pressed the president on his responsibility.",
+            "id": "Para wartawan mencecar pertanggungjawaban direktur dengan tegas.",
+            "ja": "記者たちは社長の責任を厳しく追及した。",
+            "furigana": "{記者|きしゃ}たちは{社長|しゃちょう}の{責任|せきにん}を{厳|きび}しく{追及|ついきゅう}した。"
+          },
+          {
+            "en": "They are investigating the true cause of the accident.",
+            "id": "Mereka sedang mengusut penyebab sebenarnya dari kecelakaan tersebut.",
+            "ja": "事故の本当の原因を追及している。",
+            "furigana": "{事故|じこ}の{本当|ほんとう}の{原因|げんいん}を{追及|ついきゅう}している。"
+          }
+        ]
+      },
+      {
+        "word": "追伸",
+        "reading": "ついしん",
+        "meanings": [
+          "postscript",
+          "P.S."
+        ],
+        "meanings_id": [
+          "catatan tambahan (NB)",
+          "catatan kaki surat"
+        ],
+        "mnemonic": "Follow-up (追) + state (伸): a {postscript} (`ついしん`).",
+        "mnemonic_id": "Susulan (追) + menyampaikan (伸): catatan tambahan di akhir surat (`ついしん`).",
+        "examples": [
+          {
+            "en": "At the end of the letter, I added contact details in a postscript.",
+            "id": "Di akhir surat, saya menambahkan informasi kontak pada catatan tambahan (NB).",
+            "ja": "手紙の最後に追伸で連絡先を書き加えた。",
+            "furigana": "{手紙|てがみ}の{最後|さいご}に{追伸|ついしん}で{連絡先|れんらくさき}を{書|か}き{加|くわ}えた。"
+          },
+          {
+            "en": "Please don't miss the postscript in the email.",
+            "id": "Mohon jangan sampai melewatkan catatan tambahan di email.",
+            "ja": "メールの追伸を見落とさないでください。",
+            "furigana": "メールの{追伸|ついしん}を{見落|みお}とさないでください。"
+          }
+        ]
+      },
+      {
+        "word": "追い越す",
+        "reading": "おいこす",
+        "meanings": [
+          "to overtake",
+          "to pass",
+          "to outstrip"
+        ],
+        "meanings_id": [
+          "menyalip",
+          "mendahului",
+          "melampaui"
+        ],
+        "mnemonic": "Chase (追い) + cross past (越す): to {overtake} (`おいこす`).",
+        "mnemonic_id": "Mengejar (追い) + melewati (越す): menyalip atau melampaui (`おいこす`).",
+        "examples": [
+          {
+            "en": "On the expressway, I slowly overtook the truck ahead.",
+            "id": "Di jalan tol, saya menyalip truk di depan dengan perlahan.",
+            "ja": "高速道路で前のトラックをゆっくり追い越した。",
+            "furigana": "{高速道路|こうそくどうろ}で{前|まえ}のトラックをゆっくり{追|お}い{越|こ}した。"
+          },
+          {
+            "en": "My junior is growing fast and looks like they will surpass me soon.",
+            "id": "Perkembangan juniorku cepat dan sepertinya sebentar lagi akan melampaui saya.",
+            "ja": "後輩の成長が早く、もうすぐ私を追い越しそうだ。",
+            "furigana": "{後輩|こうはい}の{成長|せいちょう}が{早|はや}く、もうすぐ{私|わたし}を{追|お}い{越|こ}しそうだ。"
+          }
+        ]
+      },
+      {
+        "word": "追い出す",
+        "reading": "おいだす",
+        "meanings": [
+          "to drive out",
+          "to expel",
+          "to kick out"
+        ],
+        "meanings_id": [
+          "mengusir keluar",
+          "mengeluarkan paksa"
+        ],
+        "mnemonic": "Chase (追い) + push out (出す): to {drive out} (`おいだす`).",
+        "mnemonic_id": "Mengejar (追い) + mengeluarkan (出す): mengusir keluar (`おいだす`).",
+        "examples": [
+          {
+            "en": "I chased the bug that came inside the house back outside.",
+            "id": "Saya mengusir serangga yang masuk ke dalam rumah keluar.",
+            "ja": "家の中に入ってきた虫を外へ追い出した。",
+            "furigana": "{家|いえ}の{中|なか}に{入|はい}ってきた{虫|むし}を{外|そと}へ{追|お}い{出|だ}した。"
+          },
+          {
+            "en": "Without paying rent, he was finally evicted from the apartment.",
+            "id": "Karena tidak membayar sewa, dia akhirnya diusir dari apartemen.",
+            "ja": "家賃を払わず、ついにアパートを追い出された。",
+            "furigana": "{家賃|やちん}を{払|はら}わず、ついにアパートを{追|お}い{出|だ}された。"
+          }
+        ]
+      },
+      {
+        "word": "追い抜く",
+        "reading": "おいぬく",
+        "meanings": [
+          "to pass ahead of",
+          "to overtake"
+        ],
+        "meanings_id": [
+          "menyalip hingga jauh ke depan",
+          "melampaui"
+        ],
+        "mnemonic": "Chase (追い) + pull past (抜く): to {overtake} (`おいぬく`).",
+        "mnemonic_id": "Mengejar (追い) + menembus lewat (抜く): menyalip mendahului (`おいぬく`).",
+        "examples": [
+          {
+            "en": "In the final spurt, she overtook three runners all at once.",
+            "id": "Di sprint terakhir, dia langsung menyalip tiga pelari sekaligus.",
+            "ja": "ラストスパートで三人の選手を一気に追い抜いた。",
+            "furigana": "ラストスパートで{三人|さんにん}の{選手|せんしゅ}を{一気|いっき}に{追|お}い{抜|ぬ}いた。"
+          },
+          {
+            "en": "Caution is needed when bicycles pass pedestrians on a sidewalk.",
+            "id": "Perlu berhati-hati saat sepeda mendahului pejalan kaki di trotoar.",
+            "ja": "自転車が歩道で歩行者を追い抜くときは注意が必要だ。",
+            "furigana": "{自転車|じてんしゃ}が{歩道|ほどう}で{歩行者|ほこうしゃ}を{追|お}い{抜|ぬ}くときは{注意|ちゅうい}が{必要|ひつよう}だ。"
+          }
+        ]
+      },
+      {
+        "word": "追い込む",
+        "reading": "おいこむ",
+        "meanings": [
+          "to corner",
+          "to drive into",
+          "to make a final push"
+        ],
+        "meanings_id": [
+          "memepet",
+          "mendesak ke sudut",
+          "mengebut di akhir"
+        ],
+        "mnemonic": "Chase (追い) + push into (込む): to {corner} or drive hard (`おいこむ`).",
+        "mnemonic_id": "Mengejar (追い) + memasukkan (込む): memojokkan atau memacu habis-habisan (`おいこむ`).",
+        "examples": [
+          {
+            "en": "The police cornered the culprit inside an empty house.",
+            "id": "Polisi memojokkan pelaku ke dalam rumah kosong.",
+            "ja": "警察は犯人を空き家の中に追い込んだ。",
+            "furigana": "{警察|けいさつ}は{犯人|はんにん}を{空|あ}き{家|や}の{中|なか}に{追|お}い{込|こ}んだ。"
+          },
+          {
+            "en": "One week before the exam, I started my final study push.",
+            "id": "Sejak seminggu sebelum ujian, saya memulai kebut belajar tahap akhir.",
+            "ja": "試験の一週間前から最後の追い込みを始めた。",
+            "furigana": "{試験|しけん}の{一週間前|いっしゅうかんまえ}から{最後|さいご}の{追|お}い{込|こ}みを{始|はじ}めた。"
           }
         ]
       }
@@ -22638,7 +24551,9 @@
       "｜",
       "口",
       "込"
-    ]
+    ],
+    "keyword_id": "kejar",
+    "mnemonic_id": "Seekor kucing berlari di [jalan] (辶) sambil mengejar burung kecil dari atas [gundukan] (㠯) — kejar-kejaran (`ツイ`, `おう`)."
   },
   {
     "character": "商",
@@ -22678,7 +24593,8 @@
       {
         "r": "ショウ",
         "hook": "Showman",
-        "emoji": "🎪"
+        "emoji": "🎪",
+        "hook_id": "Showman / Pertunjukan (Shou)"
       }
     ],
     "vocab": [
@@ -22698,16 +24614,19 @@
           "pemilik toko"
         ],
         "mnemonic": "A ~Showman~ makes a deal with a ~Ninja~ over a bag of coins: a sly {merchant}.",
+        "mnemonic_id": "Orang (`人`) yang berdagang (`商`): pedagang (`しょうにん`).",
         "examples": [
           {
-            "ja": "商人は商品を売り買いする人だ。",
             "en": "A merchant is a person who buys and sells goods.",
+            "id": "Pedagang adalah orang yang menjual dan membeli barang dagangan.",
+            "ja": "商人は商品を売り買いする人だ。",
             "furigana": "{商人|しょうにん}は{商品|しょうひん}を{売|う}り{買|か}いする{人|ひと}だ。",
             "tatoebaId": 147145
           },
           {
-            "ja": "彼は政治家というよりもむしろ商人だ。",
             "en": "He is not so much a politician as a merchant.",
+            "id": "Dia lebih tepat disebut pedagang daripada politikus.",
+            "ja": "彼は政治家というよりもむしろ商人だ。",
             "furigana": "{彼|かれ}は{政治家|せいじか}というよりもむしろ{商人|しょうにん}だ。",
             "tatoebaId": 103333
           }
@@ -22729,16 +24648,19 @@
           "niaga"
         ],
         "mnemonic": "A ~Showman~ makes a deal and a ~Biker~ sells the goods from his motorbike: {business}.",
+        "mnemonic_id": "Berdagang (`商`) dan menjual (`売`): bisnis atau perniagaan (`しょうばい`).",
         "examples": [
           {
-            "ja": "彼は商売がうまくいったのを喜んだ。",
             "en": "He rejoiced at the successful business transaction.",
+            "id": "Dia senang karena bisnisnya berjalan lancar.",
+            "ja": "彼は商売がうまくいったのを喜んだ。",
             "furigana": "{彼|かれ}は{商売|しょうばい}がうまくいったのを{喜|よろこ}んだ。",
             "tatoebaId": 104196
           },
           {
-            "ja": "彼はその商売を都心に集中した。",
             "en": "He centered his business on the metropolitan area.",
+            "id": "Dia memusatkan bisnisnya di pusat kota.",
+            "ja": "彼はその商売を都心に集中した。",
             "furigana": "{彼|かれ}はその{商売|しょうばい}を{都心|としん}に{集中|しゅうちゅう}した。",
             "tatoebaId": 112664
           }
@@ -22762,18 +24684,222 @@
           "dagangan"
         ],
         "mnemonic": "A ~Showman~ makes a deal and hangs goods on a giant ~Hinge~: shiny {merchandise}.",
+        "mnemonic_id": "Barang (`品`) yang diperdagangkan (`商`): produk atau barang dagangan (`しょうひん`).",
         "examples": [
           {
-            "ja": "商人は商品を売り買いする人だ。",
             "en": "A merchant is a person who buys and sells goods.",
+            "id": "Pedagang adalah orang yang menjual dan membeli barang dagangan.",
+            "ja": "商人は商品を売り買いする人だ。",
             "furigana": "{商人|しょうにん}は{商品|しょうひん}を{売|う}り{買|か}いする{人|ひと}だ。",
             "tatoebaId": 147145
           },
           {
-            "ja": "私はその商品の予約を解約した。",
             "en": "I canceled my order for the commodities.",
+            "id": "Saya membatalkan pemesanan barang tersebut.",
+            "ja": "私はその商品の予約を解約した。",
             "furigana": "{私|わたし}はその{商品|しょうひん}の{予約|よやく}を{解約|かいやく}した。",
             "tatoebaId": 160037
+          }
+        ]
+      },
+      {
+        "word": "商う",
+        "reading": "あきなう",
+        "meanings": [
+          "to trade in",
+          "to deal in",
+          "to sell"
+        ],
+        "meanings_id": [
+          "berdagang",
+          "memperjualbelikan"
+        ],
+        "mnemonic": "Traditional kun'yomi verb for trading goods (商う, あきなう).",
+        "mnemonic_id": "Kata kerja kun'yomi dari `商`: berdagang atau memperdagangkan (`あきなう`).",
+        "examples": [
+          {
+            "en": "Our family has been dealing in kimono fabrics in this town since my grandfather's time.",
+            "id": "Sejak zaman kakek, keluarga kami berdagang kain kimono di kota ini.",
+            "ja": "祖父の代からこの町で反物を商っている。",
+            "furigana": "{祖父|そふ}の{代|だい}からこの{町|まち}で{反物|たんもの}を{商|あきな}っている。"
+          },
+          {
+            "en": "In port towns, there are many shops trading in fresh seafood.",
+            "id": "Di kota pelabuhan, banyak toko yang memperdagangkan hasil laut segar.",
+            "ja": "港町では新鮮な魚介類を商う店が多い。",
+            "furigana": "{港町|みなとまち}では{新鮮|しんせん}な{魚介類|ぎょかいるい}を{商|あきな}う{店|みせ}が{多|おお}い。"
+          }
+        ]
+      },
+      {
+        "word": "商い",
+        "reading": "あきない",
+        "meanings": [
+          "trade",
+          "business",
+          "commerce"
+        ],
+        "meanings_id": [
+          "perdagangan",
+          "usaha jual beli"
+        ],
+        "mnemonic": "Noun stem of 商う: {trade} or retail business (`あきない`).",
+        "mnemonic_id": "Kata benda dari 商う: usaha jual beli atau perdagangan (`あきない`).",
+        "examples": [
+          {
+            "en": "Never losing your smile is the foundation of good business.",
+            "id": "Selalu tersenyum adalah dasar dari berdagang.",
+            "ja": "笑顔を絶やさないことが商いの基本だ。",
+            "furigana": "{笑顔|えがお}を{絶|た}やさないことが{商|あきな}いの{基本|きほん}だ。"
+          },
+          {
+            "en": "Even in a small shopping street, business thrives depending on creativity.",
+            "id": "Bahkan di kawasan pertokoan kecil, usaha dagang bisa ramai jika kreatif.",
+            "ja": "小さな商店街でも工夫次第で商いは繁盛する。",
+            "furigana": "{小|ちい}さな{商店街|しょうてんがい}でも{工夫次第|くふうしだい}で{商|あきな}いは{繁盛|はんじょう}する。"
+          }
+        ]
+      },
+      {
+        "word": "商業",
+        "reading": "しょうぎょう",
+        "meanings": [
+          "commerce",
+          "trade",
+          "business"
+        ],
+        "meanings_id": [
+          "perdagangan",
+          "niaga",
+          "komersial"
+        ],
+        "mnemonic": "Trade (商) + industry/profession (業): {commerce} (`しょうぎょう`).",
+        "mnemonic_id": "Dagang (商) + usaha/industri (業): sektor perdagangan atau komersial (`しょうぎょう`).",
+        "examples": [
+          {
+            "en": "This region has prospered as a commercial center since long ago.",
+            "id": "Kawasan ini telah berkembang sebagai pusat perdagangan sejak dahulu.",
+            "ja": "この地域は昔から商業の中心地として栄えた。",
+            "furigana": "この{地域|ちいき}は{昔|むかし}から{商業|しょうぎょう}の{中心地|ちゅうしんち}として{栄|さか}えた。"
+          },
+          {
+            "en": "A large commercial complex stands in front of the station.",
+            "id": "Di depan stasiun berdiri fasilitas pusat perbelanjaan besar.",
+            "ja": "駅前には大きな商業施設が建っている。",
+            "furigana": "{駅前|えきまえ}には{大|おお}きな{商業施設|しょうぎょうしせつ}が{建|た}っている。"
+          }
+        ]
+      },
+      {
+        "word": "商店",
+        "reading": "しょうてん",
+        "meanings": [
+          "shop",
+          "store",
+          "retail business"
+        ],
+        "meanings_id": [
+          "toko",
+          "kedai dagang"
+        ],
+        "mnemonic": "Trade (商) + shop (店): a retail {shop} (`しょうてん`).",
+        "mnemonic_id": "Dagang (商) + toko (店): toko atau usaha ritel (`しょうてん`).",
+        "examples": [
+          {
+            "en": "I bought stationery at the old shop on the corner.",
+            "id": "Saya membeli alat tulis di toko tua yang ada di sudut jalan.",
+            "ja": "角にある古い商店で文房具を買った。",
+            "furigana": "{角|かど}にある{古|ふる}い{商店|しょうてん}で{文房具|ぶんぼうぐ}を{買|か}った。"
+          },
+          {
+            "en": "In recent years, individually run shops have been decreasing.",
+            "id": "Akhir-akhir ini, toko yang dikelola secara perorangan semakin berkurang.",
+            "ja": "近年、個人で経営する商店が減っている。",
+            "furigana": "{近年|きんねん}、{個人|こじん}で{経営|けいえい}する{商店|しょうてん}が{減|へ}っている。"
+          }
+        ]
+      },
+      {
+        "word": "商店街",
+        "reading": "しょうてんがい",
+        "meanings": [
+          "shopping street",
+          "shopping district"
+        ],
+        "meanings_id": [
+          "kawasan pertokoan",
+          "jalan pasar"
+        ],
+        "mnemonic": "Shops (商店) + street/town (街): {shopping street} (`しょうてんがい`).",
+        "mnemonic_id": "Toko-toko (商店) + jalan (街): deretan jalan pertokoan (`しょうてんがい`).",
+        "examples": [
+          {
+            "en": "The shopping street in the evening is bustling with shoppers.",
+            "id": "Jalan pertokoan di sore hari ramai dengan para pembeli.",
+            "ja": "夕方の商店街は買い物客でにぎわっている。",
+            "furigana": "{夕方|ゆうがた}の{商店街|しょうてんがい}は{買|か}い{物客|ものきゃく}でにぎわっている。"
+          },
+          {
+            "en": "A summer festival is held every year at the local shopping street.",
+            "id": "Festival musim panas digelar setiap tahun di kawasan pertokoan setempat.",
+            "ja": "地元の商店街で毎年夏祭りが開かれる。",
+            "furigana": "{地元|じもと}の{商店街|しょうてんがい}で{毎年|まいとし}{夏祭|なつまつ}りが{開|ひら}かれる。"
+          }
+        ]
+      },
+      {
+        "word": "商社",
+        "reading": "しょうしゃ",
+        "meanings": [
+          "trading company",
+          "trading firm"
+        ],
+        "meanings_id": [
+          "perusahaan dagang",
+          "firma ekspor-impor"
+        ],
+        "mnemonic": "Trade (商) + company (社): a {trading company} (`しょうしゃ`).",
+        "mnemonic_id": "Dagang (商) + perusahaan (社): perusahaan perdagangan (`しょうしゃ`).",
+        "examples": [
+          {
+            "en": "My older sister graduated from university and joined a major trading company.",
+            "id": "Kakak perempuan saya lulus kuliah dan bekerja di perusahaan dagang besar.",
+            "ja": "姉は大学を卒業して大手の商社に就職した。",
+            "furigana": "{姉|あね}は{大学|だいがく}を{卒業|そつぎょう}して{大手|おおて}の{商社|しょうしゃ}に{就職|しゅうしょく}した。"
+          },
+          {
+            "en": "When working at a trading firm, there are many opportunities for overseas business trips.",
+            "id": "Bekerja di perusahaan dagang memberi banyak kesempatan dinas ke luar negeri.",
+            "ja": "商社で働くと海外へ出張する機会が多い。",
+            "furigana": "{商社|しょうしゃ}で{働|はたら}くと{海外|かいがい}へ{出張|しゅっちょう}する{機会|きかい}が{多|おお}い。"
+          }
+        ]
+      },
+      {
+        "word": "商談",
+        "reading": "しょうだん",
+        "meanings": [
+          "business negotiation",
+          "business talk"
+        ],
+        "meanings_id": [
+          "negosiasi bisnis",
+          "pembicaraan dagang"
+        ],
+        "mnemonic": "Trade (商) + talk (談): {business negotiation} (`しょうだん`).",
+        "mnemonic_id": "Dagang (商) + berbincang (談): negosiasi bisnis (`しょうだん`).",
+        "examples": [
+          {
+            "en": "Tomorrow afternoon, I have an important business meeting with a client.",
+            "id": "Besok siang ada negosiasi bisnis penting dengan mitra klien.",
+            "ja": "明日の午後、取引先と大切な商談がある。",
+            "furigana": "{明日|あした}の{午後|ごご}、{取引先|とりひきさき}と{大切|たいせつ}な{商談|しょうだん}がある。"
+          },
+          {
+            "en": "After a two-hour business negotiation, the contract was finally settled.",
+            "id": "Setelah negosiasi bisnis selama dua jam, kontrak akhirnya disepakati.",
+            "ja": "二時間にわたる商談の末、ついに契約が決まった。",
+            "furigana": "{二時間|にじかん}にわたる{商談|しょうだん}の{末|すえ}、ついに{契約|けいやく}が{決|き}まった。"
           }
         ]
       }
@@ -22785,7 +24911,9 @@
       "亠",
       "儿",
       "冂"
-    ]
+    ],
+    "keyword_id": "dagang",
+    "mnemonic_id": "Pemain sirkus meletakkan [vas] (立) di atas [tudung] (冂) dengan [kaki] (儿) dan berbisik lewat [mulut] (口): 'Ayo tukar dagangan!' (`ショウ`, `あきなう`)."
   },
   {
     "character": "葉",
@@ -22834,15 +24962,294 @@
       {
         "r": "は",
         "hook": "ha",
-        "emoji": "🗣️"
+        "emoji": "🗣️",
+        "hook_id": "Ha! (tertawa Ha)"
       }
     ],
-    "vocab": [],
+    "vocab": [
+      {
+        "word": "葉",
+        "reading": "は",
+        "meanings": [
+          "leaf",
+          "blade of grass"
+        ],
+        "meanings_id": [
+          "daun"
+        ],
+        "mnemonic": "Single kanji 葉 read は means {leaf}.",
+        "mnemonic_id": "Kanji tunggal `葉` dibaca `は`, berarti daun.",
+        "examples": [
+          {
+            "en": "When autumn comes, tree leaves turn red and yellow.",
+            "id": "Saat musim gugur tiba, daun-daun pohon berubah menjadi merah dan kuning.",
+            "ja": "秋になると木の葉が赤や黄色に色づく。",
+            "furigana": "{秋|あき}になると{木|き}の{葉|は}が{赤|あか}や{黄色|きいろ}に{色|いろ}づく。"
+          },
+          {
+            "en": "Morning dew is sparkling on top of the leaves.",
+            "id": "Embun pagi berkilauan di atas daun.",
+            "ja": "朝露が葉の上で光っている。",
+            "furigana": "{朝露|あさつゆ}が{葉|は}の{上|うえ}で{光|ひか}っている。"
+          }
+        ]
+      },
+      {
+        "word": "言葉",
+        "reading": "ことば",
+        "meanings": [
+          "word",
+          "language",
+          "expression"
+        ],
+        "meanings_id": [
+          "kata",
+          "bahasa",
+          "ucapan"
+        ],
+        "mnemonic": "Speech/thing (言) + leaf (葉): {words} branching out like leaves (`ことば`).",
+        "mnemonic_id": "Ucapan (言) + daun (葉): kata-kata atau bahasa (`ことば`).",
+        "examples": [
+          {
+            "en": "Hearing kind words made my heart feel lighter.",
+            "id": "Hati saya terasa lebih ringan setelah mendapat kata-kata yang lembut.",
+            "ja": "優しい言葉をかけてもらって心が軽くなった。",
+            "furigana": "{優|やさ}しい{言葉|ことば}をかけてもらって{心|こころ}が{軽|かる}くなった。"
+          },
+          {
+            "en": "Using new words every day is the best way to remember them.",
+            "id": "Cara terbaik menghafal kosakata baru adalah memakainya setiap hari.",
+            "ja": "新しい言葉を覚えるには毎日使うのが一番だ。",
+            "furigana": "{新|あたら}しい{言葉|ことば}を{覚|おぼ}えるには{毎日|まいにち}{使|つか}うのが{一番|いちばん}だ。"
+          }
+        ]
+      },
+      {
+        "word": "葉書",
+        "reading": "はがき",
+        "meanings": [
+          "postcard"
+        ],
+        "meanings_id": [
+          "kartu pos"
+        ],
+        "mnemonic": "Leaf (葉) + writing (書): a flat sheet for notes, a {postcard} (`はがき`).",
+        "mnemonic_id": "Lembar daun (葉) + tulis (書): kartu pos (`はがき`).",
+        "examples": [
+          {
+            "en": "I sent a New Year's postcard to my parents from my trip.",
+            "id": "Saya mengirim kartu pos Tahun Baru kepada orang tua dari tempat wisata.",
+            "ja": "旅行先から両親へ年賀の葉書を送った。",
+            "furigana": "{旅行先|りょこうさき}から{両親|りょうしん}へ{年賀|ねんが}の{葉書|はがき}を{送|おく}った。"
+          },
+          {
+            "en": "To apply, please write your address and name on a postcard.",
+            "id": "Untuk mendaftar, silakan tulis alamat dan nama Anda di kartu pos.",
+            "ja": "応募するには葉書に住所と名前を書いてください。",
+            "furigana": "{応募|おうぼ}するには{葉書|はがき}に{住所|じゅうしょ}と{名前|なまえ}を{書|か}いてください。"
+          }
+        ]
+      },
+      {
+        "word": "絵葉書",
+        "reading": "えはがき",
+        "meanings": [
+          "picture postcard"
+        ],
+        "meanings_id": [
+          "kartu pos bergambar"
+        ],
+        "mnemonic": "Picture (絵) + postcard (葉書): a {picture postcard} (`えはがき`).",
+        "mnemonic_id": "Gambar (絵) + kartu pos (葉書): kartu pos bergambar (`えはがき`).",
+        "examples": [
+          {
+            "en": "I bought beautiful picture postcards as a souvenir from the art museum.",
+            "id": "Saya membeli kartu pos bergambar yang indah sebagai oleh-oleh dari museum seni.",
+            "ja": "美術館のお土産に美しい絵葉書を買った。",
+            "furigana": "{美術館|びじゅつかん}のお{土産|みやげ}に{美|うつく}しい{絵葉書|えはがき}を{買|か}った。"
+          },
+          {
+            "en": "I display picture postcards of Kyoto scenery in my room.",
+            "id": "Saya memajang kartu pos bergambar pemandangan Kyoto di kamar.",
+            "ja": "京都の風景の絵葉書を部屋に飾っている。",
+            "furigana": "{京都|きょうと}の{風景|ふうけい}の{絵葉書|えはがき}を{部屋|へや}に{飾|かざ}っている。"
+          }
+        ]
+      },
+      {
+        "word": "落ち葉",
+        "reading": "おちば",
+        "meanings": [
+          "fallen leaves"
+        ],
+        "meanings_id": [
+          "daun gugur"
+        ],
+        "mnemonic": "Fall (落ち) + leaf (葉): {fallen leaves} (`おちば`).",
+        "mnemonic_id": "Jatuh (落ち) + daun (葉): dedaunan yang gugur (`おちば`).",
+        "examples": [
+          {
+            "en": "The park path is covered in fallen leaves.",
+            "id": "Jalan setapak di taman dipenuhi oleh daun-daun gugur.",
+            "ja": "公園の道が落ち葉でいっぱいになっている。",
+            "furigana": "{公園|こうえん}の{道|みち}が{落|お}ち{葉|ば}でいっぱいになっている。"
+          },
+          {
+            "en": "Every morning I sweep up the fallen leaves in the yard with a broom.",
+            "id": "Setiap pagi saya menyapu daun gugur di halaman dengan sapu.",
+            "ja": "毎朝ほうきで庭の落ち葉を掃いている。",
+            "furigana": "{毎朝|まいあさ}ほうきで{庭|にわ}の{落|お}ち{葉|ば}を{掃|は}いている。"
+          }
+        ]
+      },
+      {
+        "word": "若葉",
+        "reading": "わかば",
+        "meanings": [
+          "young leaves",
+          "fresh green foliage"
+        ],
+        "meanings_id": [
+          "daun muda",
+          "pucuk daun hijau"
+        ],
+        "mnemonic": "Young (若) + leaf (葉): {young leaves} (`わかば`).",
+        "mnemonic_id": "Muda (若) + daun (葉): daun muda yang segar (`わかば`).",
+        "examples": [
+          {
+            "en": "When May arrives, bright young leaves sprout across the mountains.",
+            "id": "Saat bulan Mei tiba, daun-daun muda yang cerah bermekaran di pegunungan.",
+            "ja": "五月になると山々にまぶしい若葉が芽吹く。",
+            "furigana": "{五月|ごがつ}になると{山々|やまやま}にまぶしい{若葉|わかば}が{芽吹|めぶ}く。"
+          },
+          {
+            "en": "Since I just got my license, I put a beginner ('young leaf') sticker on my car.",
+            "id": "Karena baru saja mendapat SIM, saya menempelkan stiker pengemudi pemula (tanda daun muda) di mobil.",
+            "ja": "免許を取ったばかりなので車に若葉マークを貼った。",
+            "furigana": "{免許|めんきょ}を{取|と}ったばかりなので{車|くるま}に{若葉|わかば}マークを{貼|は}った。"
+          }
+        ]
+      },
+      {
+        "word": "木の葉",
+        "reading": "このは",
+        "meanings": [
+          "foliage",
+          "leaves of trees"
+        ],
+        "meanings_id": [
+          "dedaunan pohon"
+        ],
+        "mnemonic": "Tree (木, こ) + の + leaf (葉): {leaves of trees} (`このは`).",
+        "mnemonic_id": "Pohon (木, `こ`) + `の` + daun (葉): dedaunan pohon (`このは`).",
+        "examples": [
+          {
+            "en": "The sound of tree leaves swaying in the wind is soothing.",
+            "id": "Suara dedaunan pohon yang bergoyang tertiup angin terasa menenangkan.",
+            "ja": "風に揺れる木の葉の音が心地よい。",
+            "furigana": "{風|かぜ}に{揺|ゆ}れる{木|き}の{葉|は}の{音|おと}が{心地|ここち}よい。"
+          },
+          {
+            "en": "When winter comes, almost all the tree leaves fall off.",
+            "id": "Saat musim dingin tiba, hampir semua daun pohon berguguran.",
+            "ja": "冬になると木の葉がほとんど落ちてしまう。",
+            "furigana": "{冬|ふゆ}になると{木|き}の{葉|は}がほとんど{落|お}ちてしまう。"
+          }
+        ]
+      },
+      {
+        "word": "言葉遣い",
+        "reading": "ことばづかい",
+        "meanings": [
+          "wording",
+          "way of speaking",
+          "choice of words"
+        ],
+        "meanings_id": [
+          "pilihan kata",
+          "cara bertutur kata",
+          "bahasa yang digunakan"
+        ],
+        "mnemonic": "Words (言葉) + use (遣い): {way of speaking} (`ことばづかい`).",
+        "mnemonic_id": "Kata-kata (言葉) + penggunaan (遣い): tata cara bertutur kata (`ことばづかい`).",
+        "examples": [
+          {
+            "en": "Let's be mindful to use polite wording toward superiors.",
+            "id": "Mari biasakan memakai tutur kata yang sopan kepada orang yang lebih tua atau atasan.",
+            "ja": "目上の人に対しては丁寧な言葉遣いを心がけよう。",
+            "furigana": "{目上|めうえ}の{人|ひと}に{対|たい}しては{丁寧|ていねい}な{言葉遣|ことばづか}いを{心|こころ}がけよう。"
+          },
+          {
+            "en": "In interviews, not only your attire but also your manner of speaking is evaluated.",
+            "id": "Dalam wawancara kerja, bukan hanya pakaian melainkan cara bertutur kata juga dinilai.",
+            "ja": "面接では服装だけでなく言葉遣いも見られる。",
+            "furigana": "{面接|めんせつ}では{服装|ふくそう}だけでなく{言葉遣|ことばづか}いも{見|み}られる。"
+          }
+        ]
+      },
+      {
+        "word": "紅葉",
+        "reading": "こうよう",
+        "meanings": [
+          "autumn colors",
+          "red autumn leaves"
+        ],
+        "meanings_id": [
+          "dedaunan musim gugur",
+          "daun merah musim gugur"
+        ],
+        "mnemonic": "Crimson (紅) + leaf (葉, よう): {autumn foliage} (`こうよう`).",
+        "mnemonic_id": "Merah menyala (紅) + daun (葉, `よう`): pemandangan daun musim gugur (`こうよう`).",
+        "examples": [
+          {
+            "en": "Next week, I plan to go to Nikko with friends to see the autumn leaves.",
+            "id": "Minggu depan saya berencana pergi ke Nikko bersama teman untuk melihat daun musim gugur.",
+            "ja": "来週、友達と日光へ紅葉を見に行く予定です。",
+            "furigana": "{来週|らいしゅう}、{友達|ともだち}と{日光|にっこう}へ{紅葉|こうよう}を{見|み}に{行|い}く{予定|よてい}です。"
+          },
+          {
+            "en": "Kyoto's autumn foliage is at its most beautiful in mid-November.",
+            "id": "Daun musim gugur di Kyoto paling indah pada pertengahan November.",
+            "ja": "京都の紅葉は十一月中旬が一番美しい。",
+            "furigana": "{京都|きょうと}の{紅葉|こうよう}は{十一月中旬|じゅういちがつちゅうじゅん}が{一番美|いちばんうつく}しい。"
+          }
+        ]
+      },
+      {
+        "word": "観葉植物",
+        "reading": "かんようしょくぶつ",
+        "meanings": [
+          "foliage plant",
+          "houseplant"
+        ],
+        "meanings_id": [
+          "tanaman hias daun"
+        ],
+        "mnemonic": "View (観) + leaf (葉, よう) + plant (植物): ornamental {foliage plant} (`かんようしょくぶつ`).",
+        "mnemonic_id": "Menikmati (観) + daun (葉, `よう`) + tumbuhan (植物): tanaman hias daun (`かんようしょくぶつ`).",
+        "examples": [
+          {
+            "en": "I placed a houseplant to brighten the atmosphere of the room.",
+            "id": "Saya menaruh tanaman hias daun untuk membuat suasana kamar lebih segar.",
+            "ja": "部屋の雰囲気を明るくするために観葉植物を置いた。",
+            "furigana": "{部屋|へや}の{雰囲気|ふんいき}を{明|あか}るくするために{観葉植物|かんようしょくぶつ}を{置|お}いた。"
+          },
+          {
+            "en": "This foliage plant is easy to care for because it only needs watering once a week.",
+            "id": "Tanaman hias daun ini mudah dirawat karena cukup disiram seminggu sekali.",
+            "ja": "この観葉植物は水やりが週に一度でよいので育てやすい。",
+            "furigana": "この{観葉植物|かんようしょくぶつ}は{水|みず}やりが{週|しゅう}に{一度|いちど}でよいので{育|そだ}てやすい。"
+          }
+        ]
+      }
+    ],
     "radicals": [
       "木",
       "世",
       "艾"
-    ]
+    ],
+    "keyword_id": "daun",
+    "mnemonic_id": "Di atas [rumput/bunga] (艹), di tengah [generasi] (世), dan di bawah [pohon] (木): setiap generasi dedaunan gugur dari pohon seperti teriakan 'Ha!' (`は`, `ヨウ`)."
   },
   {
     "character": "伝",

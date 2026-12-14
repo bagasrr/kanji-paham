@@ -80,7 +80,9 @@ async function seedKanjis(): Promise<void> {
         levelId: k.jlpt,
         subLevelId,
         keyword: k.keyword ?? null,
+        keyword_id: k.keyword_id ?? null,
         mnemonic: k.mnemonic ?? null,
+        mnemonic_id: k.mnemonic_id ?? null,
         components: k.components ?? [],
         radicals: k.radicals ?? [],
         soundHooks: toJsonInput(k.soundHooks),
@@ -108,6 +110,7 @@ async function seedKanjis(): Promise<void> {
             meanings: v.meanings ?? [],
             meanings_id: v.meanings_id ?? [],
             mnemonic: v.mnemonic ?? null,
+            mnemonic_id: v.mnemonic_id ?? null,
             examples: toJsonInput(v.examples),
           })),
         });

@@ -1193,3 +1193,39 @@
   - `npm run lint`, `npx next typegen`, `npx tsc --noEmit`, `npx next build --webpack`: Passed (`0` errors, `0` warnings; `21/21` static pages).
   - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`):
     - `PLAYWRIGHT_TASK_18_7_PASSED`: Verified `ID`/`EN` switching on `/quiz/dokkai` (`Mengapa Mengucapkan Itadakimasu?` <-> `Why say itadakimasu?`) and `/quiz/dokkai/a-note-from-mom-rd001` (`Catatan dari Ibu` / `Terjemahan (ID)` <-> `A note from Mom` / `English Translation`), unfinished-first sorting moving completed `rd097` to the end of `Semua` (`page=10`) with `✓ Selesai` badge and into the `Selesai` tab, all-done `createdAt DESC` fallback (`rd097` back at #1), and exact `0px` center alignment (`elCenterX === 760`, `mainCenterX === 760`, `outerPosition: static`) on `/learn/5/1/quiz` Mode Select, Flashcard, and Results card with `0` console/page/5xx errors and `0` mobile overflow.
+
+---
+
+## 2026-12-14 — Proposed Plan 18.8: Rules Confirmation & Pilot Bilingual Kanji/Vocab Enrichment for N3 Sub-Level 16
+
+### Findings (N3 Sub-Level 16 — `subLevelId = 41`, `10` Kanji)
+- `声` (0 vocab), `葉` (0 vocab), `念` (1 vocab), `例` (1 vocab), `労` (2 vocab), `追` (2 vocab), `限` (3 vocab), `商` (3 vocab), `助` (4 vocab), `然` (4 vocab).
+- Across all 10 kanji: `keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`, `Vocab.mnemonic_id`, and `Vocab.examples[].id` are still missing (`0` filled), `追い付く` has empty `meanings_id`, and every kanji has `< 10` vocab words with uncovered On/Kun readings.
+
+### Rules Confirmed from `src/lib/kanji-csv.ts` (`buildKanjiEnrichmentPrompt`, `isKanjiRecordIncomplete`, `computeMissingReadings`, `planKanjiCsvMerge`)
+1. Non-destructive merge only: never delete or overwrite existing filled fields, vocab rows, examples, or `audioUrl`.
+2. Strict bilingual pairing (`EN` + `ID`): `keyword`/`keyword_id`, `mnemonic`/`mnemonic_id`, `meanings`/`meanings_id`, `soundHooks` (`hook`/`hook_id`), `Vocab` (`meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`), and `examples` (`ja`, `furigana` in `{漢字|よみ}` format, `en`, `id`).
+3. Coverage target per kanji: `>= 10` common JLPT vocab words (where common words exist) AND at least 1 vocab word covering each listed `readings_on` and `readings_kun`.
+4. Example cap: `<= 2` example sentences per vocab (`MAX_EXAMPLES_PER_VOCAB = 2`).
+5. Sync PostgreSQL and `src/data/kanji/n3.json` (while preserving `audioUrl`); no ElevenLabs TTS credits spent unless explicitly requested later.
+
+### Questions for User Confirmation
+- Confirm whether N3 Bagian 16 pilot should cover:
+  - **(A) Full bilingual enrichment** matching `isKanjiRecordIncomplete()` (vocab `>= 10` per kanji covering all On/Kun readings + max `2` bilingual examples `{ ja, furigana, en, id }` + `meanings_id`/`mnemonic_id` on vocab + `keyword_id`/`mnemonic_id`/`hook_id` on the 10 kanji), or
+  - **(B) Vocab + example sentences only** (`Vocab` + `meanings_id` + `examples` bilingual without kanji `keyword_id`/`mnemonic_id`/`hook_id`).
+
+### User Approval (18.8)
+- User approved: **"gas opsi A"** (full bilingual enrichment pilot for N3 Bagian 16).
+
+### Implementation & Completion Report (18.8)
+- **Non-Destructive Bilingual Injection for N3 Sub-Level 16 (`声`, `念`, `助`, `労`, `例`, `然`, `限`, `追`, `商`, `葉`):**
+  - Updated all **10** kanji in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json) without overwriting any existing filled fields or `audioUrl` values:
+    - Added `keyword_id`, `mnemonic_id`, and `soundHooks[].hook_id` on all 10 kanji.
+    - Patched all **20** pre-existing `Vocab` entries (`mnemonic_id`, empty `meanings_id` on `追い付く`, `furigana` on 3 examples missing furigana, and Indonesian `id` translations on all 40 existing examples).
+    - Added **80** new JLPT-appropriate `Vocab` entries (`meanings` + `meanings_id`, `mnemonic` + `mnemonic_id`, and 2 bilingual `{ ja, furigana, en, id }` examples each -> `10` vocabs / `20` examples per kanji = `100` vocabs / `200` examples total).
+    - `computeMissingReadings()` returned `[]` and `isKanjiRecordIncomplete()` returned `false` for 9/10 kanji; only `労` reports `["つか.れる"]` because `労れる` is an archaic KANJIDIC kun'yomi (modern Japanese uses `疲れる` for `つかれる`).
+  - Updated `seedKanjis()` in [scripts/seed-db.ts](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/scripts/seed-db.ts) to persist `Kanji.keyword_id`, `Kanji.mnemonic_id`, and `Vocab.mnemonic_id` during seed runs.
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit` — passed (exit 0).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache` — passed (exit 0; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`) — `PLAYWRIGHT_N3_SUB16_PASSED { koeCount: 10, haCount: 10, mobileOverflow: 0 }`: confirmed all 10 kanji on `/learn/3/16`, 10 vocab items + lazy-fetched bilingual `Tip:` and example sentences switching `ID` <-> `EN` on `/learn/3/16/声` and `/learn/3/16/葉`, `0` console/page/5xx errors, and `0` mobile overflow.
