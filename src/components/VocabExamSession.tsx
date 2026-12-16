@@ -8,6 +8,7 @@ import { saveQuizAttempt, type QuizAnswerRecord } from "@/lib/quiz-history";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MondaiInstruction } from "@/components/MondaiInstruction";
 import { QuizRecap } from "@/components/QuizRecap";
+import { QuizSessionSkeleton } from "@/components/Skeletons";
 import { useJapaneseSpeech } from "@/hooks/useJapaneseSpeech";
 
 export type VocabExamMode = "all" | "para" | "usage";
@@ -145,12 +146,7 @@ export function VocabExamSession({ mode }: Props) {
   }
 
   if (loading) {
-    return (
-      <div className="max-w-2xl mx-auto py-16 text-center">
-        <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-        <p className="text-sm text-text-muted">{isId ? "Menyiapkan soal kosakata kontekstual..." : "Preparing contextual vocabulary questions..."}</p>
-      </div>
-    );
+    return <QuizSessionSkeleton hasInstruction />;
   }
 
   if (done) {

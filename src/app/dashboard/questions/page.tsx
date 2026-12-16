@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react'
 import { Edit3, Plus, Trash2, X, UploadCloud, Eye } from 'lucide-react'
 import { AdminBankItemsModal } from '@/components/AdminBankItemsModal'
 import { AdminPagination, useAdminUrlPagination } from '@/components/AdminPagination'
+import { DashboardTableRowsSkeleton } from '@/components/Skeletons'
 
 type QuestionPreview = {
   prompt: string
@@ -173,9 +174,7 @@ export default function QuestionsDashboard() {
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td colSpan={5} className="p-8 text-center text-text-muted text-sm">Memuat...</td>
-              </tr>
+              <DashboardTableRowsSkeleton cols={5} />
             ) : banks.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-8 text-center text-text-muted text-sm">

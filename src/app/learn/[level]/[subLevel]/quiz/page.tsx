@@ -8,6 +8,7 @@ import type { KanjiEntry } from "@/lib/types";
 import { buildFlashCards, buildMCQQuestions, getKanjiOptionFontSize, hasJapanese, isKanjiLike, type FlashCard, type MCQQuestion } from "@/lib/quiz";
 import { saveQuizAttempt, type QuizAnswerRecord } from "@/lib/quiz-history";
 import { useLanguage } from "@/components/LanguageProvider";
+import { QuizSessionSkeleton } from "@/components/Skeletons";
 
 type Mode = "select" | "flashcard" | "mcq";
 type AnswerState = "unanswered" | "correct" | "wrong";
@@ -358,9 +359,8 @@ export default function QuizPage() {
           </div>
         )}
         {entries.length === 0 && (
-          <div className="text-center py-8">
-            <div className="text-4xl mb-3">⏳</div>
-            <p className="text-text-muted text-sm">Memuat data kanji...</p>
+          <div className="flex justify-center py-2">
+            <div className="h-4 w-44 rounded-full bg-card-muted/60 animate-pulse" />
           </div>
         )}
       </div>
@@ -528,10 +528,5 @@ export default function QuizPage() {
   }
 
   // Loading / fallback
-  return (
-    <div className="flex flex-col items-center justify-center h-[60vh] gap-4">
-      <div className="w-12 h-12 border-4 border-border-color border-t-primary rounded-full animate-spin" />
-      <p className="text-text-muted text-sm">Memuat quiz...</p>
-    </div>
-  );
+  return <QuizSessionSkeleton optionGrid />;
 }

@@ -7,6 +7,7 @@ import { saveQuizAttempt, type QuizAnswerRecord } from "@/lib/quiz-history";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MondaiInstruction } from "@/components/MondaiInstruction";
 import { QuizRecap } from "@/components/QuizRecap";
+import { QuizSessionSkeleton } from "@/components/Skeletons";
 import { getKanjiOptionFontSize, hasJapanese, isKanjiLike, JLPT_QUIZ_LEVELS } from "@/lib/quiz";
 
 type JLPTQuestion = {
@@ -138,18 +139,7 @@ export function JlptQuizSession({ level }: Props) {
   }
 
   if (loading) {
-    return (
-      <div className="flex flex-col items-center justify-center h-[70vh] gap-5">
-        <div className="relative w-16 h-16">
-          <div className="w-16 h-16 border-4 border-border-color rounded-full" />
-          <div className="w-16 h-16 border-4 border-t-primary border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin absolute inset-0" />
-        </div>
-        <div className="text-center">
-          <p className="text-text-main font-semibold mb-1">{lang === "id" ? "Menyiapkan soal..." : "Preparing questions..."}</p>
-          <p className="text-text-muted text-sm">{lang === "id" ? "Mengacak pertanyaan untuk kamu" : "Shuffling questions for you"}</p>
-        </div>
-      </div>
-    );
+    return <QuizSessionSkeleton optionGrid />;
   }
 
   if (done) {

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Edit3, Plus, Search, Trash2, X } from "lucide-react";
 import { AdminAudioField } from "@/components/AdminAudioField";
 import { AdminPagination, useAdminUrlPagination } from "@/components/AdminPagination";
+import { DashboardTableRowsSkeleton } from "@/components/Skeletons";
 import { useToast } from "@/components/Toast";
 
 interface VocabExamRow {
@@ -192,11 +193,7 @@ export default function AdminVocabExamPage() {
           </thead>
           <tbody className="divide-y divide-border-color text-sm">
             {loading ? (
-              <tr>
-                <td colSpan={4} className="p-8 text-center text-text-muted">
-                  Memuat soal kontekstual...
-                </td>
-              </tr>
+              <DashboardTableRowsSkeleton cols={4} />
             ) : questions.length === 0 ? (
               <tr>
                 <td colSpan={4} className="p-8 text-center text-text-muted">

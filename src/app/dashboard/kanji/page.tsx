@@ -5,6 +5,7 @@ import { ArrowRightLeft, Download, Edit3, Plus, Search, Trash2, Upload, X } from
 import { AdminKanjiVocabTab, type AdminVocabRow } from "@/components/AdminKanjiVocabTab";
 import { AdminPagination, useAdminUrlPagination } from "@/components/AdminPagination";
 import { KanjiCsvModal } from "@/components/KanjiCsvModal";
+import { DashboardTableRowsSkeleton } from "@/components/Skeletons";
 import { useToast } from "@/components/Toast";
 
 interface SubLevelOption {
@@ -499,11 +500,7 @@ export default function AdminKanjiPage() {
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td colSpan={6} className="p-8 text-center text-text-muted text-sm">
-                  Memuat data kanji...
-                </td>
-              </tr>
+              <DashboardTableRowsSkeleton cols={6} />
             ) : kanjis.length === 0 ? (
               <tr>
                 <td colSpan={6} className="p-8 text-center text-text-muted text-sm">

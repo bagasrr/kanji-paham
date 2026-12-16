@@ -139,3 +139,7 @@
   - [x] Batch 2 (Sub-Levels 13–24, excluding 16; `110` kanji, `1,116` total vocabs, `2,232` bilingual examples)
   - [x] Batch 3a (Sub-Levels 25–30; `60` kanji, `606` total vocabs, `1,213` bilingual examples)
   - [x] Batch 3b (Sub-Levels 31–37; `67` kanji, `672` total vocabs, `1,343` bilingual examples) — **Full N3 complete: `367` kanji, `3,755` vocabs, `7,506` bilingual examples**
+
+## Phase 19: UI Polish & Skeletons
+
+- [x] 19.1 Align all page skeletons (`loading.tsx` + client-side loading states) with rendered page layouts (`src/components/Skeletons.tsx`, updated all 7 existing `loading.tsx`, added 12 missing `loading.tsx`, replaced client spinners/`Memuat...` text in quiz & dashboard tables, and replaced dev-facing copy on `/auth/error` with user-friendly messaging).

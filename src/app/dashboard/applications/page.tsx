@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CheckCircle2, ExternalLink, XCircle } from 'lucide-react'
 import { AdminPagination, useAdminUrlPagination } from '@/components/AdminPagination'
+import { DashboardTableRowsSkeleton } from '@/components/Skeletons'
 import { useToast } from '@/components/Toast'
 
 interface ApplicationRow {
@@ -92,9 +93,7 @@ export default function ApplicationsDashboardPage() {
           </thead>
           <tbody>
             {loading ? (
-              <tr>
-                <td colSpan={4} className="p-8 text-center text-text-muted text-sm">Memuat...</td>
-              </tr>
+              <DashboardTableRowsSkeleton cols={4} />
             ) : apps.length === 0 ? (
               <tr>
                 <td colSpan={4} className="p-8 text-center text-text-muted text-sm">

@@ -1310,3 +1310,60 @@
   - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1041 nodes, 2166 edges, 76 communities`).
   - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
   - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH3B_PASSED { sub31Count: 10, sub33Count: 10, sub35Count: 10, sub37Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
+
+---
+
+## 2026-12-16 — Proposed Plan 19.1: Align Page Skeletons (`loading.tsx` & Client Loading States) With Rendered UI
+
+### Audit Findings
+1. **Existing `loading.tsx` Mismatches:**
+   - `src/app/learn/[level]/[subLevel]/loading.tsx`: Renders a 1-column horizontal list (`space-y-6 max-w-2xl`) and omits the header progress bar & floating quiz FAB, whereas `page.tsx` renders a `grid-cols-2 md:grid-cols-3 lg:grid-cols-4` grid of vertical Kanji tiles + sticky header progress bar + bottom-right FAB.
+   - `src/app/quiz/vocab/loading.tsx`: Uses `max-w-2xl` and 1 generic card with 3 bars, whereas `VocabExamPractice.tsx` renders `max-w-3xl` + icon header + 3 separate mode cards (`rounded-2xl p-5`) with right-side circular chevrons.
+   - `src/app/learn/radicals/loading.tsx`: Uses `grid-cols-3 sm:grid-cols-5` (`h-24`) and omits the stroke-count filter chip row, whereas `RadicalsBrowser.tsx` uses `grid-cols-2 sm:grid-cols-3 md:grid-cols-4` (`p-4`) + stroke filter chips.
+   - `src/app/quiz/dokkai/loading.tsx`: Missing the `summary + Per page: [10][20][30][50]` row and card footer line.
+   - `src/app/learn/[level]/loading.tsx`: Minor shape/width mismatch (`max-w-2xl` wrapper on back pill, `rounded-2xl` badge instead of `rounded-full` circle).
+   - `src/app/profile/loading.tsx`: Already close; minor polish (2nd action button / weak-kanji section hint).
+   - `src/app/loading.tsx`: Acts as fallback for all routes without `loading.tsx`, causing mismatched `max-w-2xl` list-card skeletons on `/learn`, `/quiz`, `/kana`, `/info`, detail pages, and `/dashboard/**`.
+2. **Routes Missing Dedicated `loading.tsx` (and Client Fetch Spinners/Text):**
+   - Learning routes: `/learn`, `/learn/[level]/[subLevel]/[character]`, `/learn/[level]/[subLevel]/quiz` (also shows `"Memuat data kanji..."` text on mount), `/learn/radicals/[radical]`, `/learn/radicals/[radical]/[character]`.
+   - Quiz routes: `/quiz`, `/quiz/dokkai/[slug]`, `/quiz/vocab/[mode]` (`VocabExamSession.tsx` shows spinner), `/quiz/jlpt/[level]` (`JlptQuizSession.tsx` shows spinner).
+   - General & Admin routes: `/kana`, `/info`, `/dashboard` (+ `/dashboard/*` subroutes where `applications`, `dokkai`, `kanji`, `levels`, `questions`, `vocab-exam` show `"Memuat..."` text).
+
+### Proposed Implementation Plan
+1. Extract shared/reusable skeleton primitives (e.g. `KanjiDetailSkeleton`, `QuizSessionSkeleton`, `DashboardTableSkeleton`) in `src/components/Skeletons.tsx` (following Ponytail DRY rule — zero duplicate card/header blocks across `/learn/*/[character]` and `/learn/radicals/*/[character]`, or across `/quiz/vocab/[mode]` and `/quiz/jlpt/[level]`).
+2. Fix all mismatched existing `loading.tsx` files (`[subLevel]`, `quiz/vocab`, `learn/radicals`, `quiz/dokkai`, `learn/[level]`, `profile`, `app/loading.tsx`).
+3. Add dedicated `loading.tsx` files matching exact rendered layout for `/learn`, `/learn/[level]/[subLevel]/[character]`, `/learn/[level]/[subLevel]/quiz`, `/learn/radicals/[radical]`, `/learn/radicals/[radical]/[character]`, `/quiz`, `/quiz/dokkai/[slug]`, `/quiz/vocab/[mode]`, `/quiz/jlpt/[level]`, `/kana`, `/info`, and `/dashboard`.
+4. Replace plain `"Memuat..."` / spinner loading states inside client-fetched views (`[subLevel]/quiz/page.tsx`, `VocabExamSession.tsx`, `JlptQuizSession.tsx`, and `/dashboard/*` pages) with matching skeletons so there is no jarring layout jump between `loading.tsx` and client fetch.
+5. Verify with `npm run lint`, `npx next typegen && npx tsc --noEmit`, `npx next build --webpack`, Playwright visual/DOM bounding-box comparison (capturing & checking mobile `390×844` & desktop `1280×800`), `graphify update .`, `docs/task.md`, and `log.md`.
+
+### Question for User Confirmation
+- Confirm whether to update **both** Next.js `loading.tsx` route skeletons **and** the client-side fetch states (`[subLevel]/quiz`, `VocabExamSession`, `JlptQuizSession`, `/dashboard/*` tables), or `loading.tsx` only.
+
+### User Approval (19.1)
+- User approved all proposed items (both Next.js `loading.tsx` skeletons and client-side loading skeletons across quiz & dashboard views) and also requested replacing any dev-friendly / technical wording found on user-facing pages with user-friendly wording.
+
+### Implementation & Completion Report (19.1)
+- **Shared Skeleton Primitives ([src/components/Skeletons.tsx](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/components/Skeletons.tsx)):**
+  - Created DRY reusable `KanjiDetailSkeleton`, `SubLevelQuizSkeleton`, `QuizSessionSkeleton`, `DashboardSkeleton`, and `DashboardTableRowsSkeleton`.
+- **Updated Existing 7 `loading.tsx` Files to Match Rendered Layouts:**
+  - `src/app/learn/[level]/[subLevel]/loading.tsx`: Switched from 1-col horizontal list to sticky header + progress bar + `grid-cols-2 md:grid-cols-3 lg:grid-cols-4` vertical Kanji cards + Quiz FAB placeholder.
+  - `src/app/quiz/vocab/loading.tsx`: Switched to `max-w-3xl`, icon header, and 3 separate mode cards (`rounded-2xl p-5`) with circular chevrons.
+  - `src/app/learn/radicals/loading.tsx`: Added stroke-count filter chips row and updated grid to `grid-cols-2 sm:grid-cols-3 md:grid-cols-4`.
+  - `src/app/quiz/dokkai/loading.tsx`: Added summary + `Per page` row and card footer divider.
+  - `src/app/learn/[level]/loading.tsx`, `src/app/profile/loading.tsx`, and `src/app/loading.tsx`: Aligned container widths, circular number badges, and button placeholders.
+- **Added 12 Missing `loading.tsx` Route Skeletons:**
+  - `src/app/learn/loading.tsx`, `src/app/learn/[level]/[subLevel]/[character]/loading.tsx`, `src/app/learn/[level]/[subLevel]/quiz/loading.tsx`, `src/app/learn/radicals/[radical]/loading.tsx`, `src/app/learn/radicals/[radical]/[character]/loading.tsx`, `src/app/quiz/loading.tsx`, `src/app/quiz/dokkai/[slug]/loading.tsx`, `src/app/quiz/vocab/[mode]/loading.tsx`, `src/app/quiz/jlpt/[level]/loading.tsx`, `src/app/kana/loading.tsx`, `src/app/info/loading.tsx`, and `src/app/dashboard/loading.tsx`.
+- **Client Loading Skeletons & User-Friendly Copy:**
+  - Replaced plain `"Memuat..."` text and spinners with layout-matched skeletons in `src/app/learn/[level]/[subLevel]/quiz/page.tsx`, `src/components/VocabExamSession.tsx`, `src/components/JlptQuizSession.tsx`, and `src/app/dashboard/{applications,dokkai,kanji,levels,questions,vocab-exam}/page.tsx`.
+  - Replaced dev-facing error details (`Google Client ID/Secret`, `Database PostgreSQL`, raw OAuth error code) on `src/app/auth/error/page.tsx` with user-friendly Indonesian copy.
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1077 nodes, 2235 edges, 80 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_TASK_19_1_PASSED { desktopRoutes: 15, mobileRoutes: 8, overflow: 0 }` — verified all routes render with `0` console/page/5xx errors, `0` overflow, and user-friendly `/auth/error` messaging.
+
+### Follow-up Fix (19.1b — Admin Portal Entry & Sub-Route Skeleton Alignment)
+- **Root Cause:** `src/app/dashboard/layout.tsx` was an `async` Server Component calling `await auth()`, which caused Next.js to display root `src/app/loading.tsx` (AppShell 3-card list) while `DashboardLayout` suspended before `dashboard/loading.tsx`, and the 6 admin sub-routes lacked their own non-hero `loading.tsx` files (so they flashed the Overview hero+cards skeleton before switching to table skeletons).
+- **Implemented:**
+  - Added `DashboardPortalSkeleton()` (burgundy header + desktop `w-64` sidebar + hero overview skeleton) in `src/components/Skeletons.tsx` and refactored `src/app/dashboard/layout.tsx` to wrap `async DashboardGuard` inside synchronous `<Suspense fallback={<DashboardPortalSkeleton />}>`.
+  - Added non-hero `loading.tsx` (`<DashboardSkeleton showHero={false} />`) to `src/app/dashboard/{kanji,levels,dokkai,vocab-exam,questions,applications}/loading.tsx` and added `src/app/profile/apply-sensei/loading.tsx`.
+  - Verified with `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .` (`1094 nodes, 2274 edges`), `npx next build --webpack` (`21/21` static pages), and Playwright `PLAYWRIGHT_TASK_19_1_PASSED { desktopRoutes: 15, mobileRoutes: 8, overflow: 0 }`.
