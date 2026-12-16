@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, BookOpen, FileQuestion, FileText, Languages, Layers, LayoutDashboard, Menu, Moon, ShieldCheck, Sun, UserCheck, X } from "lucide-react";
+import { ArrowLeft, BookOpen, DatabaseBackup, FileQuestion, FileText, Languages, Layers, LayoutDashboard, Menu, Moon, ShieldCheck, Sun, UserCheck, X } from "lucide-react";
 import { useTheme } from "@/components/ThemeProvider";
 
 interface Props {
@@ -24,7 +24,12 @@ export function DashboardSidebar({ role, userName, children }: Props) {
     { href: "/dashboard/dokkai", label: "Latihan Dokkai", icon: FileText, exact: false },
     { href: "/dashboard/vocab-exam", label: "Kosakata Kontekstual", icon: Languages, exact: false },
     { href: "/dashboard/questions", label: "Bank Soal Kustom", icon: FileQuestion, exact: false },
-    ...(role === "ADMIN" ? [{ href: "/dashboard/applications", label: "Verifikasi Sensei", icon: UserCheck, exact: false }] : []),
+    ...(role === "ADMIN"
+      ? [
+          { href: "/dashboard/applications", label: "Verifikasi Sensei", icon: UserCheck, exact: false },
+          { href: "/dashboard/backup", label: "Backup Data", icon: DatabaseBackup, exact: false },
+        ]
+      : []),
   ];
 
   const isActive = (href: string, exact: boolean) => (exact ? pathname === href : pathname.startsWith(href));
