@@ -1295,3 +1295,18 @@
   - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1039 nodes, 2163 edges, 92 communities`).
   - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
   - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH3A_PASSED { sub25Count: 10, sub26Count: 10, sub28Count: 10, sub30Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
+
+### User Approval (18.9 — Batch 3b: N3 Sub-Levels 31–37)
+- User instructed: **"lanjut kelarin semua bagian n3"** (complete remaining Sub-Levels 31–37 using `flash` subagent workers under full Opsi A rules).
+
+### Implementation & Completion Report (18.9 — Batch 3b: N3 Sub-Levels 31–37 & Full N3 Completion)
+- **Non-Destructive Bilingual Injection (`67` Kanji across Sub-Levels 31–37 via `flash` workers):**
+  - Updated all **67** kanji (`keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`) and patched all **56** existing `Vocab` records (`mnemonic_id`, empty `meanings_id`, missing/erroneous `furigana` such as `煙` `{臭|くさ}い` -> `{臭|にお}い`, Indonesian `id` translations on existing examples, plus fixed 7 flagged `meanings_id` glosses: `束::束`, `暮::暮れ`, `煙::禁煙`, `眠::居眠り`, `盗::強盗`, `偶::偶`, `偶::偶然`) without overwriting any `audioUrl`.
+  - Inserted **616** new common/JLPT-appropriate `Vocab` entries with bilingual `meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`, and `2` `{ ja, furigana, en, id }` examples each.
+  - Verified **Batch 3b** totals: `67` kanji, `672` total vocabs (`0` `< 10`), `1,343` examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/variant readings (`16` kanji retain only unforced archaic/variant readings).
+  - Verified **Full N3 Totals (Sub-Levels 1–37)** in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json): **`367` kanji, `3,755` total vocabs (`0` kanji `< 10` vocabs), `7,506` bilingual examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/variant readings**.
+- **Checks Executed & Results:**
+  - `validate-sub-output.ts` (`sub31`..`sub37`): `7/7` passed (`exit 0`).
+  - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1041 nodes, 2166 edges, 76 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH3B_PASSED { sub31Count: 10, sub33Count: 10, sub35Count: 10, sub37Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
