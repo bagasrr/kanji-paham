@@ -143,3 +143,4 @@
 ## Phase 19: UI Polish & Skeletons
 
 - [x] 19.1 Align all page skeletons (`loading.tsx` + client-side loading states) with rendered page layouts (`src/components/Skeletons.tsx`, updated all 7 existing `loading.tsx`, added 12 missing `loading.tsx`, replaced client spinners/`Memuat...` text in quiz & dashboard tables, and replaced dev-facing copy on `/auth/error` with user-friendly messaging).
+- [x] 19.2 Make Kanji CSV commit import asynchronous in `/dashboard/kanji` (`KanjiCsvModal` closes immediately on submit and triggers background commit) with live async import status banner directly above the Kanji table head.

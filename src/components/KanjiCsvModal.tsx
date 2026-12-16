@@ -5,9 +5,17 @@ import { CheckCircle2, Copy, Download, FileSpreadsheet, Loader2, ShieldCheck, Up
 import { buildKanjiEnrichmentPrompt, type KanjiCsvPreviewItem } from "@/lib/kanji-csv";
 import { useToast } from "@/components/Toast";
 
+export interface AsyncCsvImportPayload {
+  csvText: string;
+  fileName: string;
+  totalTarget: number;
+}
+
 interface Props {
   initialTab: "export" | "import";
   initialLevel: string;
+  isImporting?: boolean;
+  onStartAsyncImport?: (payload: AsyncCsvImportPayload) => void;
   onClose: () => void;
   onImported: () => void;
 }
@@ -54,7 +62,14 @@ function buildExportQuery(
   return sp;
 }
 
-export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }: Props) {
+export function KanjiCsvModal({
+  initialTab,
+  initialLevel,
+  isImporting = false,
+  onStartAsyncImport,
+  onClose,
+  onImported,
+}: Props) {
   const { showToast } = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -147,7 +162,7 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
       });
       const data = await parseJsonSafe(res);
       if (!res.ok) {
-        showToast(data.error || `Gagal membaca file CSV (HTTP ${res.status}).`, "error");
+        showToast(data.error || "Gagal membaca file CSV. Pastikan format file valid.", "error");
         return;
       }
       setPreview(data);
@@ -159,7 +174,17 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
   }
 
   async function handleCommitImport() {
-    if (!csvText || !preview?.summary) return;
+    if (!csvText || !preview?.summary || isImporting) return;
+    if (onStartAsyncImport) {
+      onStartAsyncImport({
+        csvText,
+        fileName: fileName || "kanji-import.csv",
+        totalTarget: preview.summary.kanjiCreated + preview.summary.kanjiUpdated,
+      });
+      onClose();
+      return;
+    }
+
     setBusy("commit");
     try {
       const res = await fetch("/api/admin/kanji/import", {
@@ -169,7 +194,7 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
       });
       const data = await parseJsonSafe(res);
       if (!res.ok) {
-        showToast(data.error || `Gagal mengimpor CSV (HTTP ${res.status}).`, "error");
+        showToast(data.error || "Gagal mengimpor CSV. Silakan coba lagi.", "error");
         return;
       }
       const s = data.summary;
@@ -479,9 +504,14 @@ export function KanjiCsvModal({ initialTab, initialLevel, onClose, onImported }:
                     >
                       Tutup
                     </button>
+                    {isImporting && (
+                      <span className="text-[11px] font-medium text-amber-700 dark:text-amber-300">
+                        Proses import sebelumnya masih berjalan...
+                      </span>
+                    )}
                     <button
                       type="button"
-                      disabled={busy !== null || !hasApplicableChanges}
+                      disabled={busy !== null || isImporting || !hasApplicableChanges}
                       onClick={handleCommitImport}
                       className="px-4 py-2 rounded-xl bg-[#800020] hover:bg-[#660019] text-white text-xs font-semibold flex items-center gap-1.5 disabled:opacity-45 cursor-pointer"
                     >

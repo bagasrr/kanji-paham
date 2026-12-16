@@ -1367,3 +1367,22 @@
   - Added `DashboardPortalSkeleton()` (burgundy header + desktop `w-64` sidebar + hero overview skeleton) in `src/components/Skeletons.tsx` and refactored `src/app/dashboard/layout.tsx` to wrap `async DashboardGuard` inside synchronous `<Suspense fallback={<DashboardPortalSkeleton />}>`.
   - Added non-hero `loading.tsx` (`<DashboardSkeleton showHero={false} />`) to `src/app/dashboard/{kanji,levels,dokkai,vocab-exam,questions,applications}/loading.tsx` and added `src/app/profile/apply-sensei/loading.tsx`.
   - Verified with `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .` (`1094 nodes, 2274 edges`), `npx next build --webpack` (`21/21` static pages), and Playwright `PLAYWRIGHT_TASK_19_1_PASSED { desktopRoutes: 15, mobileRoutes: 8, overflow: 0 }`.
+
+---
+
+## 2026-12-16 — Task 19.2: Async Kanji CSV Import & Status Banner Above Table Head
+- **Request:** Make Kanji CSV commit import asynchronous so the modal closes immediately without blocking the user, and display live async import status above the Kanji table head in `/dashboard/kanji`.
+- **Plan:** Lift the `mode: "commit"` fetch to `src/app/dashboard/kanji/page.tsx` via `onStartAsyncImport` callback, close `KanjiCsvModal` immediately on submit, render an inline status banner (`running` / `done` / `error` with dismiss button and auto-refresh on completion) directly above the table container in `/dashboard/kanji`, and remove technical `HTTP ...` wording from modal error toasts.
+### Implementation & Completion Report (19.2)
+- **Implemented:**
+  - Exported `AsyncCsvImportPayload` and added `isImporting` + `onStartAsyncImport` props to `src/components/KanjiCsvModal.tsx` so clicking `"Terapkan Merge"` immediately hands off `{ csvText, fileName, totalTarget }` to `AdminKanjiPage` and closes the modal box without waiting for `mode: "commit"`.
+  - Replaced `HTTP ${res.status}` strings in `KanjiCsvModal.tsx` with user-friendly Indonesian messages, and disabled starting an overlapping merge while an async import is already running.
+  - Added `csvImportStatus` (`running` | `done` | `error`), `handleStartAsyncCsvImport`, and the live status banner (`data-testid="csv-import-status-banner"`, `role="status"`) directly above the Kanji `<table>` wrapper in `src/app/dashboard/kanji/page.tsx`, auto-refreshing `fetchKanjis()` and showing toast notifications upon completion or failure.
+- **Files Modified:**
+  - `src/components/KanjiCsvModal.tsx`
+  - `src/app/dashboard/kanji/page.tsx`
+  - `docs/task.md`, `log.md`, `graphify-out/*`
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1097 nodes, 2281 edges, 75 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`http://localhost:3100`, mobile `390×844` & desktop `1280×800`): `PLAYWRIGHT_OK` (`0` console/page/5xx errors, `0` horizontal overflow on `/dashboard/kanji` redirect, `/learn`, `/auth/login`).

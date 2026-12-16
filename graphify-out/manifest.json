@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "log.md": {
-    "mtime": 1797419579.50194,
-    "seen": 1797420387.6447308,
-    "ast_hash": "4d7f0e2e3454f856a74a2128bba1ce46",
+    "mtime": 1797420738.8373935,
+    "seen": 1797420901.403154,
+    "ast_hash": "d1ea0835dc680a34a54a73c216dc15a2",
     "semantic_hash": ""
   },
   "src/data/ATTRIBUTION.md": {
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "src/app/dashboard/kanji/page.tsx": {
-    "mtime": 1797419326.0981345,
-    "seen": 1797419385.054625,
-    "ast_hash": "cc619dcf534afe88b26077537b1d943a",
+    "mtime": 1797420796.941007,
+    "seen": 1797420901.400177,
+    "ast_hash": "f85e7cd12ed2a6017753805105e9256a",
     "semantic_hash": ""
   },
   "src/components/AppShell.tsx": {
@@ -840,9 +840,9 @@
     "semantic_hash": ""
   },
   "src/components/KanjiCsvModal.tsx": {
-    "mtime": 1796044340.7292078,
-    "seen": 1796044939.909298,
-    "ast_hash": "24857699fc9b86362d63818c696a359e",
+    "mtime": 1797420786.738936,
+    "seen": 1797420901.401972,
+    "ast_hash": "e749ce24fab23e891ca0be5744889a6f",
     "semantic_hash": ""
   },
   "src/lib/kanji-csv.ts": {

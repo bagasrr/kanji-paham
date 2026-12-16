@@ -1,10 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowRightLeft, Download, Edit3, Plus, Search, Trash2, Upload, X } from "lucide-react";
+import { ArrowRightLeft, CheckCircle2, Download, Edit3, Loader2, Plus, Search, Trash2, Upload, X, XCircle } from "lucide-react";
 import { AdminKanjiVocabTab, type AdminVocabRow } from "@/components/AdminKanjiVocabTab";
 import { AdminPagination, useAdminUrlPagination } from "@/components/AdminPagination";
-import { KanjiCsvModal } from "@/components/KanjiCsvModal";
+import { KanjiCsvModal, type AsyncCsvImportPayload } from "@/components/KanjiCsvModal";
 import { DashboardTableRowsSkeleton } from "@/components/Skeletons";
 import { useToast } from "@/components/Toast";
 
@@ -131,6 +131,12 @@ export default function AdminKanjiPage() {
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [csvModalTab, setCsvModalTab] = useState<"export" | "import" | null>(null);
+  const [csvImportStatus, setCsvImportStatus] = useState<{
+    state: "running" | "done" | "error";
+    fileName: string;
+    totalTarget: number;
+    message: string;
+  } | null>(null);
 
   useEffect(() => {
     async function loadLevels() {
@@ -186,6 +192,49 @@ export default function AdminKanjiPage() {
     }
     setLoading(false);
   }, [levelFilter, subLevelFilter, query, page, limit]);
+
+  const handleStartAsyncCsvImport = useCallback(
+    async ({ csvText, fileName, totalTarget }: AsyncCsvImportPayload) => {
+      setCsvImportStatus({
+        state: "running",
+        fileName,
+        totalTarget,
+        message: `Memproses import ${totalTarget} kanji di latar belakang...`,
+      });
+      try {
+        const res = await fetch("/api/admin/kanji/import", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ csvText, mode: "commit" }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+          summary?: {
+            kanjiUpdated?: number;
+            kanjiCreated?: number;
+            vocabsAdded?: number;
+            examplesAdded?: number;
+          };
+        };
+        if (!res.ok) {
+          const errMsg = data.error || "Gagal memproses import CSV.";
+          setCsvImportStatus({ state: "error", fileName, totalTarget, message: errMsg });
+          showToast(errMsg, "error");
+          return;
+        }
+        const s = data.summary;
+        const doneMsg = `Import selesai: ${s?.kanjiUpdated ?? 0} diupdate, ${s?.kanjiCreated ?? 0} kanji baru, +${s?.vocabsAdded ?? 0} kosakata, +${s?.examplesAdded ?? 0} kalimat.`;
+        setCsvImportStatus({ state: "done", fileName, totalTarget, message: doneMsg });
+        showToast(doneMsg, "success");
+        void fetchKanjis();
+      } catch {
+        const errMsg = "Terjadi kesalahan jaringan saat mengimpor CSV.";
+        setCsvImportStatus({ state: "error", fileName, totalTarget, message: errMsg });
+        showToast(errMsg, "error");
+      }
+    },
+    [fetchKanjis, showToast]
+  );
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -470,6 +519,44 @@ export default function AdminKanjiPage() {
               {bulkMoving ? "Memindahkan..." : "Pindahkan"}
             </button>
           </div>
+        </div>
+      )}
+
+      {/* Async CSV Import Status Banner (directly above table head) */}
+      {csvImportStatus && (
+        <div
+          role="status"
+          aria-live="polite"
+          data-testid="csv-import-status-banner"
+          className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl border text-xs ${
+            csvImportStatus.state === "running"
+              ? "bg-amber-50/90 dark:bg-amber-950/30 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-200"
+              : csvImportStatus.state === "done"
+                ? "bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200"
+                : "bg-red-50/90 dark:bg-red-950/30 border-red-300 dark:border-red-800 text-red-900 dark:text-red-200"
+          }`}
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            {csvImportStatus.state === "running" && <Loader2 size={16} className="animate-spin shrink-0" />}
+            {csvImportStatus.state === "done" && <CheckCircle2 size={16} className="shrink-0" />}
+            {csvImportStatus.state === "error" && <XCircle size={16} className="shrink-0" />}
+            <div className="min-w-0">
+              <p className="font-semibold truncate">
+                Import CSV: {csvImportStatus.fileName}
+              </p>
+              <p className="opacity-90">{csvImportStatus.message}</p>
+            </div>
+          </div>
+          {csvImportStatus.state !== "running" && (
+            <button
+              type="button"
+              onClick={() => setCsvImportStatus(null)}
+              aria-label="Tutup status import"
+              className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
       )}
 
@@ -858,6 +945,8 @@ export default function AdminKanjiPage() {
         <KanjiCsvModal
           initialTab={csvModalTab}
           initialLevel={levelFilter}
+          isImporting={csvImportStatus?.state === "running"}
+          onStartAsyncImport={handleStartAsyncCsvImport}
           onClose={() => setCsvModalTab(null)}
           onImported={() => void fetchKanjis()}
         />
