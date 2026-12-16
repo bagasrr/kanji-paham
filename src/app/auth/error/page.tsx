@@ -13,13 +13,13 @@ function AuthErrorContent() {
   let errorMessage = 'Terjadi kesalahan yang tidak terduga saat autentikasi.'
 
   if (error === 'Configuration') {
-    errorMessage = 'Terdapat masalah pada konfigurasi server autentikasi (Google Client ID/Secret belum disetting ATAU Database PostgreSQL sedang mati / tidak dapat diakses).'
+    errorMessage = 'Sistem masuk sedang mengalami gangguan sementara. Silakan coba beberapa saat lagi.'
   } else if (error === 'AccessDenied') {
     errorMessage = 'Akses ditolak. Anda tidak memiliki izin untuk masuk.'
   } else if (error === 'Verification') {
-    errorMessage = 'Token verifikasi telah kedaluwarsa atau sudah digunakan.'
+    errorMessage = 'Tautan verifikasi sudah kedaluwarsa atau pernah digunakan.'
   } else if (error === 'OAuthSignin' || error === 'OAuthCallback' || error === 'OAuthCreateAccount' || error === 'EmailCreateAccount' || error === 'Callback' || error === 'OAuthAccountNotLinked' || error === 'EmailSignin' || error === 'CredentialsSignin') {
-    errorMessage = `Gagal masuk (${error}). Silakan coba lagi.`
+    errorMessage = 'Gagal masuk ke akun Anda. Silakan periksa kembali data Anda atau coba lagi.'
   }
 
   return (

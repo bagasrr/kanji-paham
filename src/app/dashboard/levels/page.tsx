@@ -380,8 +380,16 @@ export default function AdminLevelsPage() {
 
       {/* SubLevels List */}
       {loading ? (
-        <div className="bg-surface rounded-2xl border border-border-color p-8 text-center text-sm text-text-muted">
-          Memuat data Level &amp; Sub-Level...
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 animate-pulse">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="bg-surface rounded-2xl border border-border-color p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="h-5 w-36 rounded bg-card-muted/70" />
+                <div className="h-6 w-16 rounded-full bg-card-muted/50" />
+              </div>
+              <div className="h-4 w-48 rounded bg-card-muted/40" />
+            </div>
+          ))}
         </div>
       ) : !activeLevel || activeLevel.subLevels.length === 0 ? (
         <div className="bg-surface rounded-2xl border border-dashed border-border-color p-8 text-center text-sm text-text-muted">

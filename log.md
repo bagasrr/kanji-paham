@@ -1229,3 +1229,160 @@
   - `npm run lint && npx next typegen && npx tsc --noEmit` — passed (exit 0).
   - `npx next build --webpack && rm -rf .next/cache/fetch-cache` — passed (exit 0; `21/21` static pages).
   - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`) — `PLAYWRIGHT_N3_SUB16_PASSED { koeCount: 10, haCount: 10, mobileOverflow: 0 }`: confirmed all 10 kanji on `/learn/3/16`, 10 vocab items + lazy-fetched bilingual `Tip:` and example sentences switching `ID` <-> `EN` on `/learn/3/16/声` and `/learn/3/16/葉`, `0` console/page/5xx errors, and `0` mobile overflow.
+
+---
+
+## 2026-12-14 — Proposed Plan 18.9: Full Bilingual Enrichment for All Remaining N3 Sub-Levels (1–37, excluding completed 16)
+
+### Findings (Live N3 Audit — `367` Kanji across `37` Sub-Levels)
+- Completed: Sub-Level 16 (`10` kanji, `100` vocabs, `200` examples).
+- Remaining across `36` sub-levels (`357` kanji):
+  - `357` kanji missing `keyword_id` & `mnemonic_id` (and `soundHooks[].hook_id`).
+  - `55` kanji have `0` vocab; `355` total kanji currently have `< 10` vocab.
+  - `786` existing `Vocab` items missing `mnemonic_id`; `11` missing `meanings_id`.
+  - `1,568` existing `Vocab.examples` missing `id` translation; `229` missing `furigana`.
+  - `2,787` new `Vocab` items + ~`5,574` new `{ ja, furigana, en, id }` example sentences needed to reach `>= 10` authentic JLPT vocabs (covering genuine On/Kun readings) and `2` examples/vocab across all 367 N3 kanji.
+
+### Proposed Execution Plan
+1. Apply exact Opsi A rules non-destructively (preserve existing filled fields, `tatoebaId`, and any `audioUrl`; use `scripts/jaisho-vocab.ndjson` as lexical anchor so all added words/readings are authentic Japanese).
+2. Execute via parallel subagent workers + deterministic schema validator (checking non-empty `EN`/`ID`, `{漢字|よみ}` furigana tags, `<= 2` examples per vocab, and authentic On/Kun reading coverage) either across 3 reviewable batches (`Sub 1–12`, `Sub 13–24` excluding 16, `Sub 25–37`) or end-to-end across all 36 remaining sub-levels, writing each verified batch into Supabase PostgreSQL and `src/data/kanji/n3.json`.
+3. Verify via `computeMissingReadings()` / `isKanjiRecordIncomplete()` audit, `npm run lint`, `npx next typegen && npx tsc --noEmit`, `npx next build --webpack`, Playwright UI spot-check across N3 sub-levels, `graphify update .`, `docs/task.md`, and `log.md`.
+
+### Questions for User Confirmation
+- Confirm execution pacing:
+  - **(1) Bertahap 3 Batch (Recommended):** Kerjakan & inject **Batch 1 (N3 Bagian 1–12)** → **Batch 2 (N3 Bagian 13–24)** → **Batch 3 (N3 Bagian 25–37)** agar tiap batch cepat tervalidasi dan mudah dicek, atau
+  - **(2) Langsung Penuh 1 Kali Jalan (`run_workflow` / parallel workers):** Kerjakan seluruh 36 sublevel sekaligus dalam satu alur sebelum laporan akhir.
+
+
+### User Approval (18.9 — Batch 1)
+- User approved **Opsi 1** ("opsi 1 jalan"): execute in 3 batches starting with **Batch 1 (N3 Bagian 1–12)** under full Opsi A rules.
+
+### Implementation & Completion Report (18.9 — Batch 1: N3 Sub-Levels 1–12)
+- **Non-Destructive Bilingual Injection (`120` Kanji across Sub-Levels 1–12):**
+  - Updated all **120** kanji (`keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`) and patched all **403** existing `Vocab` records (`mnemonic_id`, empty `meanings_id`, broken/missing `furigana`, Indonesian `id` translations on existing examples, plus corrected 3 off-sense homophone `meanings_id` glosses on `局`, `職`, and `能力`) without overwriting any `audioUrl`.
+  - Inserted **858** new common/JLPT-appropriate `Vocab` entries with bilingual `meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`, and `2` `{ ja, furigana, en, id }` examples each.
+  - Verified Sub 1–12 totals in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json): `120` kanji, `1,261` total vocabs (`0` kanji `< 10` vocabs), `2,518` examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/non-modern KUN/Kanbun readings (`47` kanji retain only unforced archaic/variant readings in `computeMissingReadings`).
+- **Checks Executed & Results:**
+  - `validate-sub-output.ts` (`sub01`..`sub12`): `12/12` passed (`exit 0`).
+  - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1035 nodes, 2157 edges, 87 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH1_PASSED { sub1Count: 10, sub6Count: 11, sub8Count: 10, sub12Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
+
+### User Approval (18.9 — Batch 2)
+- User instructed: **"lanjut batch 2"** (N3 Bagian 13–24, excluding already-completed Bagian 16).
+
+### Implementation & Completion Report (18.9 — Batch 2: N3 Sub-Levels 13–24, excluding 16)
+- **Non-Destructive Bilingual Injection (`110` Kanji across Sub-Levels 13–24, skip 16):**
+  - Updated all **110** kanji (`keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`) and patched all **219** existing `Vocab` records (`mnemonic_id`, empty `meanings_id`, missing/broken `#digits` `furigana`, Indonesian `id` translations on existing examples, plus fixed 12 flagged off-sense/typo `meanings_id` entries: `収める`, `神`, `設備`, `番`, `命`, `段`, `殺す`, `飛行`, `登山`, `逮捕`, `愛`, `他`) without overwriting any `audioUrl`.
+  - Inserted **897** new common/JLPT-appropriate `Vocab` entries with bilingual `meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`, and `2` `{ ja, furigana, en, id }` examples each.
+  - Verified Batch 2 totals in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json): `110` kanji, `1,116` total vocabs (`0` kanji `< 10` vocabs), `2,232` examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/variant readings (`37` kanji retain only unforced archaic/variant readings in `computeMissingReadings`).
+- **Checks Executed & Results:**
+  - `validate-sub-output.ts` (`sub13`..`sub24` skip 16): `11/11` passed (`exit 0`).
+  - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1037 nodes, 2160 edges, 76 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH2_PASSED { sub14Count: 10, sub18Count: 10, sub20Count: 10, sub24Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
+
+### User Approval (18.9 — Batch 3a: N3 Sub-Levels 25–30)
+- User instructed: **"langsung pakai flash dan dipecah jadi bagian 25-30 dulu"** (run Batch 3a covering Sub-Levels 25–30 using `flash` subagent workers under full Opsi A rules).
+
+### Implementation & Completion Report (18.9 — Batch 3a: N3 Sub-Levels 25–30)
+- **Non-Destructive Bilingual Injection (`60` Kanji across Sub-Levels 25–30 via `flash` workers):**
+  - Updated all **60** kanji (`keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`) and patched all **108** existing `Vocab` records (`mnemonic_id`, missing/broken `furigana`, Indonesian `id` translations on existing examples, plus fixed 2 flagged `meanings_id` glosses: `背::背` -> `"tinggi badan", "perawakan", "punggung"` and `頼::頼る` -> `"mengandalkan", "bergantung pada", "mempercayakan kepada"`) without overwriting any `audioUrl`.
+  - Inserted **498** new common/JLPT-appropriate `Vocab` entries with bilingual `meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`, and `2` `{ ja, furigana, en, id }` examples each (fixed 2 unbracketed kanji items caught by strict furigana check on `冷/冷やす` & `老/海老`).
+  - Verified Batch 3a totals in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json): `60` kanji, `606` total vocabs (`0` kanji `< 10` vocabs), `1,213` examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/variant readings (`20` kanji retain only unforced archaic/variant readings in `computeMissingReadings`).
+- **Checks Executed & Results:**
+  - `validate-sub-output.ts` (`sub25`..`sub30`) + furigana integrity check: `6/6` passed (`exit 0`, `0` remaining issues).
+  - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1039 nodes, 2163 edges, 92 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH3A_PASSED { sub25Count: 10, sub26Count: 10, sub28Count: 10, sub30Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
+
+### User Approval (18.9 — Batch 3b: N3 Sub-Levels 31–37)
+- User instructed: **"lanjut kelarin semua bagian n3"** (complete remaining Sub-Levels 31–37 using `flash` subagent workers under full Opsi A rules).
+
+### Implementation & Completion Report (18.9 — Batch 3b: N3 Sub-Levels 31–37 & Full N3 Completion)
+- **Non-Destructive Bilingual Injection (`67` Kanji across Sub-Levels 31–37 via `flash` workers):**
+  - Updated all **67** kanji (`keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`) and patched all **56** existing `Vocab` records (`mnemonic_id`, empty `meanings_id`, missing/erroneous `furigana` such as `煙` `{臭|くさ}い` -> `{臭|にお}い`, Indonesian `id` translations on existing examples, plus fixed 7 flagged `meanings_id` glosses: `束::束`, `暮::暮れ`, `煙::禁煙`, `眠::居眠り`, `盗::強盗`, `偶::偶`, `偶::偶然`) without overwriting any `audioUrl`.
+  - Inserted **616** new common/JLPT-appropriate `Vocab` entries with bilingual `meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`, and `2` `{ ja, furigana, en, id }` examples each.
+  - Verified **Batch 3b** totals: `67` kanji, `672` total vocabs (`0` `< 10`), `1,343` examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/variant readings (`16` kanji retain only unforced archaic/variant readings).
+  - Verified **Full N3 Totals (Sub-Levels 1–37)** in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json): **`367` kanji, `3,755` total vocabs (`0` kanji `< 10` vocabs), `7,506` bilingual examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/variant readings**.
+- **Checks Executed & Results:**
+  - `validate-sub-output.ts` (`sub31`..`sub37`): `7/7` passed (`exit 0`).
+  - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1041 nodes, 2166 edges, 76 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH3B_PASSED { sub31Count: 10, sub33Count: 10, sub35Count: 10, sub37Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
+
+---
+
+## 2026-12-16 — Proposed Plan 19.1: Align Page Skeletons (`loading.tsx` & Client Loading States) With Rendered UI
+
+### Audit Findings
+1. **Existing `loading.tsx` Mismatches:**
+   - `src/app/learn/[level]/[subLevel]/loading.tsx`: Renders a 1-column horizontal list (`space-y-6 max-w-2xl`) and omits the header progress bar & floating quiz FAB, whereas `page.tsx` renders a `grid-cols-2 md:grid-cols-3 lg:grid-cols-4` grid of vertical Kanji tiles + sticky header progress bar + bottom-right FAB.
+   - `src/app/quiz/vocab/loading.tsx`: Uses `max-w-2xl` and 1 generic card with 3 bars, whereas `VocabExamPractice.tsx` renders `max-w-3xl` + icon header + 3 separate mode cards (`rounded-2xl p-5`) with right-side circular chevrons.
+   - `src/app/learn/radicals/loading.tsx`: Uses `grid-cols-3 sm:grid-cols-5` (`h-24`) and omits the stroke-count filter chip row, whereas `RadicalsBrowser.tsx` uses `grid-cols-2 sm:grid-cols-3 md:grid-cols-4` (`p-4`) + stroke filter chips.
+   - `src/app/quiz/dokkai/loading.tsx`: Missing the `summary + Per page: [10][20][30][50]` row and card footer line.
+   - `src/app/learn/[level]/loading.tsx`: Minor shape/width mismatch (`max-w-2xl` wrapper on back pill, `rounded-2xl` badge instead of `rounded-full` circle).
+   - `src/app/profile/loading.tsx`: Already close; minor polish (2nd action button / weak-kanji section hint).
+   - `src/app/loading.tsx`: Acts as fallback for all routes without `loading.tsx`, causing mismatched `max-w-2xl` list-card skeletons on `/learn`, `/quiz`, `/kana`, `/info`, detail pages, and `/dashboard/**`.
+2. **Routes Missing Dedicated `loading.tsx` (and Client Fetch Spinners/Text):**
+   - Learning routes: `/learn`, `/learn/[level]/[subLevel]/[character]`, `/learn/[level]/[subLevel]/quiz` (also shows `"Memuat data kanji..."` text on mount), `/learn/radicals/[radical]`, `/learn/radicals/[radical]/[character]`.
+   - Quiz routes: `/quiz`, `/quiz/dokkai/[slug]`, `/quiz/vocab/[mode]` (`VocabExamSession.tsx` shows spinner), `/quiz/jlpt/[level]` (`JlptQuizSession.tsx` shows spinner).
+   - General & Admin routes: `/kana`, `/info`, `/dashboard` (+ `/dashboard/*` subroutes where `applications`, `dokkai`, `kanji`, `levels`, `questions`, `vocab-exam` show `"Memuat..."` text).
+
+### Proposed Implementation Plan
+1. Extract shared/reusable skeleton primitives (e.g. `KanjiDetailSkeleton`, `QuizSessionSkeleton`, `DashboardTableSkeleton`) in `src/components/Skeletons.tsx` (following Ponytail DRY rule — zero duplicate card/header blocks across `/learn/*/[character]` and `/learn/radicals/*/[character]`, or across `/quiz/vocab/[mode]` and `/quiz/jlpt/[level]`).
+2. Fix all mismatched existing `loading.tsx` files (`[subLevel]`, `quiz/vocab`, `learn/radicals`, `quiz/dokkai`, `learn/[level]`, `profile`, `app/loading.tsx`).
+3. Add dedicated `loading.tsx` files matching exact rendered layout for `/learn`, `/learn/[level]/[subLevel]/[character]`, `/learn/[level]/[subLevel]/quiz`, `/learn/radicals/[radical]`, `/learn/radicals/[radical]/[character]`, `/quiz`, `/quiz/dokkai/[slug]`, `/quiz/vocab/[mode]`, `/quiz/jlpt/[level]`, `/kana`, `/info`, and `/dashboard`.
+4. Replace plain `"Memuat..."` / spinner loading states inside client-fetched views (`[subLevel]/quiz/page.tsx`, `VocabExamSession.tsx`, `JlptQuizSession.tsx`, and `/dashboard/*` pages) with matching skeletons so there is no jarring layout jump between `loading.tsx` and client fetch.
+5. Verify with `npm run lint`, `npx next typegen && npx tsc --noEmit`, `npx next build --webpack`, Playwright visual/DOM bounding-box comparison (capturing & checking mobile `390×844` & desktop `1280×800`), `graphify update .`, `docs/task.md`, and `log.md`.
+
+### Question for User Confirmation
+- Confirm whether to update **both** Next.js `loading.tsx` route skeletons **and** the client-side fetch states (`[subLevel]/quiz`, `VocabExamSession`, `JlptQuizSession`, `/dashboard/*` tables), or `loading.tsx` only.
+
+### User Approval (19.1)
+- User approved all proposed items (both Next.js `loading.tsx` skeletons and client-side loading skeletons across quiz & dashboard views) and also requested replacing any dev-friendly / technical wording found on user-facing pages with user-friendly wording.
+
+### Implementation & Completion Report (19.1)
+- **Shared Skeleton Primitives ([src/components/Skeletons.tsx](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/components/Skeletons.tsx)):**
+  - Created DRY reusable `KanjiDetailSkeleton`, `SubLevelQuizSkeleton`, `QuizSessionSkeleton`, `DashboardSkeleton`, and `DashboardTableRowsSkeleton`.
+- **Updated Existing 7 `loading.tsx` Files to Match Rendered Layouts:**
+  - `src/app/learn/[level]/[subLevel]/loading.tsx`: Switched from 1-col horizontal list to sticky header + progress bar + `grid-cols-2 md:grid-cols-3 lg:grid-cols-4` vertical Kanji cards + Quiz FAB placeholder.
+  - `src/app/quiz/vocab/loading.tsx`: Switched to `max-w-3xl`, icon header, and 3 separate mode cards (`rounded-2xl p-5`) with circular chevrons.
+  - `src/app/learn/radicals/loading.tsx`: Added stroke-count filter chips row and updated grid to `grid-cols-2 sm:grid-cols-3 md:grid-cols-4`.
+  - `src/app/quiz/dokkai/loading.tsx`: Added summary + `Per page` row and card footer divider.
+  - `src/app/learn/[level]/loading.tsx`, `src/app/profile/loading.tsx`, and `src/app/loading.tsx`: Aligned container widths, circular number badges, and button placeholders.
+- **Added 12 Missing `loading.tsx` Route Skeletons:**
+  - `src/app/learn/loading.tsx`, `src/app/learn/[level]/[subLevel]/[character]/loading.tsx`, `src/app/learn/[level]/[subLevel]/quiz/loading.tsx`, `src/app/learn/radicals/[radical]/loading.tsx`, `src/app/learn/radicals/[radical]/[character]/loading.tsx`, `src/app/quiz/loading.tsx`, `src/app/quiz/dokkai/[slug]/loading.tsx`, `src/app/quiz/vocab/[mode]/loading.tsx`, `src/app/quiz/jlpt/[level]/loading.tsx`, `src/app/kana/loading.tsx`, `src/app/info/loading.tsx`, and `src/app/dashboard/loading.tsx`.
+- **Client Loading Skeletons & User-Friendly Copy:**
+  - Replaced plain `"Memuat..."` text and spinners with layout-matched skeletons in `src/app/learn/[level]/[subLevel]/quiz/page.tsx`, `src/components/VocabExamSession.tsx`, `src/components/JlptQuizSession.tsx`, and `src/app/dashboard/{applications,dokkai,kanji,levels,questions,vocab-exam}/page.tsx`.
+  - Replaced dev-facing error details (`Google Client ID/Secret`, `Database PostgreSQL`, raw OAuth error code) on `src/app/auth/error/page.tsx` with user-friendly Indonesian copy.
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1077 nodes, 2235 edges, 80 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_TASK_19_1_PASSED { desktopRoutes: 15, mobileRoutes: 8, overflow: 0 }` — verified all routes render with `0` console/page/5xx errors, `0` overflow, and user-friendly `/auth/error` messaging.
+
+### Follow-up Fix (19.1b — Admin Portal Entry & Sub-Route Skeleton Alignment)
+- **Root Cause:** `src/app/dashboard/layout.tsx` was an `async` Server Component calling `await auth()`, which caused Next.js to display root `src/app/loading.tsx` (AppShell 3-card list) while `DashboardLayout` suspended before `dashboard/loading.tsx`, and the 6 admin sub-routes lacked their own non-hero `loading.tsx` files (so they flashed the Overview hero+cards skeleton before switching to table skeletons).
+- **Implemented:**
+  - Added `DashboardPortalSkeleton()` (burgundy header + desktop `w-64` sidebar + hero overview skeleton) in `src/components/Skeletons.tsx` and refactored `src/app/dashboard/layout.tsx` to wrap `async DashboardGuard` inside synchronous `<Suspense fallback={<DashboardPortalSkeleton />}>`.
+  - Added non-hero `loading.tsx` (`<DashboardSkeleton showHero={false} />`) to `src/app/dashboard/{kanji,levels,dokkai,vocab-exam,questions,applications}/loading.tsx` and added `src/app/profile/apply-sensei/loading.tsx`.
+  - Verified with `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .` (`1094 nodes, 2274 edges`), `npx next build --webpack` (`21/21` static pages), and Playwright `PLAYWRIGHT_TASK_19_1_PASSED { desktopRoutes: 15, mobileRoutes: 8, overflow: 0 }`.
+
+---
+
+## 2026-12-16 — Task 19.2: Async Kanji CSV Import & Status Banner Above Table Head
+- **Request:** Make Kanji CSV commit import asynchronous so the modal closes immediately without blocking the user, and display live async import status above the Kanji table head in `/dashboard/kanji`.
+- **Plan:** Lift the `mode: "commit"` fetch to `src/app/dashboard/kanji/page.tsx` via `onStartAsyncImport` callback, close `KanjiCsvModal` immediately on submit, render an inline status banner (`running` / `done` / `error` with dismiss button and auto-refresh on completion) directly above the table container in `/dashboard/kanji`, and remove technical `HTTP ...` wording from modal error toasts.
+### Implementation & Completion Report (19.2)
+- **Implemented:**
+  - Exported `AsyncCsvImportPayload` and added `isImporting` + `onStartAsyncImport` props to `src/components/KanjiCsvModal.tsx` so clicking `"Terapkan Merge"` immediately hands off `{ csvText, fileName, totalTarget }` to `AdminKanjiPage` and closes the modal box without waiting for `mode: "commit"`.
+  - Replaced `HTTP ${res.status}` strings in `KanjiCsvModal.tsx` with user-friendly Indonesian messages, and disabled starting an overlapping merge while an async import is already running.
+  - Added `csvImportStatus` (`running` | `done` | `error`), `handleStartAsyncCsvImport`, and the live status banner (`data-testid="csv-import-status-banner"`, `role="status"`) directly above the Kanji `<table>` wrapper in `src/app/dashboard/kanji/page.tsx`, auto-refreshing `fetchKanjis()` and showing toast notifications upon completion or failure.
+- **Files Modified:**
+  - `src/components/KanjiCsvModal.tsx`
+  - `src/app/dashboard/kanji/page.tsx`
+  - `docs/task.md`, `log.md`, `graphify-out/*`
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1097 nodes, 2281 edges, 75 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`http://localhost:3100`, mobile `390×844` & desktop `1280×800`): `PLAYWRIGHT_OK` (`0` console/page/5xx errors, `0` horizontal overflow on `/dashboard/kanji` redirect, `/learn`, `/auth/login`).
