@@ -137,4 +137,5 @@
 - [ ] 18.9 Full bilingual Kanji & Vocab enrichment for remaining N3 sub-levels (1–37, excluding completed 16):
   - [x] Batch 1 (Sub-Levels 1–12, `120` kanji, `1,261` total vocabs, `2,518` bilingual examples)
   - [x] Batch 2 (Sub-Levels 13–24, excluding 16; `110` kanji, `1,116` total vocabs, `2,232` bilingual examples)
-  - [ ] Batch 3 (Sub-Levels 25–37)
+  - [x] Batch 3a (Sub-Levels 25–30; `60` kanji, `606` total vocabs, `1,213` bilingual examples)
+  - [ ] Batch 3b (Sub-Levels 31–37)

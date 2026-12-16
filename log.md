@@ -1281,3 +1281,17 @@
   - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1037 nodes, 2160 edges, 76 communities`).
   - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
   - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH2_PASSED { sub14Count: 10, sub18Count: 10, sub20Count: 10, sub24Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
+
+### User Approval (18.9 — Batch 3a: N3 Sub-Levels 25–30)
+- User instructed: **"langsung pakai flash dan dipecah jadi bagian 25-30 dulu"** (run Batch 3a covering Sub-Levels 25–30 using `flash` subagent workers under full Opsi A rules).
+
+### Implementation & Completion Report (18.9 — Batch 3a: N3 Sub-Levels 25–30)
+- **Non-Destructive Bilingual Injection (`60` Kanji across Sub-Levels 25–30 via `flash` workers):**
+  - Updated all **60** kanji (`keyword_id`, `mnemonic_id`, `soundHooks[].hook_id`) and patched all **108** existing `Vocab` records (`mnemonic_id`, missing/broken `furigana`, Indonesian `id` translations on existing examples, plus fixed 2 flagged `meanings_id` glosses: `背::背` -> `"tinggi badan", "perawakan", "punggung"` and `頼::頼る` -> `"mengandalkan", "bergantung pada", "mempercayakan kepada"`) without overwriting any `audioUrl`.
+  - Inserted **498** new common/JLPT-appropriate `Vocab` entries with bilingual `meanings`/`meanings_id`, `mnemonic`/`mnemonic_id`, and `2` `{ ja, furigana, en, id }` examples each (fixed 2 unbracketed kanji items caught by strict furigana check on `冷/冷やす` & `老/海老`).
+  - Verified Batch 3a totals in PostgreSQL and synced [src/data/kanji/n3.json](file:///Users/bagasrr/Documents/code/web%20belajar%20kanji/src/data/kanji/n3.json): `60` kanji, `606` total vocabs (`0` kanji `< 10` vocabs), `1,213` examples (`0` missing `id`, `0` missing/malformed `furigana`), `0` incomplete records outside unforced archaic/variant readings (`20` kanji retain only unforced archaic/variant readings in `computeMissingReadings`).
+- **Checks Executed & Results:**
+  - `validate-sub-output.ts` (`sub25`..`sub30`) + furigana integrity check: `6/6` passed (`exit 0`, `0` remaining issues).
+  - `npm run lint && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1039 nodes, 2163 edges, 92 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
+  - Playwright (`msedge`, `http://localhost:3100`, desktop `1280×800` & mobile `390×844`): `PLAYWRIGHT_N3_BATCH3A_PASSED { sub25Count: 10, sub26Count: 10, sub28Count: 10, sub30Count: 10, mobileOverflow: 0 }` with `0` console/page/5xx errors.
