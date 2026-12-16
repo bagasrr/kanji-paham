@@ -144,3 +144,4 @@
 
 - [x] 19.1 Align all page skeletons (`loading.tsx` + client-side loading states) with rendered page layouts (`src/components/Skeletons.tsx`, updated all 7 existing `loading.tsx`, added 12 missing `loading.tsx`, replaced client spinners/`Memuat...` text in quiz & dashboard tables, and replaced dev-facing copy on `/auth/error` with user-friendly messaging).
 - [x] 19.2 Make Kanji CSV commit import asynchronous in `/dashboard/kanji` (`KanjiCsvModal` closes immediately on submit and triggers background commit) with live async import status banner directly above the Kanji table head.
+- [x] 19.3 Add `ADMIN`-only Backup Data & Voice center (`/dashboard/backup` + `/api/admin/backup/*`): full & scoped JSON database snapshots (excluding password hashes/OAuth/session tokens), Supabase Storage + DB audio manifest, and browser-side batched `.zip` voice downloader.

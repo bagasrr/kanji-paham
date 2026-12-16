@@ -35,11 +35,15 @@ export interface AudioIntegrationStatus {
   voices: readonly VoicePresetOption[]
 }
 
-function getSupabaseConfig() {
+export function getSupabaseStorageConfig() {
   const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, '')
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || ''
   const bucket = (process.env.SUPABASE_AUDIO_BUCKET || 'audio').trim() || 'audio'
   return { url, serviceKey, bucket }
+}
+
+function getSupabaseConfig() {
+  return getSupabaseStorageConfig()
 }
 
 function getElevenLabsConfig() {

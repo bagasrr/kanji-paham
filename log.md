@@ -1386,3 +1386,36 @@
   - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1097 nodes, 2281 edges, 75 communities`).
   - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `21/21` static pages).
   - Playwright (`http://localhost:3100`, mobile `390×844` & desktop `1280×800`): `PLAYWRIGHT_OK` (`0` console/page/5xx errors, `0` horizontal overflow on `/dashboard/kanji` redirect, `/learn`, `/auth/login`).
+
+---
+
+## 2026-12-16 — Task 19.3 (Proposal): Admin Data & Voice Backup (`/dashboard/backup`)
+- **Request:** Add a data backup feature to the Admin Panel so all database data—especially voice/audio files and Kanji—can be downloaded and backed up.
+- **Proposed Plan:**
+  1. **Access Control (`ADMIN`-only):** Guard all backup routes and the `/dashboard/backup` page with `requireStaff(true)` (plus sidebar visibility `role === "ADMIN"`) and strip `User.password`, `Account`, `Session`, and `VerificationToken` so no credentials/hashes/tokens are ever exported.
+  2. **API Endpoints:**
+     - `GET /api/admin/backup/summary` — returns live counts per table/category (`Level`, `SubLevel`, `Kanji`, `Vocab`, `Radical`, `DokkaiPassage`, `DokkaiQuestion`, `VocabExamQuestion`, `CustomQuestionBank`, `CustomQuestion`, `User`, `UserProgress`, `QuizAttempt`, `QuizAnswer`, `QuizResult`, `WeakKanji`, `TeacherApplication`) and total audio files.
+     - `GET /api/admin/backup/database?scope=all|kanji|exams|users` — streams/returns a clean JSON snapshot (`kanji-paham-backup-<scope>-<date>.json`) of the selected database tables.
+     - `GET /api/admin/backup/audio-manifest` — lists all voice files from Supabase Storage (`audio` bucket) plus all `audioUrl` references from DB tables (`Vocab`, `Vocab.examples`, `DokkaiPassage`, `VocabExamQuestion`, `CustomQuestion`).
+  3. **Admin UI (`/dashboard/backup` + `loading.tsx`):**
+     - Summary cards showing row counts & total voice files.
+     - One-click **Download Backup Database (JSON)** (Full DB, atau per-grup: Kanji & Vocab, Dokkai & Bank Soal, User & Progress).
+     - **Backup Voice / Audio:** Download `audio-manifest.json` + **Download Semua Voice (.zip)** langsung di browser (client-side fetch + native Store ZIP builder dengan progress bar, sehingga tidak terkena limit payload 4.5 MB / timeout Vercel Serverless).
+- **Status:** Awaiting user confirmation on scope & format before implementing.
+- **User Approval:** User approved JSON format for full/scoped database backup (for re-injection/migration to another DB) and `ADMIN`-only access (no Sensei access). Proceeding with implementation.
+### Implementation & Completion Report (19.3)
+- **Implemented:**
+  - Exported `getSupabaseStorageConfig()` in `src/lib/audio-storage.ts` and created `src/lib/backup.ts` (`getBackupSummary`, `exportDatabaseSnapshot`, `collectAudioManifest`) covering all 17 non-sensitive Prisma models (`Level`, `SubLevel`, `Kanji`, `Vocab`, `Radical`, `DokkaiPassage`, `DokkaiQuestion`, `VocabExamQuestion`, `CustomQuestionBank`, `CustomQuestion`, `User` without `password`, `UserProgress`, `QuizResult`, `QuizAttempt`, `QuizAnswer`, `WeakKanji`, `TeacherApplication`) and deduplicated voice URLs across DB tables + Supabase Storage `audio` bucket.
+  - Created dependency-free Store ZIP builder `src/lib/zip.ts` (`buildStoreZip`) to package MP3 voice files directly in the browser without hitting Vercel Serverless 4.5 MB / timeout limits.
+  - Added `ADMIN`-only API routes (`requireStaff(true)`): `GET /api/admin/backup/summary`, `GET /api/admin/backup/database?scope=all|kanji|exams|users`, and `GET /api/admin/backup/audio-manifest`.
+  - Added `/dashboard/backup` (`layout.tsx` `ADMIN` guard, `loading.tsx`, `page.tsx`) and `"Backup Data"` sidebar item in `src/components/DashboardSidebar.tsx` (`role === "ADMIN"`).
+- **Files Created / Modified:**
+  - `src/lib/audio-storage.ts`, `src/lib/backup.ts`, `src/lib/zip.ts`
+  - `src/app/api/admin/backup/{summary,database,audio-manifest}/route.ts`
+  - `src/app/dashboard/backup/{layout,loading,page}.tsx`, `src/components/DashboardSidebar.tsx`
+  - `docs/task.md`, `log.md`, `graphify-out/*`
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1138 nodes, 2377 edges, 98 communities`).
+  - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `22/22` static pages).
+  - Playwright & API guard checks (`http://localhost:3100`): `PLAYWRIGHT_BACKUP_OK` (`401` on all 3 unauthenticated `/api/admin/backup/*` endpoints, `/dashboard/backup` redirects to `/auth/login`, `0` console/page/5xx errors, `0` horizontal overflow on mobile `390×844` & desktop `1280×800`).
+  - `buildStoreZip` signature verification: `ZIP_BUILDER_OK bytes: 247`.
