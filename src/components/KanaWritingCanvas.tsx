@@ -355,20 +355,22 @@ export function KanaWritingCanvas({
         />
       </div>
 
-      {/* Stroke Counter */}
-      <div className="flex flex-col items-center gap-1.5 text-center">
-        <span
-          className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${
-            countMatches
-              ? 'bg-success/15 text-success border-success/30'
-              : 'bg-surface text-text-muted border-border-color'
-          }`}
-        >
-          {t.strokes(userStrokes.length, targetCount)}
-        </span>
-        {countMatches && <p className="text-xs text-success font-medium">{t.strokeDone}</p>}
-        {svgError && <p className="text-xs text-text-muted">{t.svgError}</p>}
-      </div>
+      {/* Stroke Counter (hidden when guide is off) */}
+      {showGuide && (
+        <div className="flex flex-col items-center gap-1.5 text-center">
+          <span
+            className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${
+              countMatches
+                ? 'bg-success/15 text-success border-success/30'
+                : 'bg-surface text-text-muted border-border-color'
+            }`}
+          >
+            {t.strokes(userStrokes.length, targetCount)}
+          </span>
+          {countMatches && <p className="text-xs text-success font-medium">{t.strokeDone}</p>}
+          {svgError && <p className="text-xs text-text-muted">{t.svgError}</p>}
+        </div>
+      )}
 
       {/* Canvas Controls */}
       <div className="flex flex-wrap items-center justify-center gap-2">
