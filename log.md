@@ -1419,3 +1419,64 @@
   - `npx next build --webpack && rm -rf .next/cache/fetch-cache`: passed (`exit 0`; `22/22` static pages).
   - Playwright & API guard checks (`http://localhost:3100`): `PLAYWRIGHT_BACKUP_OK` (`401` on all 3 unauthenticated `/api/admin/backup/*` endpoints, `/dashboard/backup` redirects to `/auth/login`, `0` console/page/5xx errors, `0` horizontal overflow on mobile `390×844` & desktop `1280×800`).
   - `buildStoreZip` signature verification: `ZIP_BUILDER_OK bytes: 247`.
+
+---
+
+## 2026-12-28 — Proposed Plan: Complete `/kana` Dataset (Dakuten, Handakuten, Yōon, Extended Katakana) & Grid UI
+- **Request:** User reported that `/kana` is missing many characters (e.g., `ga`, `pa`, etc.) and asked to design and fix it.
+- **Root Cause & Findings:**
+  - `src/data/kana/kana.json` (from `scripts/seed-kana.ts`) currently contains only `92` Gojūon characters (`46` Hiragana + `46` Katakana).
+  - Dakuten/Handakuten (`が`–`ぽ`, `ガ`–`ポ`), Yōon (`きゃ`–`ぴょ`, `キャ`–`ピョ`), and Extended Katakana (`ファ`, `ヴァ`, `ティ`, etc.) are missing.
+  - All single-character dakuten/handakuten/small kana/`ヴ` KanjiVG SVGs already exist in `public/svg/kanji/`.
+  - `KanaClient.tsx` renders a flat `grid-cols-5` list without column alignment (misaligning `ya/yu/yo`, `wa/wo`, `n`), without grouping sections, and with non-interactive `cursor-pointer` cards.
+- **Proposed Plan:**
+  1. Extend `KanaEntry` in `src/lib/types.ts` with `group` (`"gojuon" | "dakuten" | "yoon" | "extended"`), `row`, `col`, optional `note` (e.g., clarifying `ぢ`/`づ`), and make `svgFile` optional for multi-character combinations.
+  2. Expand `scripts/seed-kana.ts` and regenerate `src/data/kana/kana.json` to include:
+     - Gojūon (Basic): `46` Hiragana + `46` Katakana
+     - Dakuten & Handakuten: `25` Hiragana + `25` Katakana (`ga`–`go`, `za`–`zo`, `da`–`do`, `ba`–`bo`, `pa`–`po`)
+     - Yōon (Combinations): `33` Hiragana + `33` Katakana (`kya`–`pya`, etc.)
+     - *(Proposed option)* Extended Katakana (foreign loanword sounds): `~26` common combinations (`fa/fi/fe/fo`, `va/vi/vu/ve/vo`, `ti/di/tu/du`, `wi/we/wo`, `she/je/che`, `tsa/tsi/tse/tso`, `fyu/dyu`)
+  3. Update `src/components/KanaClient.tsx`, `src/app/kana/page.tsx`, and `src/app/kana/loading.tsx`:
+     - Bilingual ID/EN headings & labels via `useLanguage()`.
+     - Segmented tabs (`Hiragana` / `Katakana`) + clear group filter/sections (`Semua` / `Dasar` / `Tenten & Maru` / `Gabungan` / optional `Serapan`).
+     - Properly aligned 5-column grid (preserving empty slots for `ya/yu/yo`, `wa/wo`, `n`) and 3-column grid for Yōon so every row stays neat on `360px–430px`.
+     - *(Proposed option)* Tap/click a kana card to hear its pronunciation via the existing `useJapaneseSpeech` hook (Web Speech API `ja-JP`, zero new dependencies).
+- **Questions for User:**
+  1. Cakupan huruf: apakah mau langsung include **Katakana serapan asing** (`ファ`, `ヴァ`, `ティ`, `シェ`, dll.) sekalian, atau cukup **Dasar + Dakuten/Handakuten + Gabungan (Yōon)** saja?
+  2. Interaksi klik kartu: apakah sekalian diaktifkan **audio pelafalan saat kartu diklik** (memakai `useJapaneseSpeech` yang sudah ada)?
+  3. Preferensi romaji untuk `ぢ` dan `づ` (serta `を`/`ふ`/`し`/`ち`/`つ`): pakai Hepburn standar (`shi`, `chi`, `tsu`, `fu`, `ji`, `zu`, `wo`) dengan catatan kecil di `ぢ`/`づ` (`di`/`du`)?
+- **Status:** Awaiting user approval before editing code.
+
+- **User Approval (2026-12-28):** Approved including **all character groups** (Gojūon, Dakuten/Handakuten, Yōon, and Extended Katakana), adding **interactive Tenten/Maru (`゛`/`゜`) transformation** so learners clearly see e.g. `か → が`, `は → ば / ぱ`, enabling **click-to-pronounce audio** (`useJapaneseSpeech`), and trying standard **Hepburn romaji** with clarifying notes on `ぢ`/`づ` (and `を`).
+### Implementation & Completion Report (19.4)
+- **Implemented:**
+  - Extended `KanaEntry` in `src/lib/types.ts` with `KanaGroup` (`"gojuon" | "dakuten" | "yoon" | "extended"`), `KanaModifier` (`"base" | "dakuten" | "handakuten"`), `row`, `col`, optional `baseChar`, `svgFile`, `formula`, `note_id`, and `note_en`.
+  - Updated `scripts/seed-kana.ts` and regenerated `src/data/kana/kana.json` from `92` entries to **`238` entries**:
+    - Hiragana (`104`): `46` Gojūon + `25` Dakuten/Handakuten + `33` Yōon.
+    - Katakana (`134`): `46` Gojūon + `25` Dakuten/Handakuten + `33` Yōon + `30` Extended Katakana (`va/vi/vu/ve/vo`, `fa/fi/fe/fo`, `tsa/tsi/tse/tso`, `wi/we/wo`, `kwa/kwi/kwe/kwo`, `ti/tu/di/du/ye`, `she/je/che/dyu/fyu`).
+    - Verified single-character KanjiVG `svgFile` links against `public/svg/kanji/`.
+    - Used standard Hepburn romaji (`shi`, `chi`, `tsu`, `fu`, `ji`, `zu`, `wo`) with beginner-friendly clarifying notes on `ぢ`/`ヂ` (`di`), `づ`/`ヅ` (`du`), `は`, `へ`, and `を`/`ヲ`.
+  - Rebuilt `src/components/KanaClient.tsx` (bilingual ID/EN via `useLanguage()`, mobile-first `360px–430px`):
+    - Script tabs (`Hiragana (104)` / `Katakana (134)`) and category filter pills (`Semua`, `Dasar`, `Tenten & Maru`, `Gabungan`, and `Serapan` for Katakana).
+    - Live in-grid **`Dasar` / `+ ゛ Tenten` / `+ ゜ Maru`** toggle on the Gojūon chart so transformable rows (`か/さ/た/は` and `カ/サ/タ/ハ`) morph in place (`か→が`, `は→ば`, `は→ぱ`) while non-transformable rows gently dim.
+    - Properly column-aligned 5-column grids (`a–i–u–e–o`) for Gojūon/Dakuten/Extended vowel rows and 3-column grid (`ya–yu–yo`) for Yōon.
+    - Click-to-pronounce audio via existing `useJapaneseSpeech` hook + portal-rendered Inspector Modal (`createPortal` to `document.body`, `z-[60]`, escapes `AppShell`'s `<main className="relative z-0">` stacking context so it never gets obscured by `BottomNav` on mobile) with `Escape` close, formula badge, clarifying notes, interactive **Form Switcher** (`Dasar` ↔ `+ ゛ Tenten` ↔ `+ ゜ Maru`), and related **Yōon** chips.
+  - Cleaned up `src/app/kana/page.tsx` and aligned `src/app/kana/loading.tsx` skeleton with the new layout.
+- **Files Created / Modified:**
+  - `src/lib/types.ts`
+  - `scripts/seed-kana.ts`
+  - `src/data/kana/kana.json`
+  - `src/components/KanaClient.tsx`
+  - `src/app/kana/page.tsx`
+  - `src/app/kana/loading.tsx`
+  - `docs/task.md`, `log.md`, `graphify-out/*`
+- **Checks Executed & Results:**
+  - `npx tsx scripts/seed-kana.ts`: `✓ Seeded 238 Kana entries` (`Hiragana: 104`, `Katakana: 134`).
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1159 nodes, 2431 edges, 83 communities`).
+  - `npx next build --webpack`: passed (`exit 0`; `22/22` static pages including `○ /kana`).
+  - Playwright (`msedge`, `http://localhost:3101/kana`, mobile `390×844` & desktop `1280×800`):
+    - Initial run: `PLAYWRIGHT_KANA_OK { hiraText: 'Hiragana (104)', kataText: 'Katakana (134)', mobileOverflow: 0, desktopOverflow: 0, errors: 0 }` — screenshot review caught `BottomNav` overlapping the bottom of the mobile modal sheet inside `<main z-0>`.
+    - Fixed with `createPortal(..., document.body)` + `z-[60]` + safe-area padding + `pb-24 md:pb-8`.
+    - Re-run verification: `MODAL_PORTAL_OK { hitInsideDialog: true, bottomY: 823 }`, visually confirmed all 3 chips (`は`, `ば`, `ぱ`) render cleanly above the bottom nav.
+- **Outstanding Issues / Blockers:**
+  - None. Changes are uncommitted in working tree pending user review/request.

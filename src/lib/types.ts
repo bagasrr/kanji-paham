@@ -272,10 +272,24 @@ export function pickLocalizedArray(
 // ── Kana ──────────────────────────────────────────────────────────────────────
 
 export type KanaType = "hiragana" | "katakana";
+export type KanaGroup = "gojuon" | "dakuten" | "yoon" | "extended";
+export type KanaModifier = "base" | "dakuten" | "handakuten";
 
 export interface KanaEntry {
   character: string;
   romaji: string;
   type: KanaType;
-  svgFile: string;
+  group: KanaGroup;
+  row: string;
+  col: number;
+  modifier?: KanaModifier;
+  /** Base kana character (e.g. "か" for "が", "は" for "ぱ"). */
+  baseChar?: string;
+  /** Optional single-character KanjiVG SVG filename in public/svg/kanji/. */
+  svgFile?: string;
+  /** Optional beginner-friendly note (ID/EN). */
+  note_id?: string;
+  note_en?: string;
+  /** Optional composition hint for Yōon or Extended Katakana (e.g. "フ + ァ"). */
+  formula?: string;
 }

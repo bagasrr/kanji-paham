@@ -7,9 +7,6 @@ export default async function KanaPage() {
 
   return (
     <div className="px-4 py-6">
-      <h1 className="text-2xl font-bold text-text-main mb-2">Kana</h1>
-      <p className="text-text-muted mb-6">Hiragana & Katakana</p>
-      
       <KanaClient data={data} />
     </div>
   )
