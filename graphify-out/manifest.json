@@ -270,8 +270,8 @@
     "semantic_hash": ""
   },
   "src/components/KanjiCard.tsx": {
-    "mtime": 1798430367.6030827,
-    "seen": 1798430387.9721541,
+    "mtime": 1798440468.5982473,
+    "seen": 1798444555.940489,
     "ast_hash": "a32a70779cc49da8b59ab1764dec81a8",
     "semantic_hash": ""
   },
@@ -456,9 +456,9 @@
     "semantic_hash": "fe0315865b775138528adc546ae91a25"
   },
   "docs/task.md": {
-    "mtime": 1798430469.2240078,
-    "seen": 1798440235.077961,
-    "ast_hash": "47865a838f9b7edda8097fbc03fadcf8",
+    "mtime": 1798444540.6859634,
+    "seen": 1798444555.942189,
+    "ast_hash": "9d131ef7f292cb7cffe2be2c45995392",
     "semantic_hash": ""
   },
   "src/app/icon.png": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "log.md": {
-    "mtime": 1798430469.247671,
-    "seen": 1798440235.077962,
-    "ast_hash": "0521b65a6633d9e8f0924bb29f23d1fa",
+    "mtime": 1798444221.71094,
+    "seen": 1798444555.9421902,
+    "ast_hash": "989032d873033ee45c6c4e35718c5e4c",
     "semantic_hash": ""
   },
   "src/data/ATTRIBUTION.md": {
@@ -1110,26 +1110,26 @@
     "semantic_hash": ""
   },
   "src/components/KanaWriteClient.tsx": {
-    "mtime": 1798440214.8178606,
-    "seen": 1798440235.075874,
-    "ast_hash": "c0d85d3e8a8655022ac619b9f3a94b76",
+    "mtime": 1798444540.6646013,
+    "seen": 1798444555.9404879,
+    "ast_hash": "b16b3621598ab86e7e4404571614ff12",
     "semantic_hash": ""
   },
   "src/components/KanaWritingCanvas.tsx": {
-    "mtime": 1798440214.8425243,
-    "seen": 1798440235.075875,
-    "ast_hash": "6ef7106c3aa1dabf0c3e7daf79199d1f",
+    "mtime": 1798444540.6762998,
+    "seen": 1798444555.940489,
+    "ast_hash": "94a118a73ccd161595ae4ec6836f598b",
     "semantic_hash": ""
   },
   "src/components/KanjiStrokePlayer.tsx": {
-    "mtime": 1798430352.3744411,
-    "seen": 1798430387.9722712,
+    "mtime": 1798440468.5984154,
+    "seen": 1798444555.940601,
     "ast_hash": "b8a9d19b0d6b535eea2965bde88511b1",
     "semantic_hash": ""
   },
   "src/lib/kanjivg.ts": {
-    "mtime": 1798430352.3565736,
-    "seen": 1798430387.973373,
+    "mtime": 1798440468.598565,
+    "seen": 1798444555.941602,
     "ast_hash": "8a7e917ecb78dd6a27770d9b7d8690b0",
     "semantic_hash": ""
   },

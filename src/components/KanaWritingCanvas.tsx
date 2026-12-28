@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Eraser, Eye, EyeOff, Hash, Play, RotateCcw } from 'lucide-react'
+import { CheckCircle2, Eraser, Eye, EyeOff, Hash, Play, RotateCcw } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
 import { parseKanjiVgSvg, type KanjiVgData } from '@/lib/kanjivg'
 
@@ -13,8 +13,10 @@ interface Point {
 interface Props {
   character: string
   svgFile: string
+  showResult: boolean
   showGuide: boolean
   showNumbers: boolean
+  onToggleResult: () => void
   onToggleGuide: () => void
   onToggleNumbers: () => void
 }
@@ -23,8 +25,9 @@ const COPY = {
   id: {
     strokes: (curr: number, target: number) =>
       target > 0 ? `Goresan: ${curr} / ${target}` : `Goresan: ${curr}`,
-    strokeDone: 'Jumlah goresan pas! Cek kerapianmu dengan panduan.',
+    strokeDone: 'Jumlah goresan pas! Klik Lihat Hasil atau Panduan untuk mencocokkan.',
     animate: 'Animasi',
+    showResult: 'Lihat Hasil',
     guideOn: 'Panduan',
     numbers: 'Nomor',
     undo: 'Undo',
@@ -35,8 +38,9 @@ const COPY = {
   en: {
     strokes: (curr: number, target: number) =>
       target > 0 ? `Strokes: ${curr} / ${target}` : `Strokes: ${curr}`,
-    strokeDone: 'Stroke count matches! Compare your shape with the guide.',
+    strokeDone: 'Stroke count matches! Tap Show Result or Guide to check.',
     animate: 'Animate',
+    showResult: 'Show Result',
     guideOn: 'Guide',
     numbers: 'Numbers',
     undo: 'Undo',
@@ -49,8 +53,10 @@ const COPY = {
 export function KanaWritingCanvas({
   character,
   svgFile,
+  showResult,
   showGuide,
   showNumbers,
+  onToggleResult,
   onToggleGuide,
   onToggleNumbers,
 }: Props) {
@@ -374,6 +380,20 @@ export function KanaWritingCanvas({
         >
           <Play className="w-3.5 h-3.5 fill-current" />
           {t.animate}
+        </button>
+
+        <button
+          type="button"
+          onClick={onToggleResult}
+          aria-pressed={showResult}
+          className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+            showResult
+              ? 'bg-primary/10 text-primary border-primary/40'
+              : 'bg-surface text-text-muted border-border-color hover:text-text-main'
+          }`}
+        >
+          <CheckCircle2 className="w-3.5 h-3.5" />
+          {t.showResult}
         </button>
 
         <button
