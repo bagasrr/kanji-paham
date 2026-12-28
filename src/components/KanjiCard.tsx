@@ -13,6 +13,7 @@ import { pickLocalized, pickLocalizedArray } from "@/lib/types";
 import { useJapaneseSpeech } from "@/hooks/useJapaneseSpeech";
 import { kanjiSvgPath } from "@/lib/kanji";
 import { useLanguage } from "@/components/LanguageProvider";
+import { KanjiStrokePlayer } from "@/components/KanjiStrokePlayer";
 import { renderFuriganaText } from "@/lib/ruby";
 
 interface Props {
@@ -64,7 +65,7 @@ export function KanjiCard({ entry }: Props) {
     <div className="w-full max-w-md md:max-w-5xl mx-auto bg-surface rounded-3xl border border-border-color overflow-hidden shadow-xl shadow-black/5">
       <div className="md:flex h-full">
         {/* ── Hero ───────────────────────────────────── */}
-        <div className="relative flex flex-col items-center justify-start gap-5 pt-8 pb-8 px-6 bg-gradient-to-b from-sakura/10 to-gold/10 dark:from-sakura/5 dark:to-gold/5 md:w-2/5 md:border-r border-border-color overflow-hidden shrink-0">
+        <div className="relative flex flex-col items-center justify-center gap-4 pt-8 pb-8 px-6 bg-gradient-to-b from-sakura/10 to-gold/10 dark:from-sakura/5 dark:to-gold/5 md:w-2/5 md:border-r border-border-color overflow-hidden shrink-0">
           <div className="pattern-washi absolute inset-0 z-0"></div>
 
           <div className="relative z-10 flex gap-2 mb-1">
@@ -72,7 +73,11 @@ export function KanjiCard({ entry }: Props) {
             <span className="px-3 py-1 bg-surface border border-border-color text-text-muted text-xs font-bold rounded-full shadow-sm">{entry.strokes} strokes</span>
           </div>
 
-          <span className="text-[110px] md:text-[140px] font-jp leading-none select-none text-text-main drop-shadow-sm relative z-10 my-2">{entry.character}</span>
+          <KanjiStrokePlayer
+            key={entry.character}
+            character={entry.character}
+            svgUrl={kanjiSvgPath(entry.character)}
+          />
 
           <div className="relative z-10 flex flex-wrap gap-2 justify-center">
             {entry.readings_on.slice(0, 2).map((r) => (
@@ -86,24 +91,6 @@ export function KanjiCard({ entry }: Props) {
                 {r}
               </span>
             ))}
-          </div>
-
-          {/* SVG stroke animation */}
-          <div className="relative z-10 mt-3 flex flex-col items-center">
-            <span className="text-xs font-bold uppercase tracking-widest text-text-muted mb-2 flex items-center gap-2">
-              <span>✏️</span> Urutan Penulisan
-            </span>
-            <div className="w-28 h-28 md:w-36 md:h-36 border-2 border-border-color rounded-2xl bg-white dark:bg-card-muted/50 flex items-center justify-center p-2 shadow-inner">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={kanjiSvgPath(entry.character)}
-                alt={`Stroke order for ${entry.character}`}
-                className="w-full h-full object-contain opacity-80 mix-blend-multiply dark:mix-blend-normal dark:invert"
-                onError={(e) => {
-                  (e.currentTarget as HTMLImageElement).style.display = "none";
-                }}
-              />
-            </div>
           </div>
         </div>
 

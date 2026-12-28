@@ -66,6 +66,8 @@ export function KanaWriteClient({ data, initialChar }: Props) {
   const [activeTab, setActiveTab] = useState<KanaType>(initialEntry?.type ?? 'hiragana')
   const [groupFilter, setGroupFilter] = useState<FilterGroup>('all')
   const [selectedChar, setSelectedChar] = useState<string>(initialEntry?.character ?? '')
+  const [showGuide, setShowGuide] = useState(true)
+  const [showNumbers, setShowNumbers] = useState(true)
 
   const visibleItems = useMemo(() => {
     return data.filter((item) => {
@@ -195,6 +197,10 @@ export function KanaWriteClient({ data, initialChar }: Props) {
           key={currentEntry.character}
           character={currentEntry.character}
           svgFile={currentEntry.svgFile}
+          showGuide={showGuide}
+          showNumbers={showNumbers}
+          onToggleGuide={() => setShowGuide((v) => !v)}
+          onToggleNumbers={() => setShowNumbers((v) => !v)}
         />
 
         {/* Navigation Prev / Random / Next */}

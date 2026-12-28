@@ -1542,3 +1542,56 @@
   - Playwright (`msedge`, `http://localhost:3102`, mobile `390×844` & desktop `1280×800`): `PLAYWRIGHT_KANA_FEATURES_OK { localScoresCount: 1, localScore: '0/10', maxOverflow: 0, errors: 0 }`; visually verified all 6 screenshots (`/kana`, `/kana/quiz` setup/playing/recap, `/kana/write?char=が` with drawn strokes + live red stroke animation #1, and desktop `/kana/write`).
 - **Outstanding Issues / Blockers:**
   - None. Changes are uncommitted pending user review/instruction.
+
+---
+
+## 2026-12-28 — Proposed Plan: Unified Animated Kanji Stroke Hero in `KanjiCard`
+- **Request:** Replace the duplicate static Kanji text + small `<img>` stroke-order box on the left side of `KanjiCard` with a single animated KanjiVG vector stroke player that auto-plays on first render, rests on the full completed Kanji, and replays on click/hover.
+- **Findings:**
+  - `public/svg/kanji/` has **100% coverage (`2,211 / 2,211` JLPT N5–N1 Kanji, `0` missing)** out of `11,661` KanjiVG SVG files.
+  - `kanjiSvgPath()` is currently only used inside `src/components/KanjiCard.tsx` (which serves both `/learn/[level]/[subLevel]/[character]` and `/learn/radicals/[radical]/[character]`).
+- **Proposed Plan:**
+  1. Extract shared `parseKanjiVgSvg()` helper into `src/lib/kanjivg.ts` and reuse it in both `KanaWritingCanvas.tsx` and the new `KanjiStrokePlayer.tsx`.
+  2. Create `src/components/KanjiStrokePlayer.tsx`:
+     - Uses existing KanjiVG SVG files (`viewBox="0 0 109 109"`), native SVG `pathLength={100}` + CSS `stroke-dashoffset` (zero new dependencies).
+     - Auto-plays sequentially from stroke `1 → N` on mount (and when switching `character`), with adaptive speed (slower for simple kanji, faster for 10+ strokes so it stays snappy).
+     - Rests on the **full completed Kanji** (`currentColor` / `text-text-main`, crisp in both light & dark modes with no invert filter).
+     - Replays from stroke 1 on **click/tap** (or keyboard `Enter`/`Space`) and on **hover** (only when idle so hovering mid-animation doesn't jitter).
+     - Shows faint static ghost strokes underneath while drawing so users see the overall shape.
+     - Fallback renders the `font-jp` character while loading or on fetch error (zero layout shift), and respects `prefers-reduced-motion: reduce`.
+  3. Update `src/components/KanjiCard.tsx`:
+     - Remove the redundant small `<img>` "Urutan Penulisan" box on the left hero column.
+     - Replace the large static Kanji character with `KanjiStrokePlayer` (`w-48 h-48 sm:w-52 sm:h-52 md:w-60 md:h-60`) plus subtle replay hint (`↻ Ketuk / arahkan kursor untuk ulangi`) and optional subtle stroke-number toggle.
+- **Questions for User:**
+  1. **Nomor urutan goresan (`1, 2, 3...`):** mau ditampilkan **hanya saat animasi berjalan** (bersih saat standby jadi kanji penuh), **default mati dengan tombol toggle kecil**, atau **tanpa nomor sama sekali**?
+  2. **Garis panduan samar di belakang saat animasi:** mau tampil samar-samar (abu-abu tipis) saat lagi menggambar, atau murni kosong lalu muncul goresan demi goresan?
+  3. **Garis bantu kotak silang (kuadran Jepang):** perlu kotak putus-putus tipis di belakang hero Kanji, atau polos bersih seperti sekarang?
+- **Status:** Awaiting user approval before implementing.
+
+- **User Approval (2026-12-28):** Approved implementing with recommended defaults: stroke numbers shown only while animating (clean full Kanji at rest), subtle ghost silhouette during animation, and clean/plain hero background matching `KanjiCard`.
+### Implementation & Completion Report (19.7)
+- **Implemented:**
+  - Extracted shared KanjiVG SVG XML parser `parseKanjiVgSvg()` into `src/lib/kanjivg.ts` and reused it in both `src/components/KanaWritingCanvas.tsx` and the new `src/components/KanjiStrokePlayer.tsx`.
+  - Created `src/components/KanjiStrokePlayer.tsx` (`viewBox="0 0 109 109"`, zero new dependencies):
+    - Auto-plays strokes `1 → N` on first render and whenever `character` changes (`key={entry.character}`), with adaptive timing by stroke count (`380ms` for ≤5, `300ms` for ≤10, `240ms` for ≤16, `190ms` for 17+).
+    - Displays faint ghost silhouette and stroke numbers (`1, 2, 3...`) **only while animating**, then cleanly rests on the full crisp Kanji (`currentColor` / `text-text-main`, works natively in light & dark modes without invert filters).
+    - Replays on **click/tap** (or keyboard `Enter`/`Space`) and on **hover** when resting (won't flicker mid-animation).
+    - Renders the `font-jp` fallback while loading or on fetch error (zero layout shift) and respects `prefers-reduced-motion: reduce`.
+  - Updated `src/components/KanjiCard.tsx` (powers both `/learn/[level]/[subLevel]/[character]` and `/learn/radicals/[radical]/[character]`): removed the redundant static Kanji text and small `<img>` "Urutan Penulisan" box, centered the hero column vertically (`justify-center`), and placed `KanjiStrokePlayer` as the single clean vector hero.
+- **Files Created / Modified:**
+  - `src/lib/kanjivg.ts`
+  - `src/components/KanjiStrokePlayer.tsx`
+  - `src/components/KanjiCard.tsx`
+  - `src/components/KanaWritingCanvas.tsx`
+  - `docs/task.md`, `log.md`, `graphify-out/*`
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1209 nodes, 2584 edges, 93 communities`).
+  - `npx next build --webpack`: passed (`exit 0`; `23/23` static pages).
+  - Playwright (`msedge`, `http://localhost:3103`, mobile `390×844` & desktop `1280×800`, tested on `/learn/5/1/三`): `PLAYWRIGHT_KANJI_STROKE_OK { strokesAtRest: 3, numbersAtRest: 0, mobileOverflow: 0, desktopOverflow: 0, errors: 0 }`; visually verified auto-play mid-stroke, full resting Kanji, click replay, and hover replay screenshots.
+- **Outstanding Issues / Blockers:**
+  - None. Changes are uncommitted pending user review/instruction.
+
+### Follow-up Fix (19.6b — Sticky `Panduan` & `Nomor` Toggles in `/kana/write`)
+- **Root Cause:** `key={currentEntry.character}` on `<KanaWritingCanvas>` remounted the canvas on every character switch, resetting local `showGuide` / `showNumbers` state back to `true`.
+- **Fix:** Lifted `showGuide` and `showNumbers` up into `src/components/KanaWriteClient.tsx` and passed them as controlled props (`onToggleGuide`, `onToggleNumbers`) to `src/components/KanaWritingCanvas.tsx`, and removed `setShowGuide(true)` from `handleAnimate` so playing the stroke animation doesn't overwrite the user's `Panduan` preference.
+- **Verified:** `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .` (`1210 nodes, 2587 edges, 97 communities`), `npx next build --webpack` (`23/23` static pages), and Playwright `STICKY_TOGGLES_OK { guideOnKa: true, numbersOnKa: false }` across `か → き → Katakana → カ`.

@@ -3,11 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Eraser, Eye, EyeOff, Hash, Play, RotateCcw } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
-
-interface ParsedSvg {
-  strokes: string[]
-  numbers: Array<{ text: string; transform: string }>
-}
+import { parseKanjiVgSvg, type KanjiVgData } from '@/lib/kanjivg'
 
 interface Point {
   x: number
@@ -17,6 +13,10 @@ interface Point {
 interface Props {
   character: string
   svgFile: string
+  showGuide: boolean
+  showNumbers: boolean
+  onToggleGuide: () => void
+  onToggleNumbers: () => void
 }
 
 const COPY = {
@@ -46,7 +46,14 @@ const COPY = {
   },
 } as const
 
-export function KanaWritingCanvas({ character, svgFile }: Props) {
+export function KanaWritingCanvas({
+  character,
+  svgFile,
+  showGuide,
+  showNumbers,
+  onToggleGuide,
+  onToggleNumbers,
+}: Props) {
   const { lang } = useLanguage()
   const t = COPY[lang]
 
@@ -55,10 +62,8 @@ export function KanaWritingCanvas({ character, svgFile }: Props) {
   const isDrawingRef = useRef(false)
   const activeStrokeRef = useRef<Point[]>([])
 
-  const [svgData, setSvgData] = useState<ParsedSvg>({ strokes: [], numbers: [] })
+  const [svgData, setSvgData] = useState<KanjiVgData>({ strokes: [], numbers: [] })
   const [svgError, setSvgError] = useState(false)
-  const [showGuide, setShowGuide] = useState(true)
-  const [showNumbers, setShowNumbers] = useState(true)
   const [userStrokes, setUserStrokes] = useState<Point[][]>([])
   const [animStep, setAnimStep] = useState<number | null>(null)
   const animTimerRef = useRef<number | null>(null)
@@ -129,22 +134,8 @@ export function KanaWritingCanvas({ character, svgFile }: Props) {
       })
       .then((text) => {
         if (cancelled) return
-        const doc = new DOMParser().parseFromString(text, 'image/svg+xml')
-        const pathGroup = doc.querySelector('g[id^="kvg:StrokePaths_"]') ?? doc
-        const paths = Array.from(pathGroup.querySelectorAll('path'))
-          .map((p) => p.getAttribute('d') ?? '')
-          .filter(Boolean)
-
-        const numGroup = doc.querySelector('g[id^="kvg:StrokeNumbers_"]')
-        const numbers = numGroup
-          ? Array.from(numGroup.querySelectorAll('text')).map((el) => ({
-              text: el.textContent?.trim() ?? '',
-              transform: el.getAttribute('transform') ?? '',
-            }))
-          : []
-
         setAnimStep(null)
-        setSvgData({ strokes: paths, numbers })
+        setSvgData(parseKanjiVgSvg(text))
         setSvgError(false)
       })
       .catch(() => {
@@ -227,7 +218,6 @@ export function KanaWritingCanvas({ character, svgFile }: Props) {
   const handleAnimate = () => {
     if (svgData.strokes.length === 0) return
     stopAnimation()
-    setShowGuide(true)
 
     let step = 0
     const tick = () => {
@@ -388,7 +378,7 @@ export function KanaWritingCanvas({ character, svgFile }: Props) {
 
         <button
           type="button"
-          onClick={() => setShowGuide((v) => !v)}
+          onClick={onToggleGuide}
           aria-pressed={showGuide}
           className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
             showGuide
@@ -402,7 +392,7 @@ export function KanaWritingCanvas({ character, svgFile }: Props) {
 
         <button
           type="button"
-          onClick={() => setShowNumbers((v) => !v)}
+          onClick={onToggleNumbers}
           aria-pressed={showNumbers}
           className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
             showNumbers
