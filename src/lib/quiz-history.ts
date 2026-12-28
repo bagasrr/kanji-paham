@@ -6,7 +6,7 @@
 
 export const GUEST_ID_STORAGE_KEY = "kanjipaham-guest-id";
 
-export type QuizSource = "KANJI_SUBLEVEL" | "JLPT_SIM" | "VOCAB_EXAM" | "DOKKAI";
+export type QuizSource = "KANJI_SUBLEVEL" | "JLPT_SIM" | "VOCAB_EXAM" | "DOKKAI" | "KANA_EXAM";
 
 export interface QuizAnswerRecord {
   itemKey: string;

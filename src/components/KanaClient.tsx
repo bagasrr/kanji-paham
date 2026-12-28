@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Volume2, X } from 'lucide-react'
+import Link from 'next/link'
+import { ClipboardCheck, PenTool, Volume2, X } from 'lucide-react'
 import { useLanguage } from '@/components/LanguageProvider'
 import { useJapaneseSpeech } from '@/hooks/useJapaneseSpeech'
 import type { KanaEntry, KanaGroup, KanaModifier, KanaType } from '@/lib/types'
@@ -56,6 +57,9 @@ const COPY = {
     dakutenTag: '+ ゛ Tenten',
     handakutenTag: '+ ゜ Maru',
     speechFallback: 'Suara browser tidak tersedia di perangkat ini.',
+    examBtn: 'Ujian Kana',
+    writeBtn: 'Latihan Menulis',
+    practiceThisChar: 'Latih Menulis',
     groupBadgeBase: 'Dasar',
     groupBadgeDakuten: 'Tenten (゛)',
     groupBadgeHandakuten: 'Maru (゜)',
@@ -94,6 +98,9 @@ const COPY = {
     dakutenTag: '+ ゛ Tenten',
     handakutenTag: '+ ゜ Maru',
     speechFallback: 'Browser speech playback is unavailable on this device.',
+    examBtn: 'Kana Exam',
+    writeBtn: 'Writing Practice',
+    practiceThisChar: 'Practice Writing',
     groupBadgeBase: 'Basic',
     groupBadgeDakuten: 'Tenten (゛)',
     groupBadgeHandakuten: 'Maru (゜)',
@@ -288,9 +295,27 @@ export function KanaClient({ data }: Props) {
   return (
     <div className="space-y-6 pb-24 md:pb-8">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-text-main mb-1.5">Kana</h1>
-        <p className="text-sm text-text-muted">{t.subtitle}</p>
+      <div className="space-y-3">
+        <div>
+          <h1 className="text-2xl font-bold text-text-main mb-1.5">Kana</h1>
+          <p className="text-sm text-text-muted">{t.subtitle}</p>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5">
+          <Link
+            href="/kana/quiz"
+            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-primary text-white text-xs sm:text-sm font-semibold hover:bg-primary-hover transition-colors shadow-sm"
+          >
+            <ClipboardCheck className="w-4 h-4 shrink-0" />
+            <span>{t.examBtn}</span>
+          </Link>
+          <Link
+            href="/kana/write"
+            className="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-surface border border-border-color text-text-main text-xs sm:text-sm font-semibold hover:border-primary/50 hover:text-primary transition-colors"
+          >
+            <PenTool className="w-4 h-4 shrink-0" />
+            <span>{t.writeBtn}</span>
+          </Link>
+        </div>
       </div>
 
       {/* Script Tabs */}
@@ -694,15 +719,27 @@ export function KanaClient({ data }: Props) {
                 </div>
               )}
 
-              <button
-                type="button"
-                disabled={!isSupported}
-                onClick={() => speak(selectedEntry.character)}
-                className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer"
-              >
-                <Volume2 className={`w-4 h-4 ${isPlaying ? 'animate-pulse' : ''}`} />
-                {isPlaying ? t.playing : t.playAudio}
-              </button>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  disabled={!isSupported}
+                  onClick={() => speak(selectedEntry.character)}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-white text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer"
+                >
+                  <Volume2 className={`w-4 h-4 ${isPlaying ? 'animate-pulse' : ''}`} />
+                  {isPlaying ? t.playing : t.playAudio}
+                </button>
+                {selectedEntry.svgFile && (
+                  <Link
+                    href={`/kana/write?char=${encodeURIComponent(selectedEntry.character)}`}
+                    onClick={closeModal}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-background border border-border-color text-text-main text-sm font-semibold hover:border-primary/50 hover:text-primary transition-colors"
+                  >
+                    <PenTool className="w-4 h-4" />
+                    {t.practiceThisChar}
+                  </Link>
+                )}
+              </div>
               {!isSupported && (
                 <p className="text-xs text-text-muted mt-2">{t.speechFallback}</p>
               )}

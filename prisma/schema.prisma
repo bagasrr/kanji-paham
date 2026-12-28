@@ -296,7 +296,7 @@ model QuizAttempt {
   id         String       @id @default(cuid())
   userId     String?
   guestId    String?
-  source     String       // 'KANJI_SUBLEVEL' | 'JLPT_SIM' | 'VOCAB_EXAM' | 'DOKKAI'
+  source     String       // 'KANJI_SUBLEVEL' | 'JLPT_SIM' | 'VOCAB_EXAM' | 'DOKKAI' | 'KANA_EXAM'
   mode       String?
   level      Int?
   subLevel   Int?
