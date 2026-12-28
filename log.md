@@ -1595,3 +1595,48 @@
 - **Root Cause:** `key={currentEntry.character}` on `<KanaWritingCanvas>` remounted the canvas on every character switch, resetting local `showGuide` / `showNumbers` state back to `true`.
 - **Fix:** Lifted `showGuide` and `showNumbers` up into `src/components/KanaWriteClient.tsx` and passed them as controlled props (`onToggleGuide`, `onToggleNumbers`) to `src/components/KanaWritingCanvas.tsx`, and removed `setShowGuide(true)` from `handleAnimate` so playing the stroke animation doesn't overwrite the user's `Panduan` preference.
 - **Verified:** `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .` (`1210 nodes, 2587 edges, 97 communities`), `npx next build --webpack` (`23/23` static pages), and Playwright `STICKY_TOGGLES_OK { guideOnKa: true, numbersOnKa: false }` across `か → き → Katakana → カ`.
+
+
+---
+
+## 2026-12-28 — Proposed Plan (19.8): Hide Kana / Romaji-Only Recall Mode in `/kana/write`
+
+### User Feedback
+- Komplain user: saat belajar menulis di `/kana/write`, huruf Hiragana masih tampil sehingga user tidak bisa mengetes apakah sudah hafal bentuk hurufnya dari Romaji saja.
+
+### Findings (Current Behavior in `src/components/KanaWriteClient.tsx` & `src/components/KanaWritingCanvas.tsx`)
+- Huruf Kana saat ini tampil di **3 tempat**:
+  1. Header kartu di atas kanvas (`currentEntry.character` ukuran `text-4xl` + badge `baseChar→character`).
+  2. Kanvas tulis (`showGuide` & `showNumbers` default `true`).
+  3. Grid **Pilih huruf lain** di bagian bawah (menampilkan `item.character` + `item.romaji`).
+
+### Proposed Plan (Awaiting User Approval)
+- Tambahkan kontrol **Mode Tes / Sembunyikan Huruf** (Romaji saja) di `src/components/KanaWriteClient.tsx` (berlaku untuk Hiragana & Katakana):
+  - Saat aktif:
+    1. **Header**: menyembunyikan `currentEntry.character` dan badge `baseChar→character`, menonjolkan **Romaji** (tombol `Suara` tetap aktif).
+    2. **Kanvas**: otomatis mematikan `Panduan` & `Nomor` agar kanvas kosong saat menulis; user tetap bisa menekan tombol `Panduan` / `Animasi` untuk mencocokkan hasil tulisannya (atau auto-reset saat pindah huruf jika diinginkan).
+    3. **Grid "Pilih huruf lain"**: hanya menampilkan `romaji` (menyembunyikan karakter Kana) agar jawaban tidak bocor.
+- Pertanyaan konfirmasi ke user:
+  1. Default saat membuka `/kana/write`: langsung **Romaji saja (Mode Tes)** atau tetap **Mode Latihan** dengan toggle ke **Mode Tes**?
+  2. Saat user klik `Panduan` / `Animasi` untuk cek jawaban di Mode Tes, apakah otomatis sembunyi lagi saat pindah ke huruf berikutnya?
+
+### User Approval (19.8 — 2026-12-28)
+- User memutuskan: sembunyikan huruf Kana secara default (tampilkan Romaji saja), tambahkan tombol **Lihat Hasil / Show Result** agar user bisa mengecek huruf yang benar setelah selesai menulis, dan state tombolnya bersifat persisten (sticky) mengikuti perilaku tombol `Panduan` & `Nomor` saat berpindah huruf atau tab.
+
+### Implementation & Completion Report (19.8)
+- **Implemented:**
+  - `src/components/KanaWriteClient.tsx`:
+    - Default `showResult`, `showGuide`, dan `showNumbers` diatur ke `false` (seluruhnya disimpan di parent sehingga tetap persisten saat pindah huruf/tab).
+    - Header kartu hanya menampilkan **Romaji** + label `Tulis huruf Hiragana/Katakana` saat `showResult === false`, dan menampilkan karakter Kana (`currentEntry.character`), badge `baseChar→character`, serta `note` saat `showResult === true`.
+    - Grid **Pilih huruf lain** hanya menampilkan `romaji` saat `showResult === false` (termasuk `aria-label`) dan menampilkan huruf + romaji saat `showResult === true`.
+  - `src/components/KanaWritingCanvas.tsx`:
+    - Menambahkan props `showResult` & `onToggleResult`, serta tombol toggle **Lihat Hasil / Show Result** (`aria-pressed={showResult}`) tepat di samping `Animasi`, `Panduan`, dan `Nomor`.
+- **Files Modified:**
+  - `src/components/KanaWriteClient.tsx`
+  - `src/components/KanaWritingCanvas.tsx`
+  - `docs/task.md`, `log.md`, `graphify-out/*`
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update . && npx next build --webpack`: passed (`exit 0`; Graphify rebuilt `1215 nodes, 2592 edges, 86 communities`; `23/23` static pages).
+  - Playwright (`msedge`, `http://localhost:3104/kana/write`, mobile `390×844` & desktop `1280×800`): `PLAYWRIGHT_KANA_WRITE_RESULT {"initialResultPressed":"false","initialGuidePressed":"false","initialNumPressed":"false","hasHiraganaInitially":false,"afterResultPressed":"true","hasHiraganaAfterReveal":true,"stickyResultOnNext":"true","stickyGuideOnNext":"true","showsIOnNext":true,"stickyResultOnKatakana":"true","hasKatakanaAfterHide":false,"mobileOverflow":0,"desktopOverflow":0,"errors":[]}`; screenshot mobile state tersembunyi & terbuka telah diverifikasi.
+- **Outstanding Issues / Blockers:**
+  - None.

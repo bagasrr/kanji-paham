@@ -27,7 +27,7 @@ const COPY = {
     back: 'Kembali ke Kana',
     examLink: 'Ujian Kana',
     title: 'Latihan Menulis Kana',
-    subtitle: 'Ikuti urutan goresan & tulis langsung di kanvas dengan jari atau mouse.',
+    subtitle: 'Tulis huruf dari ingatan berdasarkan romaji, lalu cek hasilnya di kanvas.',
     all: 'Semua',
     gojuon: 'Dasar',
     dakuten: 'Tenten & Maru',
@@ -36,12 +36,13 @@ const COPY = {
     random: 'Acak',
     play: 'Suara',
     pickChar: 'Pilih huruf lain',
+    writePrompt: (script: string) => `Tulis huruf ${script}`,
   },
   en: {
     back: 'Back to Kana',
     examLink: 'Kana Exam',
     title: 'Kana Writing Practice',
-    subtitle: 'Follow stroke order & trace directly on the canvas with finger or mouse.',
+    subtitle: 'Write the character from memory using the romaji, then reveal the result to check.',
     all: 'All',
     gojuon: 'Basic',
     dakuten: 'Tenten & Maru',
@@ -50,6 +51,7 @@ const COPY = {
     random: 'Random',
     play: 'Sound',
     pickChar: 'Choose another character',
+    writePrompt: (script: string) => `Write in ${script}`,
   },
 } as const
 
@@ -66,8 +68,9 @@ export function KanaWriteClient({ data, initialChar }: Props) {
   const [activeTab, setActiveTab] = useState<KanaType>(initialEntry?.type ?? 'hiragana')
   const [groupFilter, setGroupFilter] = useState<FilterGroup>('all')
   const [selectedChar, setSelectedChar] = useState<string>(initialEntry?.character ?? '')
-  const [showGuide, setShowGuide] = useState(true)
-  const [showNumbers, setShowNumbers] = useState(true)
+  const [showResult, setShowResult] = useState(false)
+  const [showGuide, setShowGuide] = useState(false)
+  const [showNumbers, setShowNumbers] = useState(false)
 
   const visibleItems = useMemo(() => {
     return data.filter((item) => {
@@ -166,20 +169,33 @@ export function KanaWriteClient({ data, initialChar }: Props) {
       <div className="bg-surface border border-border-color rounded-3xl p-4 sm:p-6 space-y-5 shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="text-4xl font-jp font-medium text-text-main leading-none">
-              {currentEntry.character}
-            </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-bold text-primary">{currentEntry.romaji}</span>
-                {currentEntry.baseChar && (
-                  <span className="text-[11px] font-medium text-text-muted px-2 py-0.5 rounded-full bg-card-muted/70">
-                    {currentEntry.baseChar}→{currentEntry.character}
-                  </span>
-                )}
+            {showResult ? (
+              <>
+                <span className="text-4xl font-jp font-medium text-text-main leading-none">
+                  {currentEntry.character}
+                </span>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xl font-bold text-primary">{currentEntry.romaji}</span>
+                    {currentEntry.baseChar && (
+                      <span className="text-[11px] font-medium text-text-muted px-2 py-0.5 rounded-full bg-card-muted/70">
+                        {currentEntry.baseChar}→{currentEntry.character}
+                      </span>
+                    )}
+                  </div>
+                  {note && <p className="text-xs text-text-muted truncate max-w-[200px] sm:max-w-xs">{note}</p>}
+                </div>
+              </>
+            ) : (
+              <div className="min-w-0">
+                <span className="text-3xl sm:text-4xl font-bold text-primary leading-none block">
+                  {currentEntry.romaji}
+                </span>
+                <p className="text-xs text-text-muted mt-1">
+                  {t.writePrompt(activeTab === 'hiragana' ? 'Hiragana' : 'Katakana')}
+                </p>
               </div>
-              {note && <p className="text-xs text-text-muted truncate max-w-[200px] sm:max-w-xs">{note}</p>}
-            </div>
+            )}
           </div>
 
           <button
@@ -197,8 +213,10 @@ export function KanaWriteClient({ data, initialChar }: Props) {
           key={currentEntry.character}
           character={currentEntry.character}
           svgFile={currentEntry.svgFile}
+          showResult={showResult}
           showGuide={showGuide}
           showNumbers={showNumbers}
+          onToggleResult={() => setShowResult((v) => !v)}
           onToggleGuide={() => setShowGuide((v) => !v)}
           onToggleNumbers={() => setShowNumbers((v) => !v)}
         />
@@ -274,7 +292,7 @@ export function KanaWriteClient({ data, initialChar }: Props) {
                 key={item.character}
                 type="button"
                 onClick={() => setSelectedChar(item.character)}
-                aria-label={`${item.character} (${item.romaji})`}
+                aria-label={showResult ? `${item.character} (${item.romaji})` : item.romaji}
                 aria-pressed={isSelected}
                 className={`aspect-square flex flex-col items-center justify-center rounded-xl border transition-colors cursor-pointer ${
                   isSelected
@@ -282,16 +300,24 @@ export function KanaWriteClient({ data, initialChar }: Props) {
                     : 'bg-surface text-text-main border-border-color hover:border-primary/50'
                 }`}
               >
-                <span className="text-lg sm:text-xl font-jp font-medium leading-none">
-                  {item.character}
-                </span>
-                <span
-                  className={`text-[10px] leading-none mt-1 ${
-                    isSelected ? 'text-white/85' : 'text-text-subtle'
-                  }`}
-                >
-                  {item.romaji}
-                </span>
+                {showResult ? (
+                  <>
+                    <span className="text-lg sm:text-xl font-jp font-medium leading-none">
+                      {item.character}
+                    </span>
+                    <span
+                      className={`text-[10px] leading-none mt-1 ${
+                        isSelected ? 'text-white/85' : 'text-text-subtle'
+                      }`}
+                    >
+                      {item.romaji}
+                    </span>
+                  </>
+                ) : (
+                  <span className="text-sm sm:text-base font-semibold leading-none">
+                    {item.romaji}
+                  </span>
+                )}
               </button>
             )
           })}
