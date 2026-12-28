@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { BookOpen, ChevronRight, FileText, Languages, Zap } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardCheck, FileText, Languages, Zap } from "lucide-react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { JLPT_QUIZ_LEVELS } from "@/lib/quiz";
 
@@ -60,6 +60,20 @@ export function JlptQuizHub() {
             </div>
             <div className="w-9 h-9 rounded-full bg-secondary/15 text-secondary group-hover:bg-secondary group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
               <Languages size={17} />
+            </div>
+          </Link>
+
+          <Link href="/kana/quiz" className="sm:col-span-2 group rounded-2xl border-2 border-border-color bg-surface p-5 hover:border-primary hover:shadow-md transition-all flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 mb-1.5">
+                <span className="px-2.5 py-0.5 rounded-lg bg-primary/10 text-primary text-xs font-bold font-jp">かな Kana</span>
+                <span className="text-xs font-semibold text-text-subtle">{lang === "id" ? "238 huruf" : "238 chars"}</span>
+              </div>
+              <h3 className="text-base font-bold text-text-main group-hover:text-primary transition-colors">{lang === "id" ? "Ujian Hiragana & Katakana" : "Hiragana & Katakana Exam"}</h3>
+              <p className="text-xs text-text-muted mt-1">{lang === "id" ? "Dasar, tenten/maru, gabungan, serapan asing, mode suara & recap jawaban" : "Basic, tenten/maru, combinations, loanwords, listening mode & recap"}</p>
+            </div>
+            <div className="w-9 h-9 rounded-full bg-primary/10 text-primary group-hover:bg-primary group-hover:text-white flex items-center justify-center shrink-0 transition-colors">
+              <ClipboardCheck size={17} />
             </div>
           </Link>
         </div>

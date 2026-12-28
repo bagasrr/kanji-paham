@@ -5,7 +5,7 @@ import type { QuizSource } from '@/lib/quiz-history'
 
 export const dynamic = 'force-dynamic'
 
-const SOURCES: readonly QuizSource[] = ['KANJI_SUBLEVEL', 'JLPT_SIM', 'VOCAB_EXAM', 'DOKKAI']
+const SOURCES: readonly QuizSource[] = ['KANJI_SUBLEVEL', 'JLPT_SIM', 'VOCAB_EXAM', 'DOKKAI', 'KANA_EXAM']
 const MAX_ANSWERS = 100
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 

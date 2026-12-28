@@ -1480,3 +1480,65 @@
     - Re-run verification: `MODAL_PORTAL_OK { hitInsideDialog: true, bottomY: 823 }`, visually confirmed all 3 chips (`は`, `ば`, `ぱ`) render cleanly above the bottom nav.
 - **Outstanding Issues / Blockers:**
   - None. Changes are uncommitted in working tree pending user review/request.
+
+---
+
+## 2026-12-28 — Proposed Plan: Kana Exam (`/kana/quiz`) & Writing Practice (`/kana/write`)
+- **Request:** User asked to add an **exam feature for Hiragana & Katakana** and a **writing practice feature**.
+- **Existing Reusable Assets Found:**
+  - `src/components/QuizRecap.tsx` (filterable all/correct/wrong answer recap)
+  - `src/lib/quiz.ts` (`shuffle()` Fisher-Yates)
+  - `src/hooks/useJapaneseSpeech.ts` (Web Speech API `ja-JP`)
+  - `src/components/LanguageProvider.tsx` (`useLanguage()` ID/EN)
+  - `public/svg/kanji/*.svg` (KanjiVG SVGs with `<path>` stroke paths and `<text>` stroke order numbers already exist for every single-character Hiragana & Katakana + `ヴ`)
+  - Note: `QuizSource` enum in `prisma/schema.prisma` currently only includes `KANJI_SUBLEVEL`, `JLPT_SIM`, `VOCAB_EXAM`, `DOKKAI`.
+- **Proposed Plan:**
+  1. **Entry Points:**
+     - Add `Ujian Kana` (`/kana/quiz`) & `Latihan Menulis` (`/kana/write`) action buttons at the top of `/kana` (`KanaClient.tsx`).
+     - Add a `Latih Menulis` shortcut button inside the `/kana` character inspector modal (`/kana/write?char=...`) for single-character entries with `svgFile`.
+     - Add a `Ujian Hiragana & Katakana` card on `/quiz` (`JlptQuizHub.tsx`).
+  2. **Kana Exam (`/kana/quiz` + `loading.tsx` + `KanaQuizClient.tsx`):**
+     - Setup: script (`Hiragana` / `Katakana` / `Campur`), group chips (`Dasar`, `Tenten & Maru`, `Gabungan`, `Serapan`), mode (`Huruf → Romaji`, `Romaji → Huruf`, `Dengar → Huruf`, `Campur`), question count (`10` / `20` / `Semua` capped at 50).
+     - Smart distractors from the same/neighboring row (e.g., `が` paired with `か`, `だ`, `ば`), avoiding ambiguous duplicate `ji`/`zu` options without `(di)`/`(du)` labels.
+     - Progress counter, keyboard shortcuts (`1–4`, `Enter`), instant feedback + audio playback, `Ulangi yang Salah` retry button, and reusable `QuizRecap`.
+     - Default lightweight persistence in `localStorage` (no DB migration required unless user requests DB `QuizSource` extension).
+  3. **Writing Practice (`/kana/write` + `loading.tsx` + `KanaWriteClient.tsx` + `KanaWritingCanvas.tsx`):**
+     - Zero new dependencies: HTML5 `<canvas>` + Pointer Events (`touch-action: none` for smooth mobile drawing).
+     - Parses existing KanjiVG SVG from `public/svg/kanji/` to provide:
+       - Toggleable **tracing guide** (faded character overlay) and **stroke order numbers** (`1, 2, 3...`).
+       - **Animate stroke order** button (`stroke-dasharray` / `stroke-dashoffset` SVG animation, stroke by stroke).
+       - Live stroke counter (`Goresan: X / Y`) so learners remember tenten/maru strokes.
+       - **Undo**, **Clear**, **Play Sound**, **Prev / Next / Random** navigation, `?char=` deep-link support.
+       - Covers all single-character Hiragana (`71`: 46 basic + 25 tenten/maru) and Katakana (`72`: 46 basic + 25 tenten/maru + `ヴ`).
+- **Questions for User:**
+  1. Riwayat skor ujian Kana: cukup disimpan ringan di **browser (`localStorage`)** dulu (tanpa ubah database), atau mau sekalian tambah kategori baru di database (`QuizAttempt`)?
+  2. Mode Latihan Menulis: mau **bebas latihan + panduan animasi + hitung jumlah goresan** seperti di atas (simpel & cepat), atau mau sekalian ada tombol **Mode Tebak / Tanpa Panduan** (untuk latihan hafalan menulis)?
+  3. Cakupan Ujian: apakah setuju mode **Dengar → Huruf** ikut dimasukkan sekalian bersama **Huruf → Romaji** dan **Romaji → Huruf**?
+- **Status:** Awaiting user approval before implementing.
+
+- **User Approval (2026-12-28):** Approved implementing Kana Exam (`/kana/quiz`) and Kana Writing Practice (`/kana/write`), with the requirement that **exam scores are saved to PostgreSQL when logged in** (`QuizAttempt.source = "KANA_EXAM"`, no schema migration needed since `source` is already `String`) and **stored in `localStorage` when not logged in**.
+### Implementation & Completion Report (19.5 & 19.6)
+- **Implemented:**
+  - **Score Persistence (`KANA_EXAM`, zero DB migration):** Added `"KANA_EXAM"` to `QuizSource` (`src/lib/quiz-history.ts`), `SOURCES` (`src/app/api/quiz/attempts/route.ts`), and the doc comment on `QuizAttempt.source` (`prisma/schema.prisma`, already a `String` column).
+  - **Kana Exam (`/kana/quiz`):**
+    - `src/app/kana/quiz/page.tsx` reads `kana.json`, checks `auth()`, and fetches the logged-in user's 10 latest `KANA_EXAM` rows from PostgreSQL via existing `@@index([userId, source, createdAt])`.
+    - `src/components/KanaQuizClient.tsx` provides setup (`Hiragana` / `Katakana` / `Campur`, group chips `Dasar` / `Tenten & Maru` / `Gabungan` / `Serapan`, modes `Huruf → Romaji`, `Romaji → Huruf`, `Dengar → Huruf`, `Campur Semua`, counts `10` / `20` / `Semua (maks. 50)`), smart row/family distractors with `ji (di)` / `zu (du)` disambiguation, auto-playing audio for listening questions, keyboard shortcuts (`1–4` & `Enter`), `Ulangi yang Salah`, reusable `QuizRecap`, DB save when logged in, and `localStorage` (`kanjipaham-kana-scores`) fallback for guests (with login nudge).
+    - Added matched skeleton `src/app/kana/quiz/loading.tsx`.
+  - **Kana Writing Practice (`/kana/write`):**
+    - `src/components/KanaWritingCanvas.tsx` (zero new dependencies): fetches & parses local KanjiVG SVGs (`/svg/kanji/*.svg`), renders quadrant dashed guidelines, toggleable tracing guide & stroke numbers (`1, 2, 3...`), sequential stroke animation (`pathLength={100}` + CSS `stroke-dashoffset`), DPR-scaled HTML5 `<canvas>` with Pointer Events (`touch-action: none`), live stroke counter (`Goresan: X / Y`), `Undo`, and `Hapus`.
+    - `src/components/KanaWriteClient.tsx` + `src/app/kana/write/page.tsx` + `src/app/kana/write/loading.tsx`: covers all single-character entries with `svgFile` (`71` Hiragana + `72` Katakana including `ヴ`), supports `?char=` deep-linking, script tabs, group filters, audio playback, `Prev / Random / Next`, and character picker grid.
+  - **Entry Points:**
+    - Added `Ujian Kana` (`/kana/quiz`) & `Latihan Menulis` (`/kana/write`) buttons below header in `src/components/KanaClient.tsx`, plus `Latih Menulis` shortcut inside the character inspector modal for entries with `svgFile`.
+    - Added `Ujian Hiragana & Katakana` card in `src/components/JlptQuizHub.tsx` (`/quiz`).
+- **Files Created / Modified:**
+  - `prisma/schema.prisma`, `src/lib/quiz-history.ts`, `src/app/api/quiz/attempts/route.ts`
+  - `src/components/KanaClient.tsx`, `src/components/JlptQuizHub.tsx`
+  - `src/components/KanaQuizClient.tsx`, `src/app/kana/quiz/{page,loading}.tsx`
+  - `src/components/KanaWritingCanvas.tsx`, `src/components/KanaWriteClient.tsx`, `src/app/kana/write/{page,loading}.tsx`
+  - `docs/task.md`, `log.md`, `graphify-out/*`
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update .`: passed (`exit 0`; Graphify rebuilt `1199 nodes, 2553 edges, 89 communities`).
+  - `npx next build --webpack`: passed (`exit 0`; `23/23` static pages plus dynamic `ƒ /kana/quiz` & `ƒ /kana/write`).
+  - Playwright (`msedge`, `http://localhost:3102`, mobile `390×844` & desktop `1280×800`): `PLAYWRIGHT_KANA_FEATURES_OK { localScoresCount: 1, localScore: '0/10', maxOverflow: 0, errors: 0 }`; visually verified all 6 screenshots (`/kana`, `/kana/quiz` setup/playing/recap, `/kana/write?char=が` with drawn strokes + live red stroke animation #1, and desktop `/kana/write`).
+- **Outstanding Issues / Blockers:**
+  - None. Changes are uncommitted pending user review/instruction.

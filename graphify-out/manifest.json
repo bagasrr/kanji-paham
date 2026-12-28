@@ -42,8 +42,8 @@
     "semantic_hash": ""
   },
   "scripts/seed-kana.ts": {
-    "mtime": 1798426616.547723,
-    "seen": 1798426680.293331,
+    "mtime": 1798427077.2392952,
+    "seen": 1798427892.629057,
     "ast_hash": "371446c08561c7b057c5285c42e1a577",
     "semantic_hash": ""
   },
@@ -168,8 +168,8 @@
     "semantic_hash": ""
   },
   "src/app/kana/page.tsx": {
-    "mtime": 1798426657.8393257,
-    "seen": 1798426680.296083,
+    "mtime": 1798427077.239601,
+    "seen": 1798427892.632022,
     "ast_hash": "15068db505eda110022234a9f47327d3",
     "semantic_hash": ""
   },
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "src/components/KanaClient.tsx": {
-    "mtime": 1798426774.3845992,
-    "seen": 1798426793.322291,
-    "ast_hash": "f52fb630a6a1820a9e7fbf76a9e8b57b",
+    "mtime": 1798427857.7217035,
+    "seen": 1798427892.634039,
+    "ast_hash": "4dc7023d406229c0d1f90c71ece97400",
     "semantic_hash": ""
   },
   "src/components/KanjiCard.tsx": {
@@ -312,8 +312,8 @@
     "semantic_hash": "57c1f049f55e66fc00c6f37fbb856692"
   },
   "src/data/kana/kana.json": {
-    "mtime": 1798426620.4386084,
-    "seen": 1798426680.298785,
+    "mtime": 1798427077.2400038,
+    "seen": 1798427892.634686,
     "ast_hash": "8809e5d1a0316a144f855f703691fd16",
     "semantic_hash": ""
   },
@@ -390,8 +390,8 @@
     "semantic_hash": ""
   },
   "src/lib/types.ts": {
-    "mtime": 1798426610.5765464,
-    "seen": 1798426680.299426,
+    "mtime": 1798427077.24021,
+    "seen": 1798427892.635359,
     "ast_hash": "79af60c5168e0eca1f7e5235b4bc82ff",
     "semantic_hash": ""
   },
@@ -456,9 +456,9 @@
     "semantic_hash": "fe0315865b775138528adc546ae91a25"
   },
   "docs/task.md": {
-    "mtime": 1798426610.5524092,
-    "seen": 1798426680.299783,
-    "ast_hash": "1e06895db506a5b09cd171e1fcb6440c",
+    "mtime": 1798427778.392236,
+    "seen": 1798427892.6357608,
+    "ast_hash": "2a5b8c68a5141862a74214b200f31ace",
     "semantic_hash": ""
   },
   "src/app/icon.png": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "log.md": {
-    "mtime": 1798426610.565095,
-    "seen": 1798426680.299784,
-    "ast_hash": "b7814d5ba79a2c117b1f852c62ff9ed5",
+    "mtime": 1798427778.4269898,
+    "seen": 1798427892.635762,
+    "ast_hash": "a5802f3c57cedf8edf236fd7a43c9076",
     "semantic_hash": ""
   },
   "src/data/ATTRIBUTION.md": {
@@ -780,9 +780,9 @@
     "semantic_hash": ""
   },
   "src/components/JlptQuizHub.tsx": {
-    "mtime": 1795995513.756069,
-    "seen": 1795996863.286019,
-    "ast_hash": "f0d44790b73a07b2b76ef90874fda562",
+    "mtime": 1798427857.7498138,
+    "seen": 1798427892.634002,
+    "ast_hash": "443092672e8af0aa647c0349044c7adb",
     "semantic_hash": ""
   },
   "src/components/JlptQuizSession.tsx": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   "src/app/api/quiz/attempts/route.ts": {
-    "mtime": 1795995513.7247415,
-    "seen": 1795996863.2855098,
-    "ast_hash": "0ea8d3704b35e7f4298fada1688e2d92",
+    "mtime": 1798427778.4547691,
+    "seen": 1798427892.6307871,
+    "ast_hash": "196941e4f45f4a1503365fe0eaef05e5",
     "semantic_hash": ""
   },
   "src/components/GuestAttemptClaim.tsx": {
@@ -822,9 +822,9 @@
     "semantic_hash": ""
   },
   "src/lib/quiz-history.ts": {
-    "mtime": 1795995513.8326857,
-    "seen": 1795996863.286329,
-    "ast_hash": "ebb575cb915c290c2136f399a2d52dfa",
+    "mtime": 1798427778.4422603,
+    "seen": 1798427892.635254,
+    "ast_hash": "98dcac341cca10d200e972fb66884483",
     "semantic_hash": ""
   },
   "src/app/api/admin/kanji/export/route.ts": {
@@ -924,8 +924,8 @@
     "semantic_hash": ""
   },
   "src/app/kana/loading.tsx": {
-    "mtime": 1798426657.8515024,
-    "seen": 1798426680.296082,
+    "mtime": 1798427077.2394636,
+    "seen": 1798427892.632021,
     "ast_hash": "af749c46ea473c93dc1557f2666335f7",
     "semantic_hash": ""
   },
@@ -1077,6 +1077,48 @@
     "mtime": 1797428220.4286895,
     "seen": 1798426680.299427,
     "ast_hash": "c13a0036220b976afcb19065292a1e80",
+    "semantic_hash": ""
+  },
+  "src/app/kana/quiz/loading.tsx": {
+    "mtime": 1798427816.8378391,
+    "seen": 1798427892.632023,
+    "ast_hash": "2481a3f1941c1b2a3dd983de80c4dd99",
+    "semantic_hash": ""
+  },
+  "src/app/kana/quiz/page.tsx": {
+    "mtime": 1798427816.8255212,
+    "seen": 1798427892.632024,
+    "ast_hash": "0e79be07282e0934fe0f6e58b9a7d187",
+    "semantic_hash": ""
+  },
+  "src/app/kana/write/loading.tsx": {
+    "mtime": 1798427847.5679207,
+    "seen": 1798427892.632025,
+    "ast_hash": "89989934d35698881c0c97492c3b1783",
+    "semantic_hash": ""
+  },
+  "src/app/kana/write/page.tsx": {
+    "mtime": 1798427847.5159452,
+    "seen": 1798427892.6320262,
+    "ast_hash": "08156201e395699462e327bda030f14f",
+    "semantic_hash": ""
+  },
+  "src/components/KanaQuizClient.tsx": {
+    "mtime": 1798427816.8080144,
+    "seen": 1798427892.63404,
+    "ast_hash": "022aa2b8a8585b227958aeb5fbbd5b07",
+    "semantic_hash": ""
+  },
+  "src/components/KanaWriteClient.tsx": {
+    "mtime": 1798427873.8308928,
+    "seen": 1798427892.634041,
+    "ast_hash": "8b69f153f21197a9b04887870d6ed271",
+    "semantic_hash": ""
+  },
+  "src/components/KanaWritingCanvas.tsx": {
+    "mtime": 1798427873.8044295,
+    "seen": 1798427892.634042,
+    "ast_hash": "814d69f502e548a7c7648e6cb8cb3735",
     "semantic_hash": ""
   },
   "package-lock.json": {
