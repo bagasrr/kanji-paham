@@ -1,17 +1,17 @@
 # Graph Report - web belajar kanji  (2026-12-28)
 
 ## Corpus Check
-- 188 files · ~1,397,366 words
+- 188 files · ~1,397,711 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 14 file(s) not represented in the graph (top: (none) 6, .ndjson 2, .example 1)
 
 ## Summary
-- 1215 nodes · 2592 edges · 86 communities (64 shown, 22 thin omitted)
+- 1220 nodes · 2597 edges · 90 communities (68 shown, 22 thin omitted)
 - Extraction: 91% EXTRACTED · 9% INFERRED · 0% AMBIGUOUS · INFERRED: 240 edges (avg confidence: 0.94)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f803eada`
+- Built from commit: `223a7c34`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -43,10 +43,10 @@
 - ATTRIBUTION.md
 - audio-storage.ts
 - exercises.ts
-- 2026-11-29 — Proposed Plan: Dual ElevenLabs Voice Presets (`Cewek` & `Cowok`) + Selector UI
+- seed-kanji.ts
 - prisma.ts
 - RadicalKanjiGrid.tsx
-- DokkaiReader.tsx
+- saveQuizAttempt
 - app/layout.tsx
 - seed-kanji.ts
 - KanjiCard
@@ -54,8 +54,8 @@
 - next-auth
 - steps
 - dashboard/dokkai/page.tsx
-- backup/page.tsx
 - KanjiCsvModal
+- computeMissingReadings
 - QuizSessionSkeleton
 - AdminAudioField
 - kanji-csv.ts
@@ -66,32 +66,36 @@
 - lucide-react
 - 2026-11-30 — Proposed Plan 18.3: Tag-Only Vercel Production Deployment Pipeline
 - AdminLevelsPage
-- examples/route.ts
-- 2026-11-26 — Enrich Kanji/Vocab Datasets (Mnemonics, Examples) & Add Dokkai / Contextual Vocab Datasets
+- Findings (Audit Kode Saat Ini)
+- next
 - admin/kanji/route.ts
 - 2026-12-01 — Proposed Plan 18.5: Exhaust Remaining ElevenLabs Credits (`3,049` Chars) for N4 Audio (`0` Remaining)
-- 2026-11-26 — Supabase DB Seed Completion & Tahap 1 UI Implementation (Dokkai, Contextual Vocab, KanjiCard Enrichment)
+- 2026-11-29 — Root Cause Analysis & Proposed Plan: Fix CSV Merge Commit Transaction Timeout (`Transaction not found`)
 - DokkaiPassage
 - eslint.config.mjs
 - admin.ts
-- 2026-12-14 — Proposed Plan 18.7: Bilingual Dokkai (`title_id` & `translation_id`), Unfinished-First / `createdAt DESC` Ordering, & Sublevel Quiz UI Fix
-- KanjiCard.tsx
+- 2026-12-28 — Proposed Plan (19.8): Hide Kana / Romaji-Only Recall Mode in `/kana/write`
+- import/route.ts
 - vercel.json
-- useLanguage
+- attempts/route.ts
+- JlptQuizHub.tsx
 - 2026-11-29 — Proposed Plan: Generate Single ElevenLabs Audio Sample for Dokkai `"A note from Mom"` (`rd001`)
+- 2026-11-29 — Proposed Plan: `/quiz/dokkai` Caching, Lean Kanji Query, DB Indexes, & URL-Synced Fetch Pagination
+- dokkai/[id]/route.ts
 - 2026-11-29 — Fix `SUPABASE_URL` & Create Public `audio` Storage Bucket
 - KanaClient.tsx
 - 2026-11-29 — Proposed Plan 17.9: Persist Per-User Quiz History in DB (Analytics Foundation)
+- learn/page.tsx
+- 2026-11-30 — Proposed Plan: Switch Supabase & ElevenLabs MCP to Official Terminal CLIs
 - [subLevel]/page.tsx
 - 2026-11-29 — Proposed Plan 17.11: Generate ElevenLabs Audio for Kanji N4 Using Remaining Credits
-- 2026-11-27 — Add Ponytail Skill Rule to `AGENTS.md`
 - 2026-12-14 — Review & Cleanup: Remove Redundant Kanji Header Audio Button (`KanjiCard.tsx`)
 
 ## God Nodes (most connected - your core abstractions)
 1. `next` - 82 edges
 2. `requireStaff()` - 61 edges
-3. `lucide-react` - 48 edges
-4. `Decision & Implementation Log` - 47 edges
+3. `Decision & Implementation Log` - 48 edges
+4. `lucide-react` - 48 edges
 5. `auth` - 45 edges
 6. `useLanguage()` - 44 edges
 7. `react` - 43 edges
@@ -119,27 +123,27 @@
 - **KanjiPaham Authentication & Security Architecture** — docs_security_password_policy, docs_security_auth_flow, docs_security_api_protection, docs_task_oauth_password_gate, readme_multi_role_auth [INFERRED 0.95]
 - **KanjiPaham Data & Localization Pipeline** — docs_architecture_kanji_data_source, docs_architecture_kanjivg_hex_convention, docs_task_jaisho_localization, docs_task_hybrid_kanji_fetching, readme_model_kanji [INFERRED 0.95]
 
-## Communities (86 total, 22 thin omitted)
+## Communities (90 total, 22 thin omitted)
 
 ### Community 0 - "package.json"
 Cohesion: 0.12
 Nodes (22): devDependencies, prisma@^5.22.0, tailwindcss@^4, @tailwindcss/postcss@^4, tsx@^4.23.13, @types/bcryptjs@^2.4.6, @types/node@^20, @types/react@^19 (+14 more)
 
 ### Community 1 - "kanji.ts"
-Cohesion: 0.11
-Nodes (26): dynamic, GET(), dynamic, GET(), dynamic, LearnPage(), LEVEL_STYLES, getSubLevelTitle() (+18 more)
+Cohesion: 0.12
+Nodes (24): dynamic, GET(), dynamic, GET(), getSubLevelTitle(), N5_CATEGORIES, DEFAULT_LEVELS, getKanjiByLevel (+16 more)
 
 ### Community 2 - "backup.ts"
-Cohesion: 0.13
-Nodes (18): dynamic, GET(), dynamic, GET(), VALID_SCOPES, dynamic, GET(), AudioManifestEntry (+10 more)
+Cohesion: 0.11
+Nodes (26): dynamic, GET(), dynamic, GET(), VALID_SCOPES, AdminBackupPage(), handleDownloadAudioZip(), handleDownloadDatabase() (+18 more)
 
 ### Community 3 - "[subLevel]/quiz/page.tsx"
-Cohesion: 0.18
-Nodes (14): AnswerState, Mode, QuizHeader(), QuizPage(), goMCQNext(), nextCard(), persistSubLevelAttempt(), startFlashcard() (+6 more)
+Cohesion: 0.15
+Nodes (20): Implementation & Completion Report, AnswerState, Mode, QuizHeader(), QuizPage(), goMCQNext(), nextCard(), persistSubLevelAttempt() (+12 more)
 
 ### Community 4 - "JlptQuizSession.tsx"
-Cohesion: 0.13
-Nodes (19): 2026-11-29 — Proposed Plan: Dedicated Nested URLs for Every Exam & Quiz Page, Findings, Implementation & Completion Report, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), User Approval, JlptLevelQuizPage(), Props (+11 more)
+Cohesion: 0.14
+Nodes (15): 2026-11-29 — Proposed Plan: Dedicated Nested URLs for Every Exam & Quiz Page, Findings, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), User Approval, JlptLevelQuizPage(), Props, AnswerState (+7 more)
 
 ### Community 5 - "2026-11-29 — Proposed Plan: Caching, Lean Queries & DB Indexes for All Remaining DB-Backed Pages (`/learn/*`, `/learn/radicals/*`, `/quiz/vocab`, `/profile`)"
 Cohesion: 0.40
@@ -186,52 +190,52 @@ Cohesion: 0.67
 Nodes (3): POST /api/user/quiz-result, QuizResult Model, WeakKanji Model
 
 ### Community 25 - "VocabExamSession.tsx"
-Cohesion: 0.16
-Nodes (14): Props, VALID_MODES, VocabExamModePage(), FilterMode, Props, AnswerState, isUsageDetail(), Props (+6 more)
+Cohesion: 0.15
+Nodes (15): Props, VALID_MODES, VocabExamModePage(), dynamic, VocabExamPage(), Props, VocabExamPractice(), AnswerState (+7 more)
 
 ### Community 26 - "Decision & Implementation Log"
 Cohesion: 0.07
-Nodes (27): 2026-11-27 — Add JLPT Mondai Instructions & Option Numbering (`1・2・3・4`), 2026-11-27 — Ponytail Audit Cleanup, 2026-11-28 — Upgrade Japanese Typography to `BIZ UDPGothic`, 2026-11-29 — Plan & Approval: Admin Panel Caching, Missing Pagination, & URL-Synced Pagination Controls, 2026-11-29 — Proposed Plan: `/quiz/dokkai` Caching, Lean Kanji Query, DB Indexes, & URL-Synced Fetch Pagination, 2026-11-29 — Task 17.10: Enable Row Level Security (RLS) on All Remaining Public Tables, 2026-11-30 — Proposed Plan: Switch Supabase & ElevenLabs MCP to Official Terminal CLIs, 2026-12-28 — Proposed Plan (19.8): Hide Kana / Romaji-Only Recall Mode in `/kana/write` (+19 more)
+Nodes (29): 2026-11-26 — Enrich Kanji/Vocab Datasets (Mnemonics, Examples) & Add Dokkai / Contextual Vocab Datasets, 2026-11-26 — Supabase DB Seed Completion & Tahap 1 UI Implementation (Dokkai, Contextual Vocab, KanjiCard Enrichment), 2026-11-27 — Add JLPT Mondai Instructions & Option Numbering (`1・2・3・4`), 2026-11-27 — Add Ponytail Skill Rule to `AGENTS.md`, 2026-11-27 — Ponytail Audit Cleanup, 2026-11-28 — Upgrade Japanese Typography to `BIZ UDPGothic`, 2026-11-29 — Plan & Approval: Admin Panel Caching, Missing Pagination, & URL-Synced Pagination Controls, 2026-11-29 — Task 17.10: Enable Row Level Security (RLS) on All Remaining Public Tables (+21 more)
 
 ### Community 27 - "next"
 Cohesion: 0.09
-Nodes (28): POST(), DELETE(), dynamic, PATCH(), POST(), VocabPayload, dynamic, GET() (+20 more)
+Nodes (26): POST(), DELETE(), dynamic, PATCH(), POST(), VocabPayload, dynamic, GET() (+18 more)
 
 ### Community 29 - "audio-storage.ts"
-Cohesion: 0.18
-Nodes (20): 2026-11-28 — ElevenLabs CLI Onboarding & Official SDK Integration (`@elevenlabs/elevenlabs-js`), Implementation & Completion Report, Implementation & Completion Report, ALLOWED_AUDIO_MIME, dynamic, GET(), POST(), AudioIntegrationStatus (+12 more)
+Cohesion: 0.12
+Nodes (26): 2026-11-28 — ElevenLabs CLI Onboarding & Official SDK Integration (`@elevenlabs/elevenlabs-js`), 2026-11-29 — Proposed Plan: Dual ElevenLabs Voice Presets (`Cewek` & `Cowok`) + Selector UI, 2026-11-29 — Proposed Plan: Upgrade ElevenLabs to `eleven_v3` + Emotion Tags & Speed Control, Re-generate `rd001`, Findings, Implementation & Completion Report, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), Proposed Plan (Awaiting User Approval) (+18 more)
 
 ### Community 30 - "exercises.ts"
 Cohesion: 0.06
-Nodes (56): 2026-11-29 — Proposed Plan: Dokkai `[slug]` Previous/Next Buttons + Keyboard Navigation, and `docs/task.md` Phase 17 Tracker, 2026-11-29 — Proposed Plan: Remove Web Speech Fallback When `audioUrl` Exists in DB & Sync `DokkaiPractice` Props, Extended Plan 17.8 (Awaiting User Approval), Findings, Findings, Implementation & Completion Report (18.7), Implementation & Completion Report, Proposed Plan (Awaiting User Approval) (+48 more)
+Nodes (62): 2026-11-29 — Proposed Plan: Dokkai `[slug]` Previous/Next Buttons + Keyboard Navigation, and `docs/task.md` Phase 17 Tracker, 2026-11-29 — Proposed Plan: Remove Web Speech Fallback When `audioUrl` Exists in DB & Sync `DokkaiPractice` Props, Extended Plan 17.8 (Awaiting User Approval), Findings, Findings, Implementation & Completion Report (18.7), Implementation & Completion Report, Proposed Plan (Awaiting User Approval) (+54 more)
 
-### Community 31 - "2026-11-29 — Proposed Plan: Dual ElevenLabs Voice Presets (`Cewek` & `Cowok`) + Selector UI"
-Cohesion: 0.50
-Nodes (4): 2026-11-29 — Proposed Plan: Dual ElevenLabs Voice Presets (`Cewek` & `Cowok`) + Selector UI, Findings, Proposed Plan (Awaiting User Approval), User Approval
+### Community 31 - "seed-kanji.ts"
+Cohesion: 0.12
+Nodes (20): args, convertToKatakana(), fetchJson(), filterByJlpt(), JaishoKanjiLine, JaishoVocabLine, levelArg, loadJaishoDictionaries() (+12 more)
 
 ### Community 32 - "prisma.ts"
-Cohesion: 0.09
-Nodes (24): nextConfig, next, dynamic, POST(), dynamic, POST(), dynamic, POST() (+16 more)
+Cohesion: 0.10
+Nodes (25): dynamic, PATCH(), dynamic, POST(), dynamic, POST(), dynamic, POST() (+17 more)
 
 ### Community 33 - "RadicalKanjiGrid.tsx"
-Cohesion: 0.17
-Nodes (17): dynamic, RadicalsPage(), RadicalDetailPage(), LEVEL_BADGE_COLORS, Props, RadicalKanjiGrid(), Props, RadicalsBrowser() (+9 more)
+Cohesion: 0.22
+Nodes (12): dynamic, RadicalsPage(), RadicalDetailPage(), LEVEL_BADGE_COLORS, Props, RadicalKanjiGrid(), Props, RadicalsBrowser() (+4 more)
 
-### Community 34 - "DokkaiReader.tsx"
-Cohesion: 0.16
-Nodes (13): DokkaiDetailPage(), Props, DokkaiReader(), markDone(), selectAnswer(), extractUniqueKanji(), FONT_SIZES, Props (+5 more)
+### Community 34 - "saveQuizAttempt"
+Cohesion: 0.24
+Nodes (9): goNext(), FilterMode, Props, goNext(), getOrCreateGuestId(), GUEST_ID_STORAGE_KEY, QuizAnswerRecord, QuizAttemptPayload (+1 more)
 
 ### Community 35 - "app/layout.tsx"
-Cohesion: 0.07
-Nodes (33): 2026-11-28 — Login UX, Pointer Cursors, Standalone Burgundy Admin Portal, `/dashboard/kanji` CRUD, and Global `BIZ UDPGothic` Japanese Font, 2026-11-29 — Proposed Plan: Batch `short` Dokkai Audio (50% Credits), Running Server & ESLint Fixes, & Sticky Admin Table Headers, Diagnostic Findings, Follow-up Fix (19.1b — Admin Portal Entry & Sub-Route Skeleton Alignment), Implementation & Completion Report, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), Proposed Plan & User Request (+25 more)
+Cohesion: 0.08
+Nodes (29): 2026-11-28 — Login UX, Pointer Cursors, Standalone Burgundy Admin Portal, `/dashboard/kanji` CRUD, and Global `BIZ UDPGothic` Japanese Font, 2026-11-29 — Proposed Plan: Batch `short` Dokkai Audio (50% Credits), Running Server & ESLint Fixes, & Sticky Admin Table Headers, Diagnostic Findings, Follow-up Fix (19.1b — Admin Portal Entry & Sub-Route Skeleton Alignment), Implementation & Completion Report, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), Proposed Plan & User Request (+21 more)
 
 ### Community 36 - "seed-kanji.ts"
-Cohesion: 0.05
-Nodes (49): DATA_DIR, downloadSvg(), KanjiEntry, loadEntries(), main(), sleep(), SVG_DIR, main() (+41 more)
+Cohesion: 0.09
+Nodes (28): DATA_DIR, downloadSvg(), KanjiEntry, loadEntries(), main(), sleep(), SVG_DIR, main() (+20 more)
 
 ### Community 37 - "KanjiCard"
-Cohesion: 0.18
-Nodes (16): 2026-11-27 — Dokkai Kanji Reference (New Tab) & Japanese Radicals Circle Browser (`/learn/radicals`), 2026-12-05 — Analisis & Rencana Optimasi Query / Lazy Fetch (`/learn`, `/quiz/dokkai`, `/learn/radicals`), Findings (Audit Kode Saat Ini), Implementation & Completion Report, Implementation & Completion Report (18.6), Proposed Plan (Awaiting User Approval), Proposed Plan & User Approval, User Approval (18.6) (+8 more)
+Cohesion: 0.20
+Nodes (13): 2026-11-27 — Dokkai Kanji Reference (New Tab) & Japanese Radicals Circle Browser (`/learn/radicals`), Implementation & Completion Report, Proposed Plan & User Approval, KanjiDetailPage(), RadicalKanjiDetailPage(), KanjiCard(), KanjiNavigation(), Props (+5 more)
 
 ### Community 38 - "KanaQuizClient.tsx"
 Cohesion: 0.14
@@ -249,13 +253,13 @@ Nodes (25): concurrency, cancel-in-progress, group, name, runs-on, steps, VERCEL
 Cohesion: 0.11
 Nodes (18): Implementation & Completion Report, ApplicationRow, ApplicationsDashboardPage(), AdminDokkaiPage(), DokkaiQ, DokkaiRow, EMPTY_DOC, QuestionBankRow (+10 more)
 
-### Community 42 - "backup/page.tsx"
-Cohesion: 0.29
-Nodes (10): AdminBackupPage(), handleDownloadAudioZip(), handleDownloadDatabase(), handleDownloadManifest(), AudioDownloadState, triggerBlobDownload(), buildStoreZip(), crc32() (+2 more)
+### Community 42 - "KanjiCsvModal"
+Cohesion: 0.19
+Nodes (15): 2026-11-29 — Backlog Feature Proposal 18.1: Kanji & Nested Vocab CSV Export + Safe Merge/Upsert Import, 2026-11-30 — Task 18.4: Sub-Level Range Export (`subLevelFrom`–`subLevelTo`), Fix Dev Server 404, & Verification, Approved Implementation Plan (18.1 — User confirmed: "oke dah gas aja build, sekalian intuk import nya ya jangan lupa"), Backlog 18.1 Clarifications (User Decisions Recorded), Context, Findings & Continuation Context, Implementation & Completion Report (17.11), Implementation & Completion Report (18.1 & AGENTS.md Rule 14) (+7 more)
 
-### Community 44 - "KanjiCsvModal"
-Cohesion: 0.07
-Nodes (43): 2026-11-29 — Backlog Feature Proposal 18.1: Kanji & Nested Vocab CSV Export + Safe Merge/Upsert Import, 2026-11-29 — Root Cause Analysis & Proposed Plan: Fix CSV Merge Commit Transaction Timeout (`Transaction not found`), 2026-11-30 — Task 18.4: Sub-Level Range Export (`subLevelFrom`–`subLevelTo`), Fix Dev Server 404, & Verification, 2026-12-14 — Proposed Plan 18.8: Rules Confirmation & Pilot Bilingual Kanji/Vocab Enrichment for N3 Sub-Level 16, 2026-12-14 — Proposed Plan 18.9: Full Bilingual Enrichment for All Remaining N3 Sub-Levels (1–37, excluding completed 16), Approved Implementation Plan (18.1 — User confirmed: "oke dah gas aja build, sekalian intuk import nya ya jangan lupa"), Backlog 18.1 Clarifications (User Decisions Recorded), Context (+35 more)
+### Community 44 - "computeMissingReadings"
+Cohesion: 0.14
+Nodes (20): 2026-12-14 — Proposed Plan 18.8: Rules Confirmation & Pilot Bilingual Kanji/Vocab Enrichment for N3 Sub-Level 16, 2026-12-14 — Proposed Plan 18.9: Full Bilingual Enrichment for All Remaining N3 Sub-Levels (1–37, excluding completed 16), Findings (Live N3 Audit — `367` Kanji across `37` Sub-Levels), Findings (N3 Sub-Level 16 — `subLevelId = 41`, `10` Kanji), Implementation & Completion Report (18.8), Implementation & Completion Report (18.9 — Batch 1: N3 Sub-Levels 1–12), Implementation & Completion Report (18.9 — Batch 2: N3 Sub-Levels 13–24, excluding 16), Implementation & Completion Report (18.9 — Batch 3a: N3 Sub-Levels 25–30) (+12 more)
 
 ### Community 45 - "QuizSessionSkeleton"
 Cohesion: 0.60
@@ -263,31 +267,31 @@ Nodes (3): JlptQuizLoading(), VocabExamSessionLoading(), QuizSessionSkeleton()
 
 ### Community 47 - "AdminAudioField"
 Cohesion: 0.09
-Nodes (21): 2026-11-29 — Proposed Plan & Approval: Upgrade `AdminAudioField` with ElevenLabs v3 Script Editor, Tag Chips, Speed Selector, & AI Prompt Copy, Implementation & Completion Report, Implementation & Completion Report, Implementation Plan, User Request & Approval, AdminAudioField(), handleCopyAiPrompt(), handleElevenLabsGenerate() (+13 more)
+Nodes (21): 2026-11-29 — Proposed Plan & Approval: Upgrade `AdminAudioField` with ElevenLabs v3 Script Editor, Tag Chips, Speed Selector, & AI Prompt Copy, Findings, Implementation & Completion Report, Implementation Plan, User Request & Approval, AdminAudioField(), handleCopyAiPrompt(), handleElevenLabsGenerate() (+13 more)
 
 ### Community 48 - "kanji-csv.ts"
-Cohesion: 0.14
-Nodes (22): RFC-4180, Implementation & Completion Report (18.2), dynamic, GET(), buildReadingMatchCandidates(), escapeCsvCell(), KANJI_CSV_HEADERS, KanjiCsvMergeOperation (+14 more)
+Cohesion: 0.13
+Nodes (23): RFC-4180, Implementation & Completion Report (18.2), MnemonicKanjiCard, dynamic, GET(), buildReadingMatchCandidates(), escapeCsvCell(), KANJI_CSV_HEADERS (+15 more)
 
 ### Community 50 - "kanji/page.tsx"
 Cohesion: 0.07
 Nodes (23): 2026-12-16 — Task 19.2: Async Kanji CSV Import & Status Banner Above Table Head, Implementation & Completion Report (19.2), AdminKanjiPage(), handleSave(), AdminKanjiRow, EMPTY_FORM, KanjiFormState, LevelOption (+15 more)
 
 ### Community 51 - "useLanguage"
-Cohesion: 0.19
-Nodes (14): 2026-12-28 — Proposed Plan: Unified Animated Kanji Stroke Hero in `KanjiCard`, Follow-up Fix (19.6b — Sticky `Panduan` & `Nomor` Toggles in `/kana/write`), Implementation & Completion Report (19.7), COPY, KanaWritingCanvas(), Point, Props, COPY (+6 more)
+Cohesion: 0.16
+Nodes (18): 2026-12-28 — Proposed Plan: Unified Animated Kanji Stroke Hero in `KanjiCard`, Follow-up Fix (19.6b — Sticky `Panduan` & `Nomor` Toggles in `/kana/write`), Implementation & Completion Report (19.7), COPY, KanaWritingCanvas(), Point, Props, COPY (+10 more)
 
 ### Community 52 - "2026-11-26 — Setup Graphify & Adapt Global Agent Rules (`AGENTS.md`)"
 Cohesion: 0.50
 Nodes (4): 2026-11-26 — Setup Graphify & Adapt Global Agent Rules (`AGENTS.md`), Implementation Status & Completion Report, Proposed Plan & Questions, User Approval & Rationale
 
 ### Community 53 - "prisma.ts"
-Cohesion: 0.12
-Nodes (13): bcryptjs, dynamic, PATCH(), dynamic, POST(), dynamic, dynamic, POST() (+5 more)
+Cohesion: 0.17
+Nodes (7): bcryptjs, dynamic, POST(), dynamic, dynamic, POST(), globalForPrisma
 
 ### Community 54 - "lucide-react"
-Cohesion: 0.11
-Nodes (19): lucide-react, react, AuthErrorContent(), AuthErrorPage(), RegisterPage(), SetPasswordPage(), KanjiSummaryItem, LevelRow (+11 more)
+Cohesion: 0.10
+Nodes (23): lucide-react, react, AuthErrorContent(), AuthErrorPage(), LoginForm(), handleSubmit(), LoginPage(), RegisterPage() (+15 more)
 
 ### Community 55 - "2026-11-30 — Proposed Plan 18.3: Tag-Only Vercel Production Deployment Pipeline"
 Cohesion: 0.40
@@ -297,61 +301,73 @@ Nodes (5): 2026-11-30 — Proposed Plan 18.3: Tag-Only Vercel Production Deploym
 Cohesion: 0.20
 Nodes (3): AdminLevelsPage(), handlePullIntoCurrent(), handleSearchPull()
 
-### Community 57 - "examples/route.ts"
-Cohesion: 0.67
-Nodes (3): dynamic, GET(), getKanjiVocabExtras()
+### Community 57 - "Findings (Audit Kode Saat Ini)"
+Cohesion: 0.22
+Nodes (10): 2026-12-05 — Analisis & Rencana Optimasi Query / Lazy Fetch (`/learn`, `/quiz/dokkai`, `/learn/radicals`), Findings (Audit Kode Saat Ini), Implementation & Completion Report (18.6), Proposed Plan (Awaiting User Approval), User Approval (18.6), User Feedback & Clarification Round, dynamic, GET() (+2 more)
 
-### Community 58 - "2026-11-26 — Enrich Kanji/Vocab Datasets (Mnemonics, Examples) & Add Dokkai / Contextual Vocab Datasets"
-Cohesion: 0.67
-Nodes (3): 2026-11-26 — Enrich Kanji/Vocab Datasets (Mnemonics, Examples) & Add Dokkai / Contextual Vocab Datasets, Proposed Plan & User Request, Research & Decisions
+### Community 58 - "next"
+Cohesion: 0.18
+Nodes (6): nextConfig, next, dynamic, POST(), config, proxy()
 
 ### Community 59 - "admin/kanji/route.ts"
-Cohesion: 0.19
-Nodes (15): DELETE(), dynamic, GET(), PATCH(), chunkArray(), dynamic, POST(), runInBatches() (+7 more)
+Cohesion: 0.24
+Nodes (10): DELETE(), dynamic, GET(), PATCH(), dynamic, GET(), isStaff(), POST() (+2 more)
 
 ### Community 60 - "2026-12-01 — Proposed Plan 18.5: Exhaust Remaining ElevenLabs Credits (`3,049` Chars) for N4 Audio (`0` Remaining)"
 Cohesion: 0.40
 Nodes (5): 2026-12-01 — Proposed Plan 18.5: Exhaust Remaining ElevenLabs Credits (`3,049` Chars) for N4 Audio (`0` Remaining), Findings, Implementation & Completion Report (18.5), Proposed Plan (Awaiting User Approval), User Approval (18.5)
 
-### Community 61 - "2026-11-26 — Supabase DB Seed Completion & Tahap 1 UI Implementation (Dokkai, Contextual Vocab, KanjiCard Enrichment)"
-Cohesion: 0.67
-Nodes (3): 2026-11-26 — Supabase DB Seed Completion & Tahap 1 UI Implementation (Dokkai, Contextual Vocab, KanjiCard Enrichment), Implementation & Completion Report, Proposed Plan & User Approval
+### Community 61 - "2026-11-29 — Root Cause Analysis & Proposed Plan: Fix CSV Merge Commit Transaction Timeout (`Transaction not found`)"
+Cohesion: 0.25
+Nodes (8): 2026-11-29 — Root Cause Analysis & Proposed Plan: Fix CSV Merge Commit Transaction Timeout (`Transaction not found`), Findings (from `.next/dev/logs/next-development.log`), Implementation & Completion Report (Fix CSV Merge Commit Transaction Timeout), Proposed Plan (Awaiting User Approval), User Approval (Fix CSV Merge Commit Transaction Timeout), handleCommitImport(), handleFileSelect(), parseJsonSafe()
 
 ### Community 62 - "DokkaiPassage"
-Cohesion: 0.28
-Nodes (15): 2026-11-28 — Proposed Plan: Admin Content CMS (Vocab, Mnemonic, Dokkai, Quiz) & Hybrid Audio (Manual Upload + Supabase Storage), 2026-11-29 — Proposed Plan 18.2: Dual EN + ID Meaning/Explanation Columns Across All Tables, Admin Forms & CSV Export/Import, 2026-12-16 — Task 19.3 (Proposal): Admin Data & Voice Backup (`/dashboard/backup`), Findings, Implementation & Completion Report, Implementation & Completion Report (17.10), Implementation & Completion Report (19.3), Proposed Plan (Awaiting User Approval) (+7 more)
+Cohesion: 0.27
+Nodes (16): 2026-11-28 — Proposed Plan: Admin Content CMS (Vocab, Mnemonic, Dokkai, Quiz) & Hybrid Audio (Manual Upload + Supabase Storage), 2026-11-29 — Proposed Plan 18.2: Dual EN + ID Meaning/Explanation Columns Across All Tables, Admin Forms & CSV Export/Import, 2026-12-16 — Task 19.3 (Proposal): Admin Data & Voice Backup (`/dashboard/backup`), Findings, Implementation & Completion Report, Implementation & Completion Report (17.10), Implementation & Completion Report (19.3), Implementation & Completion Report (+8 more)
 
 ### Community 64 - "eslint.config.mjs"
 Cohesion: 0.33
 Nodes (5): eslintConfig, eslint@^9, eslint-config-next@16.3.5, eslint, eslint-config-next
 
 ### Community 66 - "admin.ts"
-Cohesion: 0.25
-Nodes (8): DELETE(), dynamic, PATCH(), QuestionInput, DashboardPage(), dynamic, getAdminDashboardCounts, getPendingApplicationsCount
+Cohesion: 0.22
+Nodes (9): dynamic, GET(), dynamic, PATCH(), DashboardPage(), dynamic, getAdminDashboardCounts, getPendingApplicationsCount (+1 more)
 
-### Community 67 - "2026-12-14 — Proposed Plan 18.7: Bilingual Dokkai (`title_id` & `translation_id`), Unfinished-First / `createdAt DESC` Ordering, & Sublevel Quiz UI Fix"
-Cohesion: 0.67
-Nodes (3): 2026-12-14 — Proposed Plan 18.7: Bilingual Dokkai (`title_id` & `translation_id`), Unfinished-First / `createdAt DESC` Ordering, & Sublevel Quiz UI Fix, Findings (Extended), User Approval (18.7)
+### Community 67 - "2026-12-28 — Proposed Plan (19.8): Hide Kana / Romaji-Only Recall Mode in `/kana/write`"
+Cohesion: 0.33
+Nodes (6): 2026-12-28 — Proposed Plan (19.8): Hide Kana / Romaji-Only Recall Mode in `/kana/write`, Findings (Current Behavior in `src/components/KanaWriteClient.tsx` & `src/components/KanaWritingCanvas.tsx`), Implementation & Completion Report (19.8), Proposed Plan (Awaiting User Approval), User Approval (19.8 — 2026-12-28), User Feedback
 
-### Community 68 - "KanjiCard.tsx"
-Cohesion: 0.38
-Nodes (5): Props, kanjiSvgPath(), renderFuriganaText(), KanjiEntry, VocabExtrasPayload
+### Community 68 - "import/route.ts"
+Cohesion: 0.60
+Nodes (5): chunkArray(), dynamic, POST(), runInBatches(), parseKanjiCsv()
 
 ### Community 70 - "vercel.json"
 Cohesion: 0.50
 Nodes (3): git, deploymentEnabled, $schema
 
-### Community 72 - "useLanguage"
-Cohesion: 0.13
-Nodes (18): 2026-11-29 — Proposed Plan: Fix `/quiz` Level Selection URL & Browser Back Navigation, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), Root Cause, User Approval, GlobalQuizPage(), Props, dynamic (+10 more)
+### Community 71 - "attempts/route.ts"
+Cohesion: 0.33
+Nodes (3): dynamic, POST(), SOURCES
+
+### Community 72 - "JlptQuizHub.tsx"
+Cohesion: 0.24
+Nodes (9): 2026-11-29 — Proposed Plan: Fix `/quiz` Level Selection URL & Browser Back Navigation, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), Root Cause, User Approval, GlobalQuizPage(), Props, JlptQuizHub() (+1 more)
 
 ### Community 76 - "2026-11-29 — Proposed Plan: Generate Single ElevenLabs Audio Sample for Dokkai `"A note from Mom"` (`rd001`)"
-Cohesion: 0.18
-Nodes (10): 2026-11-29 — Proposed Plan: Generate Single ElevenLabs Audio Sample for Dokkai `"A note from Mom"` (`rd001`), 2026-11-29 — Proposed Plan: Upgrade ElevenLabs to `eleven_v3` + Emotion Tags & Speed Control, Re-generate `rd001`, Findings, Implementation & Completion Report, Implementation & Completion Report, Proposed Action (Awaiting User Confirmation), Proposed Plan (Awaiting User Approval), Target & Configuration Check (+2 more)
+Cohesion: 0.40
+Nodes (5): 2026-11-29 — Proposed Plan: Generate Single ElevenLabs Audio Sample for Dokkai `"A note from Mom"` (`rd001`), Implementation & Completion Report, Proposed Action (Awaiting User Confirmation), Target & Configuration Check, User Approval
+
+### Community 77 - "2026-11-29 — Proposed Plan: `/quiz/dokkai` Caching, Lean Kanji Query, DB Indexes, & URL-Synced Fetch Pagination"
+Cohesion: 0.40
+Nodes (5): 2026-11-29 — Proposed Plan: `/quiz/dokkai` Caching, Lean Kanji Query, DB Indexes, & URL-Synced Fetch Pagination, Implementation & Completion Report, Proposed Plan (Awaiting User Approval), Root-Cause Analysis, User Approval
+
+### Community 78 - "dokkai/[id]/route.ts"
+Cohesion: 0.40
+Nodes (4): DELETE(), dynamic, PATCH(), QuestionInput
 
 ### Community 79 - "2026-11-29 — Fix `SUPABASE_URL` & Create Public `audio` Storage Bucket"
-Cohesion: 0.67
-Nodes (3): 2026-11-29 — Fix `SUPABASE_URL` & Create Public `audio` Storage Bucket, Findings & Proposed Action, User Approval
+Cohesion: 0.50
+Nodes (4): 2026-11-29 — Fix `SUPABASE_URL` & Create Public `audio` Storage Bucket, Findings & Proposed Action, Implementation & Completion Report, User Approval
 
 ### Community 80 - "KanaClient.tsx"
 Cohesion: 0.07
@@ -361,6 +377,14 @@ Nodes (43): 2026-12-28 — Proposed Plan: Complete `/kana` Dataset (Dakuten, Han
 Cohesion: 0.24
 Nodes (10): 2026-11-29 — Proposed Plan 17.9: Persist Per-User Quiz History in DB (Analytics Foundation), 2026-12-28 — Proposed Plan: Kana Exam (`/kana/quiz`) & Writing Practice (`/kana/write`), Findings, Implementation & Completion Report (17.7, 17.8, 17.9), Implementation & Completion Report (19.5 & 19.6), Order of work, Proposed Plan (Awaiting User Approval), User Approval (Updated 17.9) (+2 more)
 
+### Community 83 - "learn/page.tsx"
+Cohesion: 0.50
+Nodes (4): dynamic, LearnPage(), LEVEL_STYLES, getLevels
+
+### Community 84 - "2026-11-30 — Proposed Plan: Switch Supabase & ElevenLabs MCP to Official Terminal CLIs"
+Cohesion: 0.50
+Nodes (4): 2026-11-30 — Proposed Plan: Switch Supabase & ElevenLabs MCP to Official Terminal CLIs, Findings, Implementation & Completion Report, Proposed Plan & User Approval
+
 ### Community 85 - "[subLevel]/page.tsx"
 Cohesion: 0.53
 Nodes (4): SubLevelPage(), KanjiMeaning(), Props, getSubLevelMeta
@@ -369,33 +393,29 @@ Nodes (4): SubLevelPage(), KanjiMeaning(), Props, getSubLevelMeta
 Cohesion: 0.50
 Nodes (4): 2026-11-29 — Proposed Plan 17.11: Generate ElevenLabs Audio for Kanji N4 Using Remaining Credits, Findings, Proposed Plan (Awaiting User Approval), User Approval (17.11)
 
-### Community 94 - "2026-11-27 — Add Ponytail Skill Rule to `AGENTS.md`"
-Cohesion: 0.67
-Nodes (3): 2026-11-27 — Add Ponytail Skill Rule to `AGENTS.md`, Implementation & Completion Report, Proposed Plan & User Request
-
 ### Community 96 - "2026-12-14 — Review & Cleanup: Remove Redundant Kanji Header Audio Button (`KanjiCard.tsx`)"
 Cohesion: 0.67
 Nodes (3): 2026-12-14 — Review & Cleanup: Remove Redundant Kanji Header Audio Button (`KanjiCard.tsx`), Findings & Review, Implementation & Verification
 
 ## Knowledge Gaps
 - **26 isolated node(s):** `{ GET, POST }`, `RFC-4180`, `Progress Engine`, `User Model`, `KanjiPaham Brand Name` (+21 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 465 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 469 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **22 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Decision & Implementation Log` connect `Decision & Implementation Log` to `JlptQuizSession.tsx`, `2026-11-29 — Proposed Plan: Caching, Lean Queries & DB Indexes for All Remaining DB-Backed Pages (`/learn/*`, `/learn/radicals/*`, `/quiz/vocab`, `/profile`)`, `Skeletons.tsx`, `audio-storage.ts`, `exercises.ts`, `2026-11-29 — Proposed Plan: Dual ElevenLabs Voice Presets (`Cewek` & `Cowok`) + Selector UI`, `app/layout.tsx`, `KanjiCard`, `KanjiCsvModal`, `AdminAudioField`, `kanji/page.tsx`, `useLanguage`, `2026-11-26 — Setup Graphify & Adapt Global Agent Rules (`AGENTS.md`)`, `2026-11-30 — Proposed Plan 18.3: Tag-Only Vercel Production Deployment Pipeline`, `2026-11-26 — Enrich Kanji/Vocab Datasets (Mnemonics, Examples) & Add Dokkai / Contextual Vocab Datasets`, `2026-12-01 — Proposed Plan 18.5: Exhaust Remaining ElevenLabs Credits (`3,049` Chars) for N4 Audio (`0` Remaining)`, `2026-11-26 — Supabase DB Seed Completion & Tahap 1 UI Implementation (Dokkai, Contextual Vocab, KanjiCard Enrichment)`, `DokkaiPassage`, `2026-12-14 — Proposed Plan 18.7: Bilingual Dokkai (`title_id` & `translation_id`), Unfinished-First / `createdAt DESC` Ordering, & Sublevel Quiz UI Fix`, `useLanguage`, `2026-11-29 — Proposed Plan: Generate Single ElevenLabs Audio Sample for Dokkai `"A note from Mom"` (`rd001`)`, `2026-11-29 — Fix `SUPABASE_URL` & Create Public `audio` Storage Bucket`, `KanaClient.tsx`, `2026-11-29 — Proposed Plan 17.9: Persist Per-User Quiz History in DB (Analytics Foundation)`, `2026-11-29 — Proposed Plan 17.11: Generate ElevenLabs Audio for Kanji N4 Using Remaining Credits`, `2026-11-27 — Add Ponytail Skill Rule to `AGENTS.md``, `2026-12-14 — Review & Cleanup: Remove Redundant Kanji Header Audio Button (`KanjiCard.tsx`)`?**
-  _High betweenness centrality (0.159) - this node is a cross-community bridge._
+- **Why does `next` connect `next` to `package.json`, `kanji.ts`, `backup.ts`, `[subLevel]/quiz/page.tsx`, `JlptQuizSession.tsx`, `dependencies`, `VocabExamSession.tsx`, `next`, `audio-storage.ts`, `exercises.ts`, `prisma.ts`, `RadicalKanjiGrid.tsx`, `app/layout.tsx`, `KanjiCard`, `KanaQuizClient.tsx`, `kanji-csv.ts`, `prisma.ts`, `lucide-react`, `Findings (Audit Kode Saat Ini)`, `admin/kanji/route.ts`, `admin.ts`, `import/route.ts`, `attempts/route.ts`, `JlptQuizHub.tsx`, `dokkai/[id]/route.ts`, `KanaClient.tsx`, `learn/page.tsx`, `[subLevel]/page.tsx`?**
+  _High betweenness centrality (0.165) - this node is a cross-community bridge._
 - **Are the 5 inferred relationships involving `requireStaff()` (e.g. with `Approved Implementation Plan (18.1 — User confirmed: "oke dah gas aja build, sekalian intuk import nya ya jangan lupa")` and `Findings`) actually correct?**
   _`requireStaff()` has 5 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `{ GET, POST }`, `RFC-4180`, `Progress Engine` to the rest of the system?**
   _26 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.1225296442687747 - nodes in this community are weakly interconnected._
-- **Why does `next` connect `prisma.ts` to `package.json`, `kanji.ts`, `backup.ts`, `[subLevel]/quiz/page.tsx`, `JlptQuizSession.tsx`, `dependencies`, `VocabExamSession.tsx`, `next`, `audio-storage.ts`, `exercises.ts`, `RadicalKanjiGrid.tsx`, `DokkaiReader.tsx`, `app/layout.tsx`, `KanjiCard`, `KanaQuizClient.tsx`, `kanji-csv.ts`, `prisma.ts`, `lucide-react`, `examples/route.ts`, `admin/kanji/route.ts`, `admin.ts`, `useLanguage`, `KanaClient.tsx`, `[subLevel]/page.tsx`?**
-  _High betweenness centrality (0.153) - this node is a cross-community bridge._
+- **Why does `Decision & Implementation Log` connect `Decision & Implementation Log` to `JlptQuizSession.tsx`, `2026-11-29 — Proposed Plan: Caching, Lean Queries & DB Indexes for All Remaining DB-Backed Pages (`/learn/*`, `/learn/radicals/*`, `/quiz/vocab`, `/profile`)`, `Skeletons.tsx`, `audio-storage.ts`, `exercises.ts`, `app/layout.tsx`, `KanjiCard`, `KanjiCsvModal`, `computeMissingReadings`, `AdminAudioField`, `kanji/page.tsx`, `useLanguage`, `2026-11-26 — Setup Graphify & Adapt Global Agent Rules (`AGENTS.md`)`, `2026-11-30 — Proposed Plan 18.3: Tag-Only Vercel Production Deployment Pipeline`, `Findings (Audit Kode Saat Ini)`, `2026-12-01 — Proposed Plan 18.5: Exhaust Remaining ElevenLabs Credits (`3,049` Chars) for N4 Audio (`0` Remaining)`, `2026-11-29 — Root Cause Analysis & Proposed Plan: Fix CSV Merge Commit Transaction Timeout (`Transaction not found`)`, `DokkaiPassage`, `2026-12-28 — Proposed Plan (19.8): Hide Kana / Romaji-Only Recall Mode in `/kana/write``, `JlptQuizHub.tsx`, `2026-11-29 — Proposed Plan: Generate Single ElevenLabs Audio Sample for Dokkai `"A note from Mom"` (`rd001`)`, `2026-11-29 — Proposed Plan: `/quiz/dokkai` Caching, Lean Kanji Query, DB Indexes, & URL-Synced Fetch Pagination`, `2026-11-29 — Fix `SUPABASE_URL` & Create Public `audio` Storage Bucket`, `KanaClient.tsx`, `2026-11-29 — Proposed Plan 17.9: Persist Per-User Quiz History in DB (Analytics Foundation)`, `2026-11-30 — Proposed Plan: Switch Supabase & ElevenLabs MCP to Official Terminal CLIs`, `2026-11-29 — Proposed Plan 17.11: Generate ElevenLabs Audio for Kanji N4 Using Remaining Credits`, `2026-12-14 — Review & Cleanup: Remove Redundant Kanji Header Audio Button (`KanjiCard.tsx`)`?**
+  _High betweenness centrality (0.159) - this node is a cross-community bridge._
 - **Should `kanji.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.11397849462365592 - nodes in this community are weakly interconnected._
-- **Why does `lucide-react` connect `lucide-react` to `package.json`, `kanji.ts`, `[subLevel]/quiz/page.tsx`, `JlptQuizSession.tsx`, `dependencies`, `VocabExamSession.tsx`, `exercises.ts`, `prisma.ts`, `RadicalKanjiGrid.tsx`, `DokkaiReader.tsx`, `app/layout.tsx`, `KanjiCard`, `KanaQuizClient.tsx`, `dashboard/dokkai/page.tsx`, `backup/page.tsx`, `AdminAudioField`, `kanji/page.tsx`, `useLanguage`, `prisma.ts`, `admin.ts`, `KanjiCard.tsx`, `useLanguage`, `KanaClient.tsx`, `[subLevel]/page.tsx`?**
-  _High betweenness centrality (0.069) - this node is a cross-community bridge._
+  _Cohesion score 0.12433862433862433 - nodes in this community are weakly interconnected._
+- **Why does `lucide-react` connect `lucide-react` to `package.json`, `backup.ts`, `[subLevel]/quiz/page.tsx`, `JlptQuizSession.tsx`, `dependencies`, `VocabExamSession.tsx`, `exercises.ts`, `prisma.ts`, `RadicalKanjiGrid.tsx`, `saveQuizAttempt`, `app/layout.tsx`, `KanjiCard`, `KanaQuizClient.tsx`, `dashboard/dokkai/page.tsx`, `AdminAudioField`, `kanji/page.tsx`, `useLanguage`, `admin.ts`, `JlptQuizHub.tsx`, `KanaClient.tsx`, `learn/page.tsx`, `[subLevel]/page.tsx`?**
+  _High betweenness centrality (0.065) - this node is a cross-community bridge._

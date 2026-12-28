@@ -1640,3 +1640,29 @@
   - Playwright (`msedge`, `http://localhost:3104/kana/write`, mobile `390×844` & desktop `1280×800`): `PLAYWRIGHT_KANA_WRITE_RESULT {"initialResultPressed":"false","initialGuidePressed":"false","initialNumPressed":"false","hasHiraganaInitially":false,"afterResultPressed":"true","hasHiraganaAfterReveal":true,"stickyResultOnNext":"true","stickyGuideOnNext":"true","showsIOnNext":true,"stickyResultOnKatakana":"true","hasKatakanaAfterHide":false,"mobileOverflow":0,"desktopOverflow":0,"errors":[]}`; screenshot mobile state tersembunyi & terbuka telah diverifikasi.
 - **Outstanding Issues / Blockers:**
   - None.
+
+
+---
+
+## 2026-12-28 — Proposed Plan (19.9): Hide Stroke Counter (`Goresan`) When `Panduan` Is Off
+
+### User Request
+- Saat tombol `Panduan` (`showGuide`) dalam kondisi mati/tersembunyi, badge `Goresan: X / Y` (beserta teks kecocokan jumlah goresan) ikut disembunyikan agar tidak membocorkan jumlah goresan.
+
+### Proposed Plan (Awaiting User Approval)
+- Di `src/components/KanaWritingCanvas.tsx`: bungkus blok `Stroke Counter` (`Goresan: X / Y` dan pesan `strokeDone`) dengan kondisi `{showGuide && (...)}` sehingga hanya tampil ketika `Panduan` aktif (pesan `svgError` tetap hanya muncul jika `showGuide` aktif).
+
+### User Approval (19.9 — 2026-12-28)
+- User menyetujui rencana (`gas`).
+
+### Implementation & Completion Report (19.9)
+- **Implemented:**
+  - `src/components/KanaWritingCanvas.tsx`: membungkus seluruh blok `Stroke Counter` (`Goresan: X / Y`, pesan `strokeDone`, dan `svgError`) dengan kondisi `{showGuide && (...)}` sehingga otomatis tersembunyi ketika tombol `Panduan` dalam kondisi mati/off dan muncul kembali saat `Panduan` aktif.
+- **Files Modified:**
+  - `src/components/KanaWritingCanvas.tsx`
+  - `docs/task.md`, `log.md`, `graphify-out/*`
+- **Checks Executed & Results:**
+  - `npm run lint && npx next typegen && npx tsc --noEmit && graphify update . && npx next build --webpack`: passed (`exit 0`; Graphify rebuilt `1220 nodes, 2597 edges, 90 communities`; `23/23` static pages).
+  - Playwright (`msedge`, `http://localhost:3104/kana/write`, mobile `390×844` & desktop `1280×800`): `PLAYWRIGHT_KANA_STROKE_COUNTER_RESULT {"initialResultPressed":"false","initialGuidePressed":"false","initialNumPressed":"false","hasHiraganaInitially":false,"hasStrokeCounterInitially":false,"hasStrokeCounterWhenGuideOn":true,"stickyGuideOnNext":"true","hasStrokeCounterOnNext":true,"hasStrokeCounterAfterGuideOff":false,"mobileOverflow":0,"desktopOverflow":0,"errors":[]}`; screenshot mobile state `Panduan` off & on telah diverifikasi.
+- **Outstanding Issues / Blockers:**
+  - None. Changes are uncommitted pending user instruction.
